@@ -21,10 +21,18 @@ function AuthSignin() {
           로그인이 되지 않을 경우, 대표님께 문의 바랍니다.
         </Label>
         <AuthForm>
-          <AuthInput placeholder="아이디를 입력하세요." />
           <AuthInput
+            name="id"
+            type="email"
+            placeholder="아이디를 입력하세요."
+            required
+          />
+          <AuthInput
+            name="pw"
+            typeof="password"
             placeholder="패스워드를 입력하세요."
             type="password"
+            required
           />
           <CButton
             $bgColor={COLOR.PRIMARY}

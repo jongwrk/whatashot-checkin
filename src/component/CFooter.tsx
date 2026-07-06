@@ -11,7 +11,6 @@ const Container = styled.div`
   align-items: center;
   justify-content: space-between;
   margin: clamp(8px, 1.5vw, 16px);
-  overflow: hidden;
 
   ${DEVICE.MOBILE} {
     grid-template-columns: 1fr;

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import styled from "styled-components";
-import { COLOR } from "../../../common/theme";
+import { COLOR, SPACING } from "../../../common/theme";
 import CButton from "../../../component/CButton";
-import CIcon from "../../../component/CIcon";
+import { HiddenRadio } from "../../../component/component.style";
 import CRadioGender from "../../../component/CRadioGender";
 import {
   AuthForm,
@@ -11,19 +11,33 @@ import {
   Label,
   Wrapper,
 } from "../auth.style";
+import Privacy from "./component/Privacy";
+import Terms from "./component/Terms";
 
-const AgreeLabel = styled.label`
-  display: flex;
-  margin-bottom: 10px;
-  padding-left: 0px;
-  align-items: center;
-  gap: 8px;
+const AgreeWrapper = styled.div`
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: ${SPACING.M};
+  margin-block: ${SPACING.M};
+`;
+
+const AgreeCheck = styled.label`
+  opacity: 1;
+  text-align: center;
+  align-content: center;
 
   cursor: pointer;
+
+  span {
+    color: ${COLOR.GREY};
+    opacity: 0.8;
+  }
 `;
 
 function AuthSignup() {
   const [gender, setGender] = useState("male");
+  const [isShowPrivacy, setIsShowPrivacy] = useState(false);
+  const [isShowTerms, setIsShowTerms] = useState(false);
 
   function changeGender() {
     if (gender === "male") {
@@ -35,6 +49,14 @@ function AuthSignup() {
 
   function clickSubmit() {
     console.log("click button ", gender);
+  }
+
+  function clickPrivacy() {
+    setIsShowPrivacy(true);
+  }
+
+  function clickTerms() {
+    setIsShowTerms(true);
   }
 
   return (
@@ -49,49 +71,19 @@ function AuthSignup() {
           "제출하기"를 누르면 회원 등록이 완료됩니다.
         </Label>
 
-        <AgreeLabel>
-          <CIcon $bgColor={COLOR.WHITE}>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-              stroke="currentColor"
-              className="size-6"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="m4.5 12.75 6 6 9-13.5"
-              />
-            </svg>
-          </CIcon>
-          개인정보 처리방침
-        </AgreeLabel>
-
-        <AgreeLabel>
-          <CIcon $bgColor={COLOR.WHITE}>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-              stroke="currentColor"
-              className="size-6"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="m4.5 12.75 6 6 9-13.5"
-              />
-            </svg>
-          </CIcon>
-          회원 이용약관{" "}
-        </AgreeLabel>
-
         <AuthForm>
-          <AuthInput placeholder="아이디를 입력하세요." />
-          <AuthInput placeholder="핸드폰 번호를 입력하세요." />
+          <AuthInput
+            name="username"
+            autoComplete="name"
+            placeholder="이름을 입력하세요."
+            required
+          />
+          <AuthInput
+            name="phone"
+            autoComplete="phone"
+            placeholder="핸드폰 번호를 입력하세요."
+            required
+          />
           <CRadioGender
             name="gender"
             value={gender}
@@ -101,6 +93,17 @@ function AuthSignup() {
               { label: "여", value: "female" },
             ]}
           ></CRadioGender>
+
+          <AgreeWrapper>
+            <AgreeCheck onClick={clickPrivacy}>
+              개인정보 처리방침 <span>[동의]</span>
+              <HiddenRadio id="privacy" />
+            </AgreeCheck>
+            <AgreeCheck onClick={clickTerms}>
+              회원 이용약관 <span>[동의]</span>
+            </AgreeCheck>
+          </AgreeWrapper>
+
           <CButton
             $bgColor={COLOR.PRIMARY}
             $color={COLOR.WHITE}
@@ -111,6 +114,9 @@ function AuthSignup() {
           </CButton>
         </AuthForm>
       </Wrapper>
+
+      {isShowPrivacy && <Privacy />}
+      {isShowTerms && <Terms />}
     </Container>
   );
 }

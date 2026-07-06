@@ -3,7 +3,6 @@ export const COLOR = {
   LIGHT: "#D9D9D9",
   GREY: "#4D4D4D",
   PRIMARY: "#EF6F17",
-  BLACK: "#000000",
   MALE: "#017AFF",
   FEMALE: "#FF016F",
   SAFE: "#48F509",
@@ -14,13 +13,18 @@ export const COLOR = {
   DANGER_BG: "#FFB4D5",
 };
 
-export const RADIUS = "clamp(4px, 1vw, 10px)";
+export const RADIUS = "clamp(8px, 1.5vw, 10px)";
 
 export const SPACING = {
+  /**4px*/
   XS: "4px",
+  /**8px*/
   S: "8px",
+  /**10px*/
   M: "10px",
+  /**16px*/
   L: "16px",
+  /**20px*/
   XL: "20px",
 };
 
@@ -29,7 +33,7 @@ export const PADDING = {
 };
 
 const WIDTH = {
-  MOBILE: "768px",
+  MOBILE: "430px",
   TABLET: "1024px",
   DESKTOP: "2560px",
 };

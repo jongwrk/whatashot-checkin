@@ -46,10 +46,11 @@ const Search = styled.input`
   width: 100%;
   max-width: 140px;
   padding: ${PADDING.RECT};
+  max-height: 32px;
 
   &::placeholder {
     color: ${COLOR.WHITE};
-    opacity: 1;
+    opacity: 0.8;
   }
 
   ${DEVICE.TABLET} {

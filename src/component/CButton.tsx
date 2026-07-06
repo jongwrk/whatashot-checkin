@@ -1,6 +1,6 @@
 import type React from "react";
 import styled from "styled-components";
-import { COLOR, RADIUS } from "../common/theme";
+import { COLOR, PADDING, RADIUS } from "../common/theme";
 
 interface CButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   $bgColor?: string;
@@ -8,15 +8,17 @@ interface CButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const Button = styled.button<CButtonProps>`
-  width: 100%;
   margin: 0;
   border: none;
   border-radius: ${RADIUS};
   outline: none;
+  padding: ${PADDING.RECT};
+  font-size: 11px;
+  min-height: 32px;
+  min-width: 80px;
 
   background-color: ${(props) => props.$bgColor};
   color: ${(props) => props.$color};
-  font-size: small;
 
   cursor: pointer;
 
@@ -28,7 +30,7 @@ const Button = styled.button<CButtonProps>`
 function CButton({
   children,
   $bgColor = COLOR.WHITE,
-  $color = COLOR.BLACK,
+  $color = COLOR.GREY,
   ...props
 }: CButtonProps) {
   return (

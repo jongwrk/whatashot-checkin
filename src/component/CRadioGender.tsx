@@ -1,6 +1,11 @@
 import styled from "styled-components";
-import { COLOR, RADIUS, SPACING } from "../common/theme";
-import { AuthInput } from "../page/auth/auth.style";
+import {
+  COLOR,
+  PADDING,
+  RADIUS,
+  SPACING,
+} from "../common/theme";
+import { HiddenRadio } from "./component.style";
 
 interface CRadioGenderProps extends React.InputHTMLAttributes<HTMLInputElement> {
   option?: {
@@ -10,35 +15,22 @@ interface CRadioGenderProps extends React.InputHTMLAttributes<HTMLInputElement> 
 }
 
 const Container = styled.div`
-  display: flex;
-  gap: 8px;
-  background: #d9d9d9;
-  border-radius: 16px;
-`;
-
-const HiddenRadio = styled.input`
-  display: none;
-`;
-
-const Title = styled(AuthInput)`
-  width: 20%;
-
-  &:disabled {
-    background-color: ${COLOR.WHITE};
-  }
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: ${RADIUS};
+  gap: ${SPACING.M};
 `;
 
 const Label = styled.label<{ $selected: boolean }>`
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  padding: ${SPACING.RECT};
   border-radius: ${RADIUS};
   color: ${COLOR.GREY};
   border: none;
+  outline: none;
   margin: 0;
   font-size: small;
+  color: ${COLOR.GREY};
+  text-align: center;
+  padding: ${PADDING.RECT};
 
   transition: all 0.2s ease;
   background: ${({ $selected }) =>
@@ -58,7 +50,6 @@ export default function CRadioGender({
 }: CRadioGenderProps) {
   return (
     <Container>
-      <Title placeholder="성별" disabled={true}></Title>
       {option!.map((option) => (
         <Label
           key={option.value}
