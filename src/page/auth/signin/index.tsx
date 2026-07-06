@@ -1,11 +1,42 @@
+import { COLOR } from "../../../common/theme";
 import CButton from "../../../component/CButton";
+import {
+  AuthForm,
+  AuthInput,
+  Container,
+  Label,
+  Wrapper,
+} from "../auth.style";
 
 function AuthSignin() {
+  function clickLogin() {
+    console.log("click button");
+  }
+
   return (
-    <div>
-      Signin
-      <CButton label="SUBMIT" color="#FFFFFF"></CButton>
-    </div>
+    <Container>
+      <Wrapper>
+        <Label>
+          부여 받은 ID / PW 입력 후 로그인 해주세요. <br />
+          로그인이 되지 않을 경우, 대표님께 문의 바랍니다.
+        </Label>
+        <AuthForm>
+          <AuthInput placeholder="아이디를 입력하세요." />
+          <AuthInput
+            placeholder="패스워드를 입력하세요."
+            type="password"
+          />
+          <CButton
+            $bgColor={COLOR.PRIMARY}
+            $color={COLOR.WHITE}
+            onClick={clickLogin}
+            type="button"
+          >
+            로그인
+          </CButton>
+        </AuthForm>
+      </Wrapper>
+    </Container>
   );
 }
 

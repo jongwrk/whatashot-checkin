@@ -1,45 +1,63 @@
 import styled from "styled-components";
 //
-import { COLOR, RADIUS } from "../common/theme";
+import {
+  COLOR,
+  DEVICE,
+  PADDING,
+  RADIUS,
+} from "../common/theme";
 import { Logo } from "./component.style";
 
 const Container = styled.div`
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   align-items: center;
   position: relative;
-  width: 100%;
+  margin: clamp(8px, 1.5vw, 16px);
 `;
 
 const HLogo = styled(Logo)`
   justify-self: start;
-  height: 80px;
+  height: 72px;
+
+  ${DEVICE.MOBILE} {
+    height: 60px;
+  }
 `;
 
 const Title = styled.h1`
   font-weight: bold;
-  font-size: large;
+  font-size: clamp(12px, 1.5vw, 16px);
   justify-self: center;
+  white-space: nowrap;
 `;
 
 const Search = styled.input`
   margin: 0;
-  padding: 0;
   font-family: "Pretendard", sans-serif;
-  font-size: small;
+  font-size: clamp(11px, 1.5vw, 13px);
   outline: none;
   border: none;
-  border-radius: ${RADIUS.DEFAULT};
+  border-radius: ${RADIUS};
   background-color: ${COLOR.PRIMARY};
   color: ${COLOR.WHITE};
-  padding: 12px;
   appearance: none;
   justify-self: end;
-  width: 140px;
+  width: 100%;
+  max-width: 140px;
+  padding: ${PADDING.RECT};
 
   &::placeholder {
     color: ${COLOR.WHITE};
     opacity: 1;
+  }
+
+  ${DEVICE.TABLET} {
+    max-width: 120px;
+  }
+
+  ${DEVICE.MOBILE} {
+    max-width: 80px;
   }
 `;
 

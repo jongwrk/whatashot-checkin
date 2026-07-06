@@ -5,7 +5,7 @@ import styled, {
 import reset from "styled-reset";
 //
 import { RouterProvider } from "react-router-dom";
-import { COLOR } from "./common/theme";
+import { COLOR, DEVICE } from "./common/theme";
 import router from "./router";
 
 const GlobalStyle = createGlobalStyle`
@@ -13,8 +13,9 @@ ${reset};
 
 body{
   background-color: ${COLOR.LIGHT};
-  font-size: medium;
+  font-size: clamp(11px, 1.5vw, 13px);
   font-family: 'Pretendard', sans-serif;
+  color: ${COLOR.GREY};
 }
 
 ::-webkit-scrollbar{
@@ -23,7 +24,8 @@ body{
 `;
 
 const Container = styled.div`
-  height: 100dvh;
+  min-height: 100dvh;
+  width: 100%;
   display: flex;
   justify-content: center;
 `;
@@ -31,7 +33,17 @@ const Container = styled.div`
 const Content = styled.div`
   background-color: ${COLOR.WHITE};
   width: 60%;
-  padding: 20px;
+  max-width: 1200px;
+  min-height: 100dvh;
+  margin: 0 auto;
+
+  ${DEVICE.TABLET} {
+    width: 40%;
+  }
+
+  ${DEVICE.MOBILE} {
+    width: 100%;
+  }
 `;
 
 function App() {

@@ -1,26 +1,49 @@
 import styled from "styled-components";
 //
 import { Link } from "react-router-dom";
-import { COLOR } from "../common/theme";
+import { COLOR, DEVICE, SPACING } from "../common/theme";
 import { Logo } from "./component.style";
 
 const Container = styled.div`
-  border: solid 1px ${COLOR.BLACK};
-  display: flex;
+  border: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   align-items: center;
   justify-content: space-between;
-  height: 100px;
-  padding: 12px;
+  margin: clamp(8px, 1.5vw, 16px);
+  overflow: hidden;
+
+  ${DEVICE.MOBILE} {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
 `;
 
 const Wrapper = styled.div`
   color: ${COLOR.GREY};
-  font-size: small;
+  display: flex;
+  flex-direction: column;
+  gap: ${SPACING.XS};
   text-align: end;
+  margin: ${SPACING.XS};
+
+  ${DEVICE.MOBILE} {
+    gap: 2px;
+    margin: 2px;
+    text-align: center;
+  }
+`;
+
+const HLogo = styled(Logo)`
+  height: 140px;
+
+  ${DEVICE.MOBILE} {
+    height: 88px;
+  }
 `;
 
 const Info = styled.p`
-  margin: 4px;
+  font-size: 10px;
 
   a {
     color: ${COLOR.GREY};
@@ -30,7 +53,7 @@ const Info = styled.p`
 function CFooter() {
   return (
     <Container>
-      <Logo src="/image/main-logo.png" />
+      <HLogo src="/image/main-logo.png" />
       <Wrapper>
         <Info>왓어샷 테니스장 강남점</Info>
         <Info>

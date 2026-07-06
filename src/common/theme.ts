@@ -1,4 +1,4 @@
-const COLOR = {
+export const COLOR = {
   WHITE: "#FFFFFF",
   LIGHT: "#D9D9D9",
   GREY: "#4D4D4D",
@@ -14,8 +14,28 @@ const COLOR = {
   DANGER_BG: "#FFB4D5",
 };
 
-const RADIUS = {
-  DEFAULT: "16px",
+export const RADIUS = "clamp(4px, 1vw, 10px)";
+
+export const SPACING = {
+  XS: "4px",
+  S: "8px",
+  M: "10px",
+  L: "16px",
+  XL: "20px",
 };
 
-export { COLOR, RADIUS };
+export const PADDING = {
+  RECT: `${SPACING.S} ${SPACING.M}`,
+};
+
+const WIDTH = {
+  MOBILE: "768px",
+  TABLET: "1024px",
+  DESKTOP: "2560px",
+};
+
+export const DEVICE = {
+  MOBILE: `@media (max-width: ${WIDTH.MOBILE})`,
+  TABLET: `@media (max-width: ${WIDTH.TABLET})`,
+  DESKTOP: `@media (max-width: ${WIDTH.DESKTOP})`,
+};
