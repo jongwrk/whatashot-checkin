@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { InfoGenderName } from "../../../common/global.style";
 import {
   COLOR,
   RADIUS,
@@ -6,10 +7,6 @@ import {
 } from "../../../common/theme";
 import { CButton } from "../../../component/CButton";
 import { Label } from "../home.style";
-
-interface GenderProps {
-  $gender?: string;
-}
 
 const Card = styled.div`
   display: grid;
@@ -19,23 +16,6 @@ const Card = styled.div`
   background-color: ${COLOR.WHITE};
   color: ${COLOR.GREY};
   border-radius: ${RADIUS};
-`;
-
-const Name = styled.p<GenderProps>`
-  align-content: center;
-
-  span {
-    background-color: ${(props) =>
-      props.$gender === "남"
-        ? COLOR.MALE_BG
-        : COLOR.FEMALE_BG};
-    color: ${(props) =>
-      props.$gender === "남" ? COLOR.MALE : COLOR.FEMALE};
-    border-radius: ${RADIUS};
-    margin-inline: ${SPACING.XS};
-    padding: ${SPACING.XS};
-    font-size: clamp(10px, 1.5vw, 12px);
-  }
 `;
 
 const Ticket = styled.p`
@@ -67,10 +47,10 @@ function CheckinCard({
   return (
     <div>
       <Card>
-        <Name $gender={gender}>
+        <InfoGenderName $gender={gender}>
           <span>{gender}</span>
           {name}
-        </Name>
+        </InfoGenderName>
         <Ticket>
           {ticket}
           <br />

@@ -1,12 +1,12 @@
 //
-import { Text } from "../common/style";
-import { COLOR } from "../common/theme";
-import CModal from "./CModal";
 import {
   CModalOneButton,
   CModalTitle,
-  Subtitle,
-} from "./component.style";
+  Text,
+} from "../common/global.style";
+import { COLOR } from "../common/theme";
+import CModal from "./CModal";
+import { Subtitle } from "./component.style";
 
 function PrivacyModal({
   onClose,

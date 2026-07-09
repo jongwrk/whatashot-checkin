@@ -28,7 +28,7 @@ const Container = styled.div`
   padding: ${SPACING.M};
   border-radius: ${RADIUS};
   margin: ${SPACING.M};
-  overflow: auto;
+  overflow: scroll;
   max-width: 1200px;
 
   ${DEVICE.MOBILE} {

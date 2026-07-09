@@ -4,7 +4,7 @@ import {
   Container,
   Head,
   Title,
-} from "../../common/style";
+} from "../../common/global.style";
 
 function SalesIndex() {
   const nav = useNavigate();

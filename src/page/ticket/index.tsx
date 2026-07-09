@@ -5,7 +5,7 @@ import {
   Container,
   Head,
   Title,
-} from "../../common/style";
+} from "../../common/global.style";
 
 function TicketIndex() {
   const nav = useNavigate();

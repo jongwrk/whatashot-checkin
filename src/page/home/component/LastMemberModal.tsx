@@ -1,11 +1,11 @@
 import styled from "styled-components";
 //
-import { COLOR, SPACING } from "../../../common/theme";
-import CModal from "../../../component/CModal";
 import {
   CModalOneButton,
   CModalTitle,
-} from "../../../component/component.style";
+} from "../../../common/global.style";
+import { COLOR, SPACING } from "../../../common/theme";
+import CModal from "../../../component/CModal";
 import { Label } from "../home.style";
 
 const Summary = styled(Label)`

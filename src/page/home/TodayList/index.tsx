@@ -8,15 +8,17 @@ import {
   Container,
   Head,
   Title,
-} from "../../../common/style";
+} from "../../../common/global.style";
 import { SPACING } from "../../../common/theme";
+import CEmpty from "../../../component/CEmpty";
 import AddCheckinModal from "../component/AddCheckinModal";
 import CheckinCard from "../component/CheckinCard";
-import { CardWrapper, Label } from "../home.style";
+import { CheckinWrapper, Label } from "../home.style";
 
 const TodayLabel = styled(Label)`
   text-align: center;
   margin-block: ${SPACING.S};
+  align-content: start;
 `;
 
 function HomeTodayList() {
@@ -71,8 +73,11 @@ function HomeTodayList() {
     setIsShowModal(false);
   }
 
-  function handleConfirm(uid: string) {
-    console.log(uid);
+  function clickConfirm(idList: string[]) {
+    if (idList.length) {
+      console.log(idList);
+    }
+
     clickClose();
   }
 
@@ -83,17 +88,23 @@ function HomeTodayList() {
         <Title>출석 (8 / 10명)</Title>
         <Add onClick={clickAdd}>출석 추가➕</Add>
       </Head>
-      <CardWrapper>
+      <CheckinWrapper>
         <TodayLabel>오늘 | 2026-01-01</TodayLabel>
-        {tmpList.map((tmp, index) => (
-          <CheckinCard key={index} {...tmp} />
-        ))}
-      </CardWrapper>
+        {tmpList.length > 0 ? (
+          <>
+            {tmpList.map((tmp, index) => (
+              <CheckinCard key={index} {...tmp} />
+            ))}
+          </>
+        ) : (
+          <CEmpty>⚠️출석 예정 회원이 없습니다.</CEmpty>
+        )}
+      </CheckinWrapper>
 
       {isShowModal && (
         <AddCheckinModal
           onCancel={clickClose}
-          onConfirm={() => handleConfirm("user id")}
+          onConfirm={clickConfirm}
         />
       )}
     </Container>

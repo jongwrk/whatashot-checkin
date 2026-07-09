@@ -2,12 +2,13 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 //
-import { Container, Head } from "../../common/style";
+import { Container, Head } from "../../common/global.style";
 import { COLOR, DEVICE } from "../../common/theme";
 import { CButton } from "../../component/CButton";
+import CEmpty from "../../component/CEmpty";
 import CheckinCard from "./component/CheckinCard";
 import LastMemberModal from "./component/LastMemberModal";
-import { CardWrapper, Label } from "./home.style";
+import { CheckinWrapper, Label } from "./home.style";
 
 const Account = styled.div`
   align-content: center;
@@ -148,18 +149,24 @@ function HomeIndex() {
         <More onClick={clickModal}>알림🔔🔕</More>
       </Head>
 
-      <CardWrapper>
+      <CheckinWrapper>
         <Head>
           <Label>
-            출석 <span>00</span>명
+            출석 <span>{tmpList.length}</span>명
           </Label>
           <div></div>
           <More onClick={clickMore}>자세히➡️</More>
         </Head>
-        {tmpList.map((tmp, index) => (
-          <CheckinCard key={index} {...tmp} />
-        ))}
-      </CardWrapper>
+        {tmpList.length > 0 ? (
+          <>
+            {tmpList.map((tmp, index) => (
+              <CheckinCard key={index} {...tmp} />
+            ))}
+          </>
+        ) : (
+          <CEmpty>⚠️출석 예정 회원이 없습니다.</CEmpty>
+        )}
+      </CheckinWrapper>
 
       {isShowModal && (
         <LastMemberModal onClick={clickClose} />

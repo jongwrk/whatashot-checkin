@@ -1,14 +1,10 @@
 import styled from "styled-components";
 //
 import { useNavigate } from "react-router-dom";
-import { Title } from "../common/style";
-import {
-  COLOR,
-  DEVICE,
-  PADDING,
-  RADIUS,
-} from "../common/theme";
+import { Title } from "../common/global.style";
+import { COLOR, DEVICE } from "../common/theme";
 import { Logo } from "./component.style";
+import { CSearch } from "./CSearch";
 
 const Container = styled.div`
   display: grid;
@@ -35,26 +31,10 @@ const HTitle = styled(Title)`
   white-space: nowrap;
 `;
 
-const Search = styled.input`
-  margin: 0;
-  font-family: "Pretendard", sans-serif;
-  font-size: clamp(11px, 1.5vw, 13px);
-  outline: none;
-  border: none;
-  border-radius: ${RADIUS};
-  background-color: ${COLOR.PRIMARY};
-  color: ${COLOR.WHITE};
-  appearance: none;
+const HSearch = styled(CSearch)`
   justify-self: end;
-  width: 100%;
-  max-width: 140px;
-  padding: ${PADDING.RECT};
-  max-height: 32px;
-
-  &::placeholder {
-    color: ${COLOR.WHITE};
-    opacity: 0.8;
-  }
+  max-width: 120px;
+  text-align: center;
 
   ${DEVICE.TABLET} {
     max-width: 120px;
@@ -68,14 +48,27 @@ const Search = styled.input`
 function CHeader({
   isHeader = true,
   isSearch = true,
+  onSearch,
 }: {
   isHeader?: boolean;
   isSearch?: boolean;
+  onSearch: (keyword: string) => void;
 }) {
   const nav = useNavigate();
 
   function clickLogo() {
     nav("/", { replace: true });
+  }
+
+  function keydownEnter(
+    e: React.KeyboardEvent<HTMLInputElement>,
+  ) {
+    if (e.key === "Enter") {
+      const keyword = e.currentTarget.value;
+      onSearch(keyword);
+
+      e.currentTarget.value = "";
+    }
   }
 
   return (
@@ -87,7 +80,12 @@ function CHeader({
         />
         <HTitle>왓어샷 테니스장</HTitle>
         {isSearch && (
-          <Search placeholder="회원 검색"></Search>
+          <HSearch
+            $bgColor={COLOR.WHITE}
+            $color={COLOR.GREY}
+            placeholder="회원 검색"
+            onKeyDown={keydownEnter}
+          ></HSearch>
         )}
       </Container>
     )
