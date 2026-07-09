@@ -1,11 +1,25 @@
 //
-import { Subtitle, Text, Title } from "../../auth.style";
-import AgreeModal from "./AgreeModal";
+import { Text } from "../common/style";
+import { COLOR } from "../common/theme";
+import CModal from "./CModal";
+import {
+  CModalOneButton,
+  CModalTitle,
+  Subtitle,
+} from "./component.style";
 
-function Privacy() {
+function PrivacyModal({
+  onClose,
+  color,
+  label,
+}: {
+  onClose: () => void;
+  color: string;
+  label: string;
+}) {
   return (
-    <AgreeModal>
-      <Title>개인정보 처리방침</Title>
+    <CModal>
+      <CModalTitle>개인정보 처리방침</CModalTitle>
 
       <div>
         <Subtitle>제1조 (총칙)</Subtitle>
@@ -160,8 +174,16 @@ function Privacy() {
           등)이 제한될 수 있습니다.
         </Text>
       </div>
-    </AgreeModal>
+
+      <CModalOneButton
+        $bgColor={color}
+        $color={COLOR.WHITE}
+        onClick={onClose}
+      >
+        {label}
+      </CModalOneButton>
+    </CModal>
   );
 }
 
-export default Privacy;
+export default PrivacyModal;

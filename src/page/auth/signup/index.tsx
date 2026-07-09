@@ -1,18 +1,18 @@
 import { useState } from "react";
 import styled from "styled-components";
+//
 import { COLOR, SPACING } from "../../../common/theme";
-import CButton from "../../../component/CButton";
+import { CButton } from "../../../component/CButton";
 import { HiddenRadio } from "../../../component/component.style";
 import CRadioGender from "../../../component/CRadioGender";
+import PrivacyModal from "../../../component/PrivacyModal";
+import TermsModal from "../../../component/TermsModal";
 import {
   AuthForm,
   AuthInput,
   Container,
-  Label,
   Wrapper,
 } from "../auth.style";
-import Privacy from "./component/Privacy";
-import Terms from "./component/Terms";
 
 const AgreeWrapper = styled.div`
   display: grid;
@@ -39,6 +39,10 @@ function AuthSignup() {
   const [isShowPrivacy, setIsShowPrivacy] = useState(false);
   const [isShowTerms, setIsShowTerms] = useState(false);
 
+  const [isAgreePrivacy, setIsAgreePrivacy] =
+    useState(false);
+  const [isAgreeTerms, setIsAgreeTerms] = useState(false);
+
   function changeGender() {
     if (gender === "male") {
       setGender("female");
@@ -49,6 +53,8 @@ function AuthSignup() {
 
   function clickSubmit() {
     console.log("click button ", gender);
+    console.log("privacy ", isAgreePrivacy);
+    console.log("terms ", isAgreeTerms);
   }
 
   function clickPrivacy() {
@@ -59,17 +65,30 @@ function AuthSignup() {
     setIsShowTerms(true);
   }
 
+  function handleClose(type: string) {
+    if (type === "privacy") {
+      setIsAgreePrivacy(true);
+      setIsShowPrivacy(false);
+    } else {
+      setIsAgreeTerms(true);
+      setIsShowTerms(false);
+    }
+
+    console.log(isAgreePrivacy);
+    console.log(isAgreeTerms);
+  }
+
   return (
     <Container>
       <Wrapper>
-        <Label>
+        <p>
           왓어샷에 오신 회원님을 환영합니다!
           <br />
           <br />
           개인정보 처리방침과 회원 이용약관에 동의하신 후
           <br />
           "제출하기"를 누르면 회원 등록이 완료됩니다.
-        </Label>
+        </p>
 
         <AuthForm>
           <AuthInput
@@ -96,11 +115,29 @@ function AuthSignup() {
 
           <AgreeWrapper>
             <AgreeCheck onClick={clickPrivacy}>
-              개인정보 처리방침 <span>[동의]</span>
+              개인정보 처리방침{" "}
+              <span
+                style={{
+                  color: isAgreePrivacy
+                    ? COLOR.PRIMARY
+                    : COLOR.GREY,
+                }}
+              >
+                [동의]
+              </span>
               <HiddenRadio id="privacy" />
             </AgreeCheck>
             <AgreeCheck onClick={clickTerms}>
-              회원 이용약관 <span>[동의]</span>
+              회원 이용약관{" "}
+              <span
+                style={{
+                  color: isAgreeTerms
+                    ? COLOR.PRIMARY
+                    : COLOR.GREY,
+                }}
+              >
+                [동의]
+              </span>
             </AgreeCheck>
           </AgreeWrapper>
 
@@ -108,15 +145,26 @@ function AuthSignup() {
             $bgColor={COLOR.PRIMARY}
             $color={COLOR.WHITE}
             onClick={clickSubmit}
-            type="button"
           >
             제출하기
           </CButton>
         </AuthForm>
       </Wrapper>
 
-      {isShowPrivacy && <Privacy />}
-      {isShowTerms && <Terms />}
+      {isShowPrivacy && (
+        <PrivacyModal
+          onClose={() => handleClose("privacy")}
+          color={COLOR.PRIMARY}
+          label="동의"
+        />
+      )}
+      {isShowTerms && (
+        <TermsModal
+          onClose={() => handleClose("terms")}
+          color={COLOR.PRIMARY}
+          label="동의"
+        />
+      )}
     </Container>
   );
 }

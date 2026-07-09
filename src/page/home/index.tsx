@@ -1,4 +1,170 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import styled from "styled-components";
+//
+import { Container, Head } from "../../common/style";
+import { COLOR, DEVICE } from "../../common/theme";
+import { CButton } from "../../component/CButton";
+import CheckinCard from "./component/CheckinCard";
+import LastMemberModal from "./component/LastMemberModal";
+import { CardWrapper, Label } from "./home.style";
+
+const Account = styled.div`
+  align-content: center;
+`;
+
+const MenuWrapper = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+`;
+
+const Menu = styled.div`
+  min-width: 80px;
+  min-height: 40px;
+  text-align: center;
+  justify-self: center;
+  align-content: center;
+  color: ${COLOR.GREY};
+  font-size: clamp(11px, 1.5vw, 14px);
+
+  cursor: pointer;
+
+  &:hover {
+    color: ${COLOR.PRIMARY};
+  }
+
+  ${DEVICE.MOBILE} {
+    min-width: 40px;
+  }
+`;
+
+const More = styled(CButton)`
+  justify-self: right;
+`;
+
 function HomeIndex() {
-  return <div>Home</div>;
+  const tmpList = [
+    {
+      gender: "여",
+      name: "김김김",
+      ticket: "주 2회 | 총 8회",
+      remainCount: 8,
+      dt: "2026-12-31",
+      isCheckined: true,
+    },
+    {
+      gender: "남",
+      name: "김김김",
+      ticket: "주 2회 | 총 8회",
+      remainCount: 8,
+      dt: "2026-12-31",
+      isCheckined: false,
+    },
+    {
+      gender: "여",
+      name: "김김김",
+      ticket: "주 2회 | 총 8회",
+      remainCount: 8,
+      dt: "2026-12-31",
+      isCheckined: true,
+    },
+    {
+      gender: "남",
+      name: "김김김",
+      ticket: "주 2회 | 총 8회",
+      remainCount: 8,
+      dt: "2026-12-31",
+      isCheckined: false,
+    },
+  ];
+
+  const [isAdmin, setIsAdmin] = useState(true);
+  const [isShowModal, setIsShowModal] = useState(false);
+
+  const nav = useNavigate();
+
+  function clickModal() {
+    setIsShowModal(true);
+  }
+
+  function clickClose() {
+    setIsShowModal(false);
+  }
+
+  function clickMore() {
+    nav("/home/todayList");
+  }
+
+  function clickMenuMember() {
+    nav("/member");
+  }
+  function clickMenuSales() {
+    nav("/sales");
+  }
+  function clickMenuManager() {
+    nav("/manager");
+  }
+  function clickMenuTicket() {
+    nav("/ticket");
+  }
+
+  function clickCheckin() {}
+
+  function clickCancel() {}
+
+  return (
+    <Container>
+      <Head>
+        <Account>👤이윤형 대표</Account>
+
+        <MenuWrapper>
+          <Menu onClick={clickMenuMember}>회원</Menu>
+          <Menu
+            style={{
+              visibility: isAdmin ? "visible" : "hidden",
+            }}
+            onClick={clickMenuSales}
+          >
+            매출
+          </Menu>
+          <Menu
+            style={{
+              visibility: isAdmin ? "visible" : "hidden",
+            }}
+            onClick={clickMenuManager}
+          >
+            직원
+          </Menu>
+          <Menu
+            style={{
+              visibility: isAdmin ? "visible" : "hidden",
+            }}
+            onClick={clickMenuTicket}
+          >
+            회원권
+          </Menu>
+        </MenuWrapper>
+
+        <More onClick={clickModal}>알림🔔🔕</More>
+      </Head>
+
+      <CardWrapper>
+        <Head>
+          <Label>
+            출석 <span>00</span>명
+          </Label>
+          <div></div>
+          <More onClick={clickMore}>자세히➡️</More>
+        </Head>
+        {tmpList.map((tmp, index) => (
+          <CheckinCard key={index} {...tmp} />
+        ))}
+      </CardWrapper>
+
+      {isShowModal && (
+        <LastMemberModal onClick={clickClose} />
+      )}
+    </Container>
+  );
 }
 export default HomeIndex;

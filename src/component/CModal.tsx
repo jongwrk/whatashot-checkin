@@ -1,13 +1,12 @@
+import type React from "react";
 import styled from "styled-components";
 //
-import type React from "react";
 import {
   COLOR,
   DEVICE,
   RADIUS,
   SPACING,
-} from "../../../../common/theme";
-import CButton from "../../../../component/CButton";
+} from "../common/theme";
 
 const Backdrop = styled.div`
   position: fixed;
@@ -26,10 +25,11 @@ const Container = styled.div`
   display: grid;
   gap: ${SPACING.M};
   background: ${COLOR.WHITE};
-  padding: ${SPACING.L};
+  padding: ${SPACING.M};
   border-radius: ${RADIUS};
   margin: ${SPACING.M};
   overflow: auto;
+  max-width: 1200px;
 
   ${DEVICE.MOBILE} {
     width: 100%;
@@ -45,7 +45,7 @@ const Content = styled.div`
   gap: ${SPACING.M};
 `;
 
-function AgreeModal({
+function CModal({
   children,
 }: {
   children: React.ReactNode;
@@ -54,16 +54,9 @@ function AgreeModal({
     <Backdrop>
       <Container>
         <Content>{children}</Content>
-        <CButton
-          $bgColor={COLOR.PRIMARY}
-          $color={COLOR.WHITE}
-          style={{ justifySelf: "center" }}
-        >
-          동의
-        </CButton>
       </Container>
     </Backdrop>
   );
 }
 
-export default AgreeModal;
+export default CModal;

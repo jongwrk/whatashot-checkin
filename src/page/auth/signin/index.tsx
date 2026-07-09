@@ -1,25 +1,29 @@
+import { useNavigate } from "react-router-dom";
+//
 import { COLOR } from "../../../common/theme";
-import CButton from "../../../component/CButton";
+import { CButton } from "../../../component/CButton";
 import {
   AuthForm,
   AuthInput,
   Container,
-  Label,
   Wrapper,
 } from "../auth.style";
 
 function AuthSignin() {
+  const nav = useNavigate();
+
   function clickLogin() {
     console.log("click button");
+    nav("/");
   }
 
   return (
     <Container>
       <Wrapper>
-        <Label>
+        <p>
           부여 받은 ID / PW 입력 후 로그인 해주세요. <br />
           로그인이 되지 않을 경우, 대표님께 문의 바랍니다.
-        </Label>
+        </p>
         <AuthForm>
           <AuthInput
             name="id"
@@ -38,7 +42,6 @@ function AuthSignin() {
             $bgColor={COLOR.PRIMARY}
             $color={COLOR.WHITE}
             onClick={clickLogin}
-            type="button"
           >
             로그인
           </CButton>

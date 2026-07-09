@@ -41,12 +41,11 @@ const Label = styled.label<{ $selected: boolean }>`
   cursor: pointer;
 `;
 
-export default function CRadioGender({
+function CRadioGender({
   name,
   option,
   value,
   onChange,
-  ...props
 }: CRadioGenderProps) {
   return (
     <Container>
@@ -68,3 +67,5 @@ export default function CRadioGender({
     </Container>
   );
 }
+
+export default CRadioGender;

@@ -32,7 +32,7 @@ const Container = styled.div`
 
 const Content = styled.div`
   background-color: ${COLOR.WHITE};
-  width: 60%;
+  width: 50%;
   max-width: 1200px;
   min-height: 100dvh;
   margin: 0 auto;

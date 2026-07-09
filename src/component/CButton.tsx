@@ -7,18 +7,19 @@ interface CButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   $color?: string;
 }
 
-const Button = styled.button<CButtonProps>`
+export const CButton = styled.button<CButtonProps>`
   margin: 0;
   border: none;
   border-radius: ${RADIUS};
   outline: none;
   padding: ${PADDING.RECT};
-  font-size: 11px;
+  font-size: clamp(10px, 1.5vw, 12px);
   min-height: 32px;
-  min-width: 80px;
+  min-width: 60px;
 
-  background-color: ${(props) => props.$bgColor};
-  color: ${(props) => props.$color};
+  background-color: ${(props) =>
+    props.$bgColor ?? "transparent"};
+  color: ${(props) => props.$color ?? COLOR.GREY};
 
   cursor: pointer;
 
@@ -26,18 +27,3 @@ const Button = styled.button<CButtonProps>`
     filter: opacity(0.8);
   }
 `;
-
-function CButton({
-  children,
-  $bgColor = COLOR.WHITE,
-  $color = COLOR.GREY,
-  ...props
-}: CButtonProps) {
-  return (
-    <Button {...props} $bgColor={$bgColor} $color={$color}>
-      {children}
-    </Button>
-  );
-}
-
-export default CButton;

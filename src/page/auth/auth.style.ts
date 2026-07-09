@@ -36,8 +36,6 @@ export const AuthForm = styled.form`
   gap: ${SPACING.M};
 `;
 
-export const Label = styled.p``;
-
 export const AuthInput = styled.input`
   margin: 0;
   border-radius: ${RADIUS};
@@ -53,20 +51,4 @@ export const AuthInput = styled.input`
     color: ${COLOR.GREY};
     opacity: 0.8;
   }
-`;
-
-export const Title = styled.p`
-  font-size: clamp(12px, 1.5vw, 16px);
-  font-weight: 700;
-  text-align: center;
-  margin-bottom: ${SPACING.M};
-`;
-
-export const Subtitle = styled.p`
-  font-size: clamp(10px, 1.5vw, 13px);
-  font-weight: 600;
-`;
-
-export const Text = styled.p`
-  font-size: clamp(10px, 1.5vw, 13px);
 `;

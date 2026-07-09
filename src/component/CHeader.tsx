@@ -1,5 +1,7 @@
 import styled from "styled-components";
 //
+import { useNavigate } from "react-router-dom";
+import { Title } from "../common/style";
 import {
   COLOR,
   DEVICE,
@@ -23,10 +25,11 @@ const HLogo = styled(Logo)`
   ${DEVICE.MOBILE} {
     height: 60px;
   }
+
+  cursor: pointer;
 `;
 
-const Title = styled.h1`
-  font-weight: bold;
+const HTitle = styled(Title)`
   font-size: clamp(12px, 1.5vw, 16px);
   justify-self: center;
   white-space: nowrap;
@@ -62,13 +65,32 @@ const Search = styled.input`
   }
 `;
 
-function CHeader() {
+function CHeader({
+  isHeader = true,
+  isSearch = true,
+}: {
+  isHeader?: boolean;
+  isSearch?: boolean;
+}) {
+  const nav = useNavigate();
+
+  function clickLogo() {
+    nav("/", { replace: true });
+  }
+
   return (
-    <Container>
-      <HLogo src="/image/main-logo.png" />
-      <Title>왓어샷 테니스장</Title>
-      <Search placeholder="회원 검색"></Search>
-    </Container>
+    isHeader && (
+      <Container>
+        <HLogo
+          onClick={clickLogo}
+          src="/image/main-logo.png"
+        />
+        <HTitle>왓어샷 테니스장</HTitle>
+        {isSearch && (
+          <Search placeholder="회원 검색"></Search>
+        )}
+      </Container>
+    )
   );
 }
 

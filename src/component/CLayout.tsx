@@ -12,12 +12,20 @@ const Conatiner = styled.div`
   background-color: ${COLOR.WHITE};
 `;
 
-function CLayout() {
+function CLayout({
+  isHeader = true,
+  isSearch = true,
+  isFooter = true,
+}: {
+  isHeader?: boolean;
+  isSearch?: boolean;
+  isFooter?: boolean;
+}) {
   return (
     <Conatiner>
-      <CHeader />
+      <CHeader isHeader={isHeader} isSearch={isSearch} />
       <Outlet />
-      <CFooter />
+      <CFooter isVisible={isFooter} />
     </Conatiner>
   );
 }

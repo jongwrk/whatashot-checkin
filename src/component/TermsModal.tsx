@@ -1,10 +1,24 @@
-import { Subtitle, Text, Title } from "../../auth.style";
-import AgreeModal from "./AgreeModal";
+import { Text } from "../common/style";
+import { COLOR } from "../common/theme";
+import CModal from "./CModal";
+import {
+  CModalOneButton,
+  CModalTitle,
+  Subtitle,
+} from "./component.style";
 
-function Terms() {
+function TermsModal({
+  onClose,
+  color,
+  label,
+}: {
+  onClose: () => void;
+  color: string;
+  label: string;
+}) {
   return (
-    <AgreeModal>
-      <Title>회원 이용약관</Title>
+    <CModal>
+      <CModalTitle>회원 이용약관</CModalTitle>
 
       <div>
         <Subtitle>제1조 (목적)</Subtitle>
@@ -154,8 +168,16 @@ function Terms() {
           서울중앙지방법원)으로 합니다.
         </Text>
       </div>
-    </AgreeModal>
+
+      <CModalOneButton
+        $bgColor={color}
+        $color={COLOR.WHITE}
+        onClick={onClose}
+      >
+        {label}
+      </CModalOneButton>
+    </CModal>
   );
 }
 
-export default Terms;
+export default TermsModal;
