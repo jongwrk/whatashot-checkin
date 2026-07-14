@@ -3,12 +3,12 @@ import styled from "styled-components";
 //
 import { useState } from "react";
 import {
+  CGenderName,
   CModalOneButton,
   CModalTitle,
-  InfoBlock,
-  InfoGenderName,
+  CTextBlock,
   InfoWrapper,
-  ResultWrapper,
+  WrapperFixedWidth,
 } from "../common/global.style";
 import { COLOR } from "../common/theme";
 import CFooter from "./CFooter";
@@ -36,14 +36,14 @@ function CLayout({
     {
       id: "user1",
       name: "홍길동",
-      gender: "남",
+      gender: "male",
       phone: "010-1234-1234",
       targetDate: "화, 목, 토",
     },
     {
       id: "user2",
       name: "홍길순",
-      gender: "여",
+      gender: "female",
       phone: "010-1234-1234",
       targetDate: "월, 수",
     },
@@ -101,7 +101,7 @@ function CLayout({
         <CModal>
           <CModalTitle>회원 검색</CModalTitle>
 
-          <ResultWrapper>
+          <WrapperFixedWidth>
             {resultList.map(
               (
                 { id, gender, name, phone, targetDate },
@@ -113,20 +113,22 @@ function CLayout({
                   onClick={clickCard}
                 >
                   <InfoWrapper>
-                    <InfoGenderName $gender={gender}>
-                      <span>{gender}</span>
+                    <CGenderName $gender={gender}>
+                      <span>
+                        {gender === "male" ? "남" : "여"}
+                      </span>
                       {name}
-                    </InfoGenderName>
-                    <InfoBlock>
+                    </CGenderName>
+                    <CTextBlock>
                       {phone}
                       <br />
                       {targetDate}
-                    </InfoBlock>
+                    </CTextBlock>
                   </InfoWrapper>
                 </CSelectableCard>
               ),
             )}
-          </ResultWrapper>
+          </WrapperFixedWidth>
 
           <CModalOneButton
             $bgColor={COLOR.GREY}

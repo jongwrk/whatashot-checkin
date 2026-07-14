@@ -1,6 +1,7 @@
 import { useState } from "react";
 import styled from "styled-components";
 //
+import { CInput } from "../../../common/global.style";
 import { COLOR, SPACING } from "../../../common/theme";
 import { CButton } from "../../../component/CButton";
 import { HiddenRadio } from "../../../component/component.style";
@@ -9,7 +10,6 @@ import PrivacyModal from "../../../component/PrivacyModal";
 import TermsModal from "../../../component/TermsModal";
 import {
   AuthForm,
-  AuthInput,
   Container,
   Wrapper,
 } from "../auth.style";
@@ -91,13 +91,13 @@ function AuthSignup() {
         </p>
 
         <AuthForm>
-          <AuthInput
+          <CInput
             name="username"
             autoComplete="name"
             placeholder="이름을 입력하세요."
             required
           />
-          <AuthInput
+          <CInput
             name="phone"
             autoComplete="phone"
             placeholder="핸드폰 번호를 입력하세요."
@@ -106,6 +106,8 @@ function AuthSignup() {
           <CRadioGender
             name="gender"
             value={gender}
+            $bgColor="white"
+            $borderColor="white"
             onChange={changeGender}
             option={[
               { label: "남", value: "male" },
@@ -153,14 +155,14 @@ function AuthSignup() {
 
       {isShowPrivacy && (
         <PrivacyModal
-          onClose={() => handleClose("privacy")}
+          onClick={() => handleClose("privacy")}
           color={COLOR.PRIMARY}
           label="동의"
         />
       )}
       {isShowTerms && (
         <TermsModal
-          onClose={() => handleClose("terms")}
+          onClick={() => handleClose("terms")}
           color={COLOR.PRIMARY}
           label="동의"
         />

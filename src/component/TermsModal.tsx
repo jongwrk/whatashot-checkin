@@ -8,11 +8,11 @@ import CModal from "./CModal";
 import { Subtitle } from "./component.style";
 
 function TermsModal({
-  onClose,
+  onClick,
   color,
   label,
 }: {
-  onClose: () => void;
+  onClick: () => void;
   color: string;
   label: string;
 }) {
@@ -172,7 +172,7 @@ function TermsModal({
       <CModalOneButton
         $bgColor={color}
         $color={COLOR.WHITE}
-        onClick={onClose}
+        onClick={onClick}
       >
         {label}
       </CModalOneButton>

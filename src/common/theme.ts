@@ -33,8 +33,8 @@ export const PADDING = {
 };
 
 const WIDTH = {
-  MOBILE: "690px",
-  TABLET: "1024px",
+  MOBILE: "1024px",
+  TABLET: "1200px",
   DESKTOP: "2560px",
 };
 

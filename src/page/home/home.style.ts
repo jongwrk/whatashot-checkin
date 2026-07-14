@@ -4,8 +4,9 @@ import { Wrapper } from "../../common/global.style";
 import { COLOR, RADIUS, SPACING } from "../../common/theme";
 import { CButton } from "../../component/CButton";
 
-export const CheckinWrapper = styled(Wrapper)`
+export const ColoredWrapper = styled(Wrapper)`
   padding: ${SPACING.M};
+  background-color: ${COLOR.LIGHT};
   min-height: 120px;
 `;
 

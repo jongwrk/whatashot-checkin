@@ -108,14 +108,14 @@ function CFooter({
 
         {isShowPrivacy && (
           <PrivacyModal
-            onClose={() => handleClose("privacy")}
+            onClick={() => handleClose("privacy")}
             color={COLOR.GREY}
             label="확인"
           />
         )}
         {isShowTerms && (
           <TermsModal
-            onClose={() => handleClose("terms")}
+            onClick={() => handleClose("terms")}
             color={COLOR.GREY}
             label="확인"
           />

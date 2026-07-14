@@ -13,7 +13,7 @@ import { SPACING } from "../../../common/theme";
 import CEmpty from "../../../component/CEmpty";
 import AddCheckinModal from "../component/AddCheckinModal";
 import CheckinCard from "../component/CheckinCard";
-import { CheckinWrapper, Label } from "../home.style";
+import { ColoredWrapper, Label } from "../home.style";
 
 const TodayLabel = styled(Label)`
   text-align: center;
@@ -24,7 +24,7 @@ const TodayLabel = styled(Label)`
 function HomeTodayList() {
   const tmpList = [
     {
-      gender: "여",
+      gender: "male",
       name: "김김김",
       ticket: "주 2회 | 총 8회",
       remainCount: 8,
@@ -32,7 +32,7 @@ function HomeTodayList() {
       isCheckined: true,
     },
     {
-      gender: "남",
+      gender: "female",
       name: "김김김",
       ticket: "주 2회 | 총 8회",
       remainCount: 8,
@@ -40,7 +40,7 @@ function HomeTodayList() {
       isCheckined: false,
     },
     {
-      gender: "여",
+      gender: "male",
       name: "김김김",
       ticket: "주 2회 | 총 8회",
       remainCount: 8,
@@ -48,7 +48,7 @@ function HomeTodayList() {
       isCheckined: true,
     },
     {
-      gender: "남",
+      gender: "female",
       name: "김김김",
       ticket: "주 2회 | 총 8회",
       remainCount: 8,
@@ -73,7 +73,7 @@ function HomeTodayList() {
     setIsShowModal(false);
   }
 
-  function clickConfirm(idList: string[]) {
+  function clickSubmit(idList: string[]) {
     if (idList.length) {
       console.log(idList);
     }
@@ -88,7 +88,7 @@ function HomeTodayList() {
         <Title>출석 (8 / 10명)</Title>
         <Add onClick={clickAdd}>출석 추가➕</Add>
       </Head>
-      <CheckinWrapper>
+      <ColoredWrapper>
         <TodayLabel>오늘 | 2026-01-01</TodayLabel>
         {tmpList.length > 0 ? (
           <>
@@ -99,12 +99,12 @@ function HomeTodayList() {
         ) : (
           <CEmpty>⚠️출석 예정 회원이 없습니다.</CEmpty>
         )}
-      </CheckinWrapper>
+      </ColoredWrapper>
 
       {isShowModal && (
         <AddCheckinModal
           onCancel={clickClose}
-          onConfirm={clickConfirm}
+          onSubmit={clickSubmit}
         />
       )}
     </Container>

@@ -12,6 +12,8 @@ interface CRadioGenderProps extends React.InputHTMLAttributes<HTMLInputElement> 
     label: string;
     value: string;
   }[];
+  $borderColor: string;
+  $bgColor: string;
 }
 
 const Container = styled.div`
@@ -21,20 +23,25 @@ const Container = styled.div`
   gap: ${SPACING.M};
 `;
 
-const Label = styled.label<{ $selected: boolean }>`
+const Label = styled.label<{
+  $selected: boolean;
+  $borderColor: string;
+  $bgColor: string;
+}>`
   border-radius: ${RADIUS};
   color: ${COLOR.GREY};
-  border: none;
+  border: ${({ $selected, $borderColor }) =>
+    `${$selected ? $borderColor : "transparent"} solid 1px`};
   outline: none;
   margin: 0;
-  font-size: small;
-  color: ${COLOR.GREY};
+  font-size: clamp(11px, 1.5vw, 13px);
+  font-family: "Pretendard", sans-serif;
   text-align: center;
   padding: ${PADDING.RECT};
 
   transition: all 0.2s ease;
-  background: ${({ $selected }) =>
-    $selected ? "#FFFFFF" : "transparent"};
+  background: ${({ $selected, $bgColor }) =>
+    $selected ? $bgColor : "transparent"};
   box-shadow: ${({ $selected }) =>
     $selected ? "0 2px 8px rgba(0,0,0,0.08)" : "none"};
 
@@ -45,6 +52,8 @@ function CRadioGender({
   name,
   option,
   value,
+  $borderColor,
+  $bgColor,
   onChange,
 }: CRadioGenderProps) {
   return (
@@ -53,6 +62,8 @@ function CRadioGender({
         <Label
           key={option.value}
           $selected={value === option.value}
+          $borderColor={$borderColor}
+          $bgColor={$bgColor}
         >
           <HiddenRadio
             type="radio"

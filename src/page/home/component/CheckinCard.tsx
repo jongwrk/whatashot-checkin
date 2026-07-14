@@ -1,22 +1,11 @@
 import styled from "styled-components";
-import { InfoGenderName } from "../../../common/global.style";
 import {
-  COLOR,
-  RADIUS,
-  SPACING,
-} from "../../../common/theme";
+  CCard,
+  CGenderName,
+} from "../../../common/global.style";
+import { COLOR, SPACING } from "../../../common/theme";
 import { CButton } from "../../../component/CButton";
 import { Label } from "../home.style";
-
-const Card = styled.div`
-  display: grid;
-  grid-template-columns: auto auto auto auto;
-  text-align: center;
-  height: 60px;
-  background-color: ${COLOR.WHITE};
-  color: ${COLOR.GREY};
-  border-radius: ${RADIUS};
-`;
 
 const Ticket = styled.p`
   text-align: left;
@@ -26,7 +15,7 @@ const Ticket = styled.p`
 `;
 
 const Checkin = styled(CButton)`
-  margin: ${SPACING.M};
+  margin-block: ${SPACING.M};
 `;
 
 function CheckinCard({
@@ -46,11 +35,11 @@ function CheckinCard({
 }) {
   return (
     <div>
-      <Card>
-        <InfoGenderName $gender={gender}>
-          <span>{gender}</span>
+      <CCard>
+        <CGenderName $gender={gender}>
+          <span>{gender === "male" ? "남" : "여"}</span>
           {name}
-        </InfoGenderName>
+        </CGenderName>
         <Ticket>
           {ticket}
           <br />
@@ -67,7 +56,7 @@ function CheckinCard({
         >
           {isCheckined ? "출석취소" : "출석체크"}
         </Checkin>
-      </Card>
+      </CCard>
     </div>
   );
 }

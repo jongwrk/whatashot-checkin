@@ -1,36 +1,29 @@
 import { useState } from "react";
-import styled from "styled-components";
 //
 import {
+  CGenderName,
+  CModalBottom,
   CModalTitle,
-  InfoBlock,
-  InfoGenderName,
+  CTextBlock,
   InfoWrapper,
-  ResultWrapper,
+  WrapperFixedWidth,
 } from "../../../common/global.style";
-import { COLOR, SPACING } from "../../../common/theme";
+import { COLOR } from "../../../common/theme";
 import { CButton } from "../../../component/CButton";
 import CEmpty from "../../../component/CEmpty";
 import CModal from "../../../component/CModal";
 import { CSearch } from "../../../component/CSearch";
 import CSelectableCard from "../../../component/CSelectableCard";
 
-const Bottom = styled.div`
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: ${SPACING.M};
-  justify-content: right;
-`;
-
 function AddCheckinModal({
   onCancel,
-  onConfirm,
+  onSubmit,
 }: {
   onCancel: () => void;
-  onConfirm: (selectList: string[]) => void;
+  onSubmit: (selectList: string[]) => void;
 }) {
   const tmpMemberList = [
-    { id: "1", gender: "남", name: "홍길동" },
+    { id: "1", gender: "male", name: "홍길동" },
   ];
 
   const [selectList, setSelectList] = useState<string[]>(
@@ -55,7 +48,7 @@ function AddCheckinModal({
         placeholder="회원 검색"
       />
 
-      <ResultWrapper>
+      <WrapperFixedWidth>
         {tmpMemberList.length > 0 ? (
           <>
             {tmpMemberList.map(
@@ -67,15 +60,17 @@ function AddCheckinModal({
                   onClick={() => clickCard(id)}
                 >
                   <InfoWrapper>
-                    <InfoGenderName $gender={gender}>
-                      <span>{gender}</span>
+                    <CGenderName $gender={gender}>
+                      <span>
+                        {gender === "male" ? "남" : "여"}
+                      </span>
                       {name}
-                    </InfoGenderName>
-                    <InfoBlock>
+                    </CGenderName>
+                    <CTextBlock>
                       010-1234-1234
                       <br />
                       화, 목
-                    </InfoBlock>
+                    </CTextBlock>
                   </InfoWrapper>
                 </CSelectableCard>
               ),
@@ -86,9 +81,9 @@ function AddCheckinModal({
             🔎출석을 추가할 회원을 검색하세요.
           </CEmpty>
         )}
-      </ResultWrapper>
+      </WrapperFixedWidth>
 
-      <Bottom>
+      <CModalBottom>
         <div></div>
         <CButton
           $bgColor={COLOR.GREY}
@@ -100,11 +95,11 @@ function AddCheckinModal({
         <CButton
           $bgColor={COLOR.PRIMARY}
           $color={COLOR.WHITE}
-          onClick={() => onConfirm(selectList)}
+          onClick={() => onSubmit(selectList)}
         >
           추가
         </CButton>
-      </Bottom>
+      </CModalBottom>
     </CModal>
   );
 }

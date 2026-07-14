@@ -1,7 +1,4 @@
 import styled from "styled-components";
-import { Title } from "../common/global.style";
-import { SPACING } from "../common/theme";
-import { CButton } from "./CButton";
 
 export const Logo = styled.img`
   height: 100%;

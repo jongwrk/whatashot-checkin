@@ -2,7 +2,6 @@ import styled from "styled-components";
 import {
   COLOR,
   DEVICE,
-  PADDING,
   RADIUS,
   SPACING,
 } from "../../common/theme";
@@ -34,21 +33,4 @@ export const AuthForm = styled.form`
   display: flex;
   flex-direction: column;
   gap: ${SPACING.M};
-`;
-
-export const AuthInput = styled.input`
-  margin: 0;
-  border-radius: ${RADIUS};
-  font-family: "Pretendard", sans-serif;
-  font-size: clamp(11px, 1.5vw, 13px);
-  border: none;
-  outline: none;
-  padding: ${PADDING.RECT};
-  max-height: 32px;
-  color: ${COLOR.GREY};
-
-  &::placeholder {
-    color: ${COLOR.GREY};
-    opacity: 0.8;
-  }
 `;

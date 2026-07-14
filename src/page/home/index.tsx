@@ -8,7 +8,7 @@ import { CButton } from "../../component/CButton";
 import CEmpty from "../../component/CEmpty";
 import CheckinCard from "./component/CheckinCard";
 import LastMemberModal from "./component/LastMemberModal";
-import { CheckinWrapper, Label } from "./home.style";
+import { ColoredWrapper, Label } from "./home.style";
 
 const Account = styled.div`
   align-content: center;
@@ -46,7 +46,7 @@ const More = styled(CButton)`
 function HomeIndex() {
   const tmpList = [
     {
-      gender: "여",
+      gender: "female",
       name: "김김김",
       ticket: "주 2회 | 총 8회",
       remainCount: 8,
@@ -54,7 +54,7 @@ function HomeIndex() {
       isCheckined: true,
     },
     {
-      gender: "남",
+      gender: "male",
       name: "김김김",
       ticket: "주 2회 | 총 8회",
       remainCount: 8,
@@ -62,7 +62,7 @@ function HomeIndex() {
       isCheckined: false,
     },
     {
-      gender: "여",
+      gender: "female",
       name: "김김김",
       ticket: "주 2회 | 총 8회",
       remainCount: 8,
@@ -70,7 +70,7 @@ function HomeIndex() {
       isCheckined: true,
     },
     {
-      gender: "남",
+      gender: "male",
       name: "김김김",
       ticket: "주 2회 | 총 8회",
       remainCount: 8,
@@ -149,7 +149,7 @@ function HomeIndex() {
         <More onClick={clickModal}>알림🔔🔕</More>
       </Head>
 
-      <CheckinWrapper>
+      <ColoredWrapper>
         <Head>
           <Label>
             출석 <span>{tmpList.length}</span>명
@@ -166,7 +166,7 @@ function HomeIndex() {
         ) : (
           <CEmpty>⚠️출석 예정 회원이 없습니다.</CEmpty>
         )}
-      </CheckinWrapper>
+      </ColoredWrapper>
 
       {isShowModal && (
         <LastMemberModal onClick={clickClose} />
