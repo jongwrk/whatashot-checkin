@@ -2,13 +2,13 @@ import type React from "react";
 import styled from "styled-components";
 import { RADIUS } from "../common/theme";
 
-interface CIconProps {
+interface ICIconProps {
   $bgColor?: string;
   $color?: string;
   children: React.ReactNode;
 }
 
-const Container = styled.div<CIconProps>`
+const Container = styled.div<ICIconProps>`
   height: 16px;
   width: 16px;
   padding: 4px;
@@ -23,7 +23,7 @@ function CIcon({
   $color = "transparent",
   children,
   ...props
-}: CIconProps) {
+}: ICIconProps) {
   return (
     <Container $bgColor={$bgColor} $color={$color}>
       {children}

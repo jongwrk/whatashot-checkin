@@ -6,7 +6,7 @@ import {
   CModalTitle,
   CTextBlock,
   InfoWrapper,
-  WrapperFixedWidth,
+  WrapperMediumWidth,
 } from "../../../common/global.style";
 import { COLOR } from "../../../common/theme";
 import { CButton } from "../../../component/CButton";
@@ -40,7 +40,7 @@ function AddCheckinModal({
 
   return (
     <CModal>
-      <CModalTitle>출석 추가</CModalTitle>
+      <CModalTitle>출석 회원 추가</CModalTitle>
 
       <CSearch
         $bgColor={COLOR.WHITE}
@@ -48,7 +48,7 @@ function AddCheckinModal({
         placeholder="회원 검색"
       />
 
-      <WrapperFixedWidth>
+      <WrapperMediumWidth>
         {tmpMemberList.length > 0 ? (
           <>
             {tmpMemberList.map(
@@ -81,7 +81,7 @@ function AddCheckinModal({
             🔎출석을 추가할 회원을 검색하세요.
           </CEmpty>
         )}
-      </WrapperFixedWidth>
+      </WrapperMediumWidth>
 
       <CModalBottom>
         <div></div>

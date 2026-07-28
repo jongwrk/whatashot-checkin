@@ -51,9 +51,18 @@ export const Wrapper = styled.div`
   gap: ${SPACING.S};
 `;
 
-export const WrapperFixedWidth = styled(Wrapper)`
+export const WrapperMediumWidth = styled(Wrapper)`
   background-color: ${COLOR.WHITE};
   width: 600px;
+
+  ${DEVICE.MOBILE} {
+    width: 100%;
+  }
+`;
+
+export const WrapperSmallWidth = styled(Wrapper)`
+  background-color: ${COLOR.WHITE};
+  width: 400px;
 
   ${DEVICE.MOBILE} {
     width: 100%;
@@ -70,11 +79,11 @@ export const InfoWrapper = styled.div`
   }
 `;
 
-interface GenderProps {
+interface IGenderProps {
   $gender?: string;
 }
 
-export const CGenderName = styled.p<GenderProps>`
+export const CGenderName = styled.p<IGenderProps>`
   align-content: center;
 
   span {
@@ -143,8 +152,15 @@ export const CCard = styled.div`
   }
 `;
 
+export const ColoredWrapper = styled(Wrapper)`
+  padding: ${SPACING.M};
+  background-color: ${COLOR.LIGHT};
+  min-height: 120px;
+`;
+
 export const CInput = styled.input<{
   $borderColor?: string;
+  $textAlign?: string;
 }>`
   margin: 0;
   border-radius: ${RADIUS};
@@ -156,6 +172,7 @@ export const CInput = styled.input<{
   padding: ${PADDING.RECT};
   max-height: 32px;
   color: ${COLOR.GREY};
+  text-align: ${({ $textAlign }) => $textAlign ?? "start"};
 
   &::placeholder {
     color: ${COLOR.GREY};

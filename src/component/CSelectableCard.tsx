@@ -3,12 +3,12 @@ import type { HTMLAttributes } from "react";
 import styled from "styled-components";
 import { COLOR, RADIUS, SPACING } from "../common/theme";
 
-interface CSelectableCardProps extends HTMLAttributes<HTMLDivElement> {
+interface ICSelectableCardProps extends HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   $selected?: boolean;
 }
 
-const Container = styled.div<CSelectableCardProps>`
+const Container = styled.div<ICSelectableCardProps>`
   padding: ${SPACING.M};
   border-radius: ${RADIUS};
 
@@ -31,7 +31,7 @@ function CSelectableCard({
   children,
   $selected = false,
   ...props
-}: CSelectableCardProps) {
+}: ICSelectableCardProps) {
   return (
     <Container {...props} $selected={$selected}>
       {children}

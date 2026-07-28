@@ -2,12 +2,12 @@ import type React from "react";
 import styled from "styled-components";
 import { COLOR, PADDING, RADIUS } from "../common/theme";
 
-interface CButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+interface ICButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   $bgColor?: string;
   $color?: string;
 }
 
-export const CButton = styled.button<CButtonProps>`
+export const CButton = styled.button<ICButtonProps>`
   margin: 0;
   border: none;
   border-radius: ${RADIUS};

@@ -1,12 +1,12 @@
 import styled from "styled-components";
 import { COLOR, PADDING, RADIUS } from "../common/theme";
 
-interface CSearchProps extends React.InputHTMLAttributes<HTMLInputElement> {
+interface ICSearchProps extends React.InputHTMLAttributes<HTMLInputElement> {
   $bgColor: string;
   $color: string;
 }
 
-export const CSearch = styled.input<CSearchProps>`
+export const CSearch = styled.input<ICSearchProps>`
   margin: 0;
   font-family: "Pretendard", sans-serif;
   font-size: clamp(11px, 1.5vw, 13px);

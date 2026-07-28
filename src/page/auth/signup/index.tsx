@@ -5,7 +5,7 @@ import { CInput } from "../../../common/global.style";
 import { COLOR, SPACING } from "../../../common/theme";
 import { CButton } from "../../../component/CButton";
 import { HiddenRadio } from "../../../component/component.style";
-import CRadioGender from "../../../component/CRadioGender";
+import CRadio from "../../../component/CRadio";
 import PrivacyModal from "../../../component/PrivacyModal";
 import TermsModal from "../../../component/TermsModal";
 import {
@@ -103,17 +103,17 @@ function AuthSignup() {
             placeholder="핸드폰 번호를 입력하세요."
             required
           />
-          <CRadioGender
+          <CRadio
             name="gender"
             value={gender}
-            $bgColor="white"
+            $bgColor={COLOR.WHITE}
             $borderColor="white"
             onChange={changeGender}
             option={[
               { label: "남", value: "male" },
               { label: "여", value: "female" },
             ]}
-          ></CRadioGender>
+          ></CRadio>
 
           <AgreeWrapper>
             <AgreeCheck onClick={clickPrivacy}>

@@ -2,13 +2,17 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 //
-import { Container, Head } from "../../common/global.style";
+import {
+  ColoredWrapper,
+  Container,
+  Head,
+} from "../../common/global.style";
 import { COLOR, DEVICE } from "../../common/theme";
 import { CButton } from "../../component/CButton";
 import CEmpty from "../../component/CEmpty";
 import CheckinCard from "./component/CheckinCard";
 import LastMemberModal from "./component/LastMemberModal";
-import { ColoredWrapper, Label } from "./home.style";
+import { Label } from "./home.style";
 
 const Account = styled.div`
   align-content: center;
@@ -159,12 +163,12 @@ function HomeIndex() {
         </Head>
         {tmpList.length > 0 ? (
           <>
-            {tmpList.map((tmp, index) => (
-              <CheckinCard key={index} {...tmp} />
+            {tmpList.map((data, index) => (
+              <CheckinCard key={index} data={data} />
             ))}
           </>
         ) : (
-          <CEmpty>⚠️출석 예정 회원이 없습니다.</CEmpty>
+          <CEmpty>⚠️ 출석 예정 회원이 없습니다.</CEmpty>
         )}
       </ColoredWrapper>
 

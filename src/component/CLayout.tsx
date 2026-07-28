@@ -8,7 +8,7 @@ import {
   CModalTitle,
   CTextBlock,
   InfoWrapper,
-  WrapperFixedWidth,
+  WrapperMediumWidth,
 } from "../common/global.style";
 import { COLOR } from "../common/theme";
 import CFooter from "./CFooter";
@@ -101,7 +101,7 @@ function CLayout({
         <CModal>
           <CModalTitle>회원 검색</CModalTitle>
 
-          <WrapperFixedWidth>
+          <WrapperMediumWidth>
             {resultList.map(
               (
                 { id, gender, name, phone, targetDate },
@@ -128,7 +128,7 @@ function CLayout({
                 </CSelectableCard>
               ),
             )}
-          </WrapperFixedWidth>
+          </WrapperMediumWidth>
 
           <CModalOneButton
             $bgColor={COLOR.GREY}

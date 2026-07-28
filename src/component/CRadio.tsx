@@ -7,7 +7,7 @@ import {
 } from "../common/theme";
 import { HiddenRadio } from "./component.style";
 
-interface CRadioGenderProps extends React.InputHTMLAttributes<HTMLInputElement> {
+interface ICRadioProps extends React.InputHTMLAttributes<HTMLInputElement> {
   option?: {
     label: string;
     value: string;
@@ -48,14 +48,14 @@ const Label = styled.label<{
   cursor: pointer;
 `;
 
-function CRadioGender({
+function CRadio({
   name,
   option,
   value,
   $borderColor,
   $bgColor,
   onChange,
-}: CRadioGenderProps) {
+}: ICRadioProps) {
   return (
     <Container>
       {option!.map((option) => (
@@ -79,4 +79,4 @@ function CRadioGender({
   );
 }
 
-export default CRadioGender;
+export default CRadio;

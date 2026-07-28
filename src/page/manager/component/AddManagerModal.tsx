@@ -1,16 +1,17 @@
 import { useState } from "react";
+//
 import {
   CInput,
   CInputHead,
   CModalBottom,
   CModalTitle,
   HorizonWrapper,
-  WrapperFixedWidth,
+  WrapperMediumWidth,
 } from "../../../common/global.style";
 import { COLOR } from "../../../common/theme";
 import { CButton } from "../../../component/CButton";
 import CModal from "../../../component/CModal";
-import CRadioGender from "../../../component/CRadioGender";
+import CRadio from "../../../component/CRadio";
 
 function AddManagerModal({
   onCancel,
@@ -33,7 +34,7 @@ function AddManagerModal({
     <CModal>
       <CModalTitle>신규 직원 등록</CModalTitle>
 
-      <WrapperFixedWidth>
+      <WrapperMediumWidth>
         <HorizonWrapper>
           <CInputHead>이름</CInputHead>
           <CInput
@@ -53,17 +54,17 @@ function AddManagerModal({
         </HorizonWrapper>
         <HorizonWrapper>
           <CInputHead>성별</CInputHead>
-          <CRadioGender
+          <CRadio
             name="gender"
             value={gender}
-            $bgColor="white"
+            $bgColor={COLOR.WHITE}
             $borderColor={COLOR.GREY}
             onChange={changeGender}
             option={[
               { label: "남", value: "male" },
               { label: "여", value: "female" },
             ]}
-          ></CRadioGender>
+          ></CRadio>
         </HorizonWrapper>
         <HorizonWrapper>
           <CInputHead>아이디</CInputHead>
@@ -74,7 +75,7 @@ function AddManagerModal({
             $borderColor={COLOR.GREY}
           ></CInput>
         </HorizonWrapper>
-      </WrapperFixedWidth>
+      </WrapperMediumWidth>
 
       <CModalBottom>
         <div></div>

@@ -1,20 +1,31 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import styled from "styled-components";
+//
 import {
   Add,
   Back,
   CCard,
   CGenderName,
+  ColoredWrapper,
   Container,
   CTextBlock,
   Head,
   Title,
 } from "../../common/global.style";
-import { COLOR } from "../../common/theme";
+import { COLOR, SPACING } from "../../common/theme";
 import { CButton } from "../../component/CButton";
-import { ColoredWrapper } from "../home/home.style";
+import CEmpty from "../../component/CEmpty";
 import AddManagerModal from "./component/AddManagerModal";
 import ResultModal from "./component/ResultModal";
+
+const Reset = styled(CButton)`
+  margin-block: ${SPACING.M};
+`;
+
+const Active = styled(CButton)`
+  margin-block: ${SPACING.M};
+`;
 
 function ManagerIndex() {
   const tmpList = [
@@ -77,52 +88,50 @@ function ManagerIndex() {
       </Head>
 
       <ColoredWrapper>
-        {tmpList.map(
-          (
-            {
-              id,
-              gender,
-              name,
-              phone,
-              email,
-              isAccountBlock,
-            },
-            index,
-          ) => (
-            <CCard key={index}>
-              <CGenderName $gender={gender}>
-                <span>
-                  {gender === "male" ? "남" : "여"}
-                </span>
-                {name}
-              </CGenderName>
-              <CTextBlock>
-                {phone}
-                <br />
-                {email}
-              </CTextBlock>
-              <CButton
-                $bgColor={COLOR.GREY}
-                $color={COLOR.WHITE}
-                style={{
-                  marginBlock: "10px",
-                }}
-              >
-                비밀번호 초기화
-              </CButton>
-              <CButton
-                $bgColor={COLOR.GREY}
-                $color={COLOR.WHITE}
-                style={{
-                  marginBlock: "10px",
-                }}
-              >
-                {isAccountBlock
-                  ? "계정 활성화"
-                  : "계정 정지"}
-              </CButton>
-            </CCard>
-          ),
+        {tmpList.length ? (
+          tmpList.map(
+            (
+              {
+                id,
+                gender,
+                name,
+                phone,
+                email,
+                isAccountBlock,
+              },
+              index,
+            ) => (
+              <CCard key={index}>
+                <CGenderName $gender={gender}>
+                  <span>
+                    {gender === "male" ? "남" : "여"}
+                  </span>
+                  {name}
+                </CGenderName>
+                <CTextBlock>
+                  {phone}
+                  <br />
+                  {email}
+                </CTextBlock>
+                <Reset
+                  $bgColor={COLOR.GREY}
+                  $color={COLOR.WHITE}
+                >
+                  비밀번호 초기화
+                </Reset>
+                <Active
+                  $bgColor={COLOR.GREY}
+                  $color={COLOR.WHITE}
+                >
+                  {isAccountBlock
+                    ? "계정 활성화"
+                    : "계정 정지"}
+                </Active>
+              </CCard>
+            ),
+          )
+        ) : (
+          <CEmpty>⚠️ 등록된 직원이 없습니다.</CEmpty>
         )}
       </ColoredWrapper>
 

@@ -19,42 +19,41 @@ const Checkin = styled(CButton)`
 `;
 
 function CheckinCard({
-  gender,
-  name,
-  ticket,
-  remainCount,
-  dt,
-  isCheckined,
+  data,
 }: {
-  gender: string;
-  name: string;
-  ticket: string;
-  remainCount: number;
-  dt: string;
-  isCheckined: boolean;
+  data: {
+    gender: string;
+    name: string;
+    ticket: string;
+    remainCount: number;
+    dt: string;
+    isCheckined: boolean;
+  };
 }) {
   return (
     <div>
       <CCard>
-        <CGenderName $gender={gender}>
-          <span>{gender === "male" ? "남" : "여"}</span>
-          {name}
+        <CGenderName $gender={data.gender}>
+          <span>
+            {data.gender === "male" ? "남" : "여"}
+          </span>
+          {data.name}
         </CGenderName>
         <Ticket>
-          {ticket}
+          {data.ticket}
           <br />
-          {dt}
+          {data.dt}
         </Ticket>
         <Label>
-          잔여 <span>{remainCount}</span>회
+          잔여 <span>{data.remainCount}</span>회
         </Label>
         <Checkin
           $bgColor={
-            isCheckined ? COLOR.GREY : COLOR.PRIMARY
+            data.isCheckined ? COLOR.GREY : COLOR.PRIMARY
           }
           $color={COLOR.WHITE}
         >
-          {isCheckined ? "출석취소" : "출석체크"}
+          {data.isCheckined ? "출석취소" : "출석체크"}
         </Checkin>
       </CCard>
     </div>

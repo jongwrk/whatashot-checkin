@@ -5,6 +5,7 @@ import styled from "styled-components";
 import {
   Add,
   Back,
+  ColoredWrapper,
   Container,
   Head,
   Title,
@@ -13,7 +14,7 @@ import { SPACING } from "../../../common/theme";
 import CEmpty from "../../../component/CEmpty";
 import AddCheckinModal from "../component/AddCheckinModal";
 import CheckinCard from "../component/CheckinCard";
-import { ColoredWrapper, Label } from "../home.style";
+import { Label } from "../home.style";
 
 const TodayLabel = styled(Label)`
   text-align: center;
@@ -92,12 +93,12 @@ function HomeTodayList() {
         <TodayLabel>오늘 | 2026-01-01</TodayLabel>
         {tmpList.length > 0 ? (
           <>
-            {tmpList.map((tmp, index) => (
-              <CheckinCard key={index} {...tmp} />
+            {tmpList.map((data, index) => (
+              <CheckinCard key={index} data={data} />
             ))}
           </>
         ) : (
-          <CEmpty>⚠️출석 예정 회원이 없습니다.</CEmpty>
+          <CEmpty>⚠️ 출석 예정 회원이 없습니다.</CEmpty>
         )}
       </ColoredWrapper>
 

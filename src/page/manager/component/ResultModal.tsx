@@ -5,7 +5,7 @@ import {
   CModalTitle,
   HorizonWrapper,
   Text,
-  WrapperFixedWidth,
+  WrapperMediumWidth,
 } from "../../../common/global.style";
 import { COLOR } from "../../../common/theme";
 import CModal from "../../../component/CModal";
@@ -13,9 +13,9 @@ import CModal from "../../../component/CModal";
 function ResultModal({ onClick }: { onClick: () => void }) {
   return (
     <CModal>
-      <CModalTitle>등록 완료</CModalTitle>
+      <CModalTitle>직원 등록 완료</CModalTitle>
 
-      <WrapperFixedWidth>
+      <WrapperMediumWidth>
         <HorizonWrapper>
           <CInputHead>아이디</CInputHead>
           <CInput
@@ -41,7 +41,7 @@ function ResultModal({ onClick }: { onClick: () => void }) {
             비밀번호 재설정 버튼을 눌러 링크를 전달하세요.
           </Text>
         </div>
-      </WrapperFixedWidth>
+      </WrapperMediumWidth>
 
       <CModalOneButton
         $bgColor={COLOR.GREY}
