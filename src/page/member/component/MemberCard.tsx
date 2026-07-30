@@ -1,0 +1,104 @@
+import { useNavigate } from "react-router-dom";
+import styled from "styled-components";
+//
+import {
+  MEMBER_STATE,
+  STATE_COLOR,
+  type FilterType,
+} from "..";
+import {
+  CCard,
+  CGenderName,
+  Text,
+} from "../../../common/global.style";
+import { DEVICE, FONTSIZE } from "../../../common/theme";
+
+const ClickableCard = styled(CCard)`
+  grid-template-columns: 1fr 1fr 1fr 1.5fr 1fr 1fr 1fr;
+  text-align: center;
+  align-content: center;
+  font-size: ${FONTSIZE.SMALL};
+
+  cursor: pointer;
+
+  &:hover {
+    opacity: 0.8;
+  }
+
+  ${DEVICE.MOBILE} {
+    grid-template-columns: 1.5fr 1fr 1fr 1.5fr;
+  }
+`;
+
+const NameGenderPhone = styled(CGenderName)`
+  text-align: left;
+  padding-left: 4px;
+`;
+
+const Info = styled(Text)<{
+  align?: string;
+  display?: string;
+}>`
+  align-content: center;
+
+  text-align: ${({ align }) => align ?? "center"};
+
+  ${DEVICE.MOBILE} {
+    display: ${({ display }) => display ?? "auto"};
+  }
+`;
+
+const StateText = styled.p<{ state: FilterType }>`
+  align-content: center;
+  color: ${({ state }) => STATE_COLOR[state]};
+`;
+
+function MemberCard({
+  data,
+}: {
+  data: {
+    id: string;
+    name: string;
+    phone: string;
+    gender: string;
+    state: FilterType;
+    manager: string;
+    ticket: string;
+    targetDate: string;
+    expireDt: string;
+    remainDay: number;
+    remainCount: number;
+  };
+}) {
+  const nav = useNavigate();
+
+  function clickDetail() {
+    nav("/member/detail");
+  }
+
+  return (
+    <ClickableCard onClick={clickDetail}>
+      <NameGenderPhone $gender={data.gender}>
+        {data.name}
+        <span>{data.gender === "male" ? "남" : "여"}</span>
+        <br />
+        {data.phone}
+      </NameGenderPhone>
+      <StateText state={data.state}>
+        {MEMBER_STATE[data.state]}
+      </StateText>
+      <Info>{data.manager}</Info>
+      <Info align="left">
+        {data.ticket}
+        <br />({data.targetDate})
+      </Info>
+      <Info align="left" display="none">
+        {data.expireDt}
+      </Info>
+      <Info display="none">{data.remainDay}</Info>
+      <Info display="none">{data.remainCount}</Info>
+    </ClickableCard>
+  );
+}
+
+export default MemberCard;

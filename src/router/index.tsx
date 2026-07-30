@@ -11,6 +11,7 @@ import HomeIndex from "../page/home/index";
 import HomeTodayList from "../page/home/TodayList";
 import ManagerIndex from "../page/manager";
 import MemberIndex from "../page/member";
+import MemberDetail from "../page/member/Detail";
 import SalesIndex from "../page/sales";
 import TicketIndex from "../page/ticket";
 
@@ -103,8 +104,13 @@ const router = createBrowserRouter([
       },
       {
         // header, footer가 없는 상세 페이지
-        path: "/detail/:id",
-        loader: checkAuth,
+        path: "/member/detail",
+        element: (
+          <CLayout isHeader={false} isFooter={false} />
+        ),
+        children: [
+          { index: true, element: <MemberDetail /> },
+        ],
       },
     ],
   },

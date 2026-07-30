@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 //
@@ -14,6 +14,7 @@ import {
 } from "../../common/global.style";
 import { DEVICE, SPACING } from "../../common/theme";
 import CEmpty from "../../component/CEmpty";
+import { useLoadingStore } from "../../store/loading";
 import AddTicketModal from "./component/AddTicketModal";
 import DetailModal from "./component/DetailModal";
 
@@ -253,13 +254,15 @@ function TicketIndex() {
     },
   ];
 
+  const nav = useNavigate();
+
+  const { testLoading } = useLoadingStore();
+
   const [isShowAddModal, setIsShowAddModal] =
     useState(false);
   const [isShowDetailModal, setIsShowDetailModal] =
     useState(false);
   const [selected, setSelected] = useState(0);
-
-  const nav = useNavigate();
 
   function clickBack() {
     nav("/home", { replace: true });
@@ -286,11 +289,17 @@ function TicketIndex() {
 
   function clickSubmit() {
     clickClose();
+    testLoading();
   }
 
   function clickSave() {
     clickClose();
+    testLoading();
   }
+
+  useEffect(() => {
+    testLoading();
+  }, []);
 
   return (
     <Container>

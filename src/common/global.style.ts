@@ -4,6 +4,7 @@ import { CButton } from "../component/CButton";
 import {
   COLOR,
   DEVICE,
+  FONTSIZE,
   PADDING,
   RADIUS,
   SPACING,
@@ -24,10 +25,10 @@ export const Head = styled.div`
 `;
 
 export const Title = styled.h1`
-  font-size: clamp(12px, 1.5vw, 16px);
-  font-weight: bold;
+  font-weight: 600;
   text-align: center;
   align-content: center;
+  font-size: ${FONTSIZE.MEDIUM};
 `;
 
 export const Back = styled(CButton)`
@@ -36,12 +37,10 @@ export const Back = styled(CButton)`
 
 export const Add = styled(CButton)`
   justify-self: right;
-  font-size: clamp(9px, 1.5vw, 11px);
 `;
 
 export const Text = styled.p`
-  font-size: clamp(10px, 1.5vw, 13px);
-  color: ${(props) => props.color};
+  color: ${(props) => props.color ?? COLOR.GREY};
 `;
 
 export const Wrapper = styled.div`
@@ -79,24 +78,26 @@ export const InfoWrapper = styled.div`
   }
 `;
 
-interface IGenderProps {
-  $gender?: string;
-}
-
-export const CGenderName = styled.p<IGenderProps>`
+export const CGenderName = styled.p<{ $gender?: string }>`
   align-content: center;
 
   span {
+    font-size: 10px;
+    border-radius: ${RADIUS};
+    margin-inline: ${SPACING.XS};
+    padding: ${SPACING.XS};
+    align-self: center;
+
     background-color: ${(props) =>
       props.$gender === "male"
         ? COLOR.MALE_BG
         : COLOR.FEMALE_BG};
     color: ${(props) =>
       props.$gender === "male" ? COLOR.MALE : COLOR.FEMALE};
-    border-radius: ${RADIUS};
-    margin-inline: ${SPACING.XS};
-    padding: ${SPACING.XS};
-    font-size: clamp(10px, 1.5vw, 12px);
+
+    ${DEVICE.MOBILE} {
+      font-size: 9px;
+    }
   }
 `;
 
@@ -108,7 +109,7 @@ export const CTextBlock = styled.p`
 `;
 
 export const CModalTitle = styled(Title)`
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: ${SPACING.M};
 `;
 
@@ -165,7 +166,6 @@ export const CInput = styled.input<{
   margin: 0;
   border-radius: ${RADIUS};
   font-family: "Pretendard", sans-serif;
-  font-size: clamp(11px, 1.5vw, 13px);
   border: solid 1px
     ${({ $borderColor }) => $borderColor ?? "transparent"};
   outline: none;

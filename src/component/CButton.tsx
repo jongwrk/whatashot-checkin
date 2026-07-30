@@ -13,7 +13,6 @@ export const CButton = styled.button<ICButtonProps>`
   border-radius: ${RADIUS};
   outline: none;
   padding: ${PADDING.RECT};
-  font-size: clamp(10px, 1.5vw, 12px);
   min-height: 32px;
   min-width: 60px;
 

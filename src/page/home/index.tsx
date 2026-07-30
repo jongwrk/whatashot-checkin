@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 //
@@ -10,6 +10,7 @@ import {
 import { COLOR, DEVICE } from "../../common/theme";
 import { CButton } from "../../component/CButton";
 import CEmpty from "../../component/CEmpty";
+import { useLoadingStore } from "../../store/loading";
 import CheckinCard from "./component/CheckinCard";
 import LastMemberModal from "./component/LastMemberModal";
 import { Label } from "./home.style";
@@ -30,7 +31,6 @@ const Menu = styled.div`
   justify-self: center;
   align-content: center;
   color: ${COLOR.GREY};
-  font-size: clamp(11px, 1.5vw, 14px);
 
   cursor: pointer;
 
@@ -83,10 +83,12 @@ function HomeIndex() {
     },
   ];
 
+  const nav = useNavigate();
+
+  const { testLoading } = useLoadingStore();
+
   const [isAdmin, setIsAdmin] = useState(true);
   const [isShowModal, setIsShowModal] = useState(false);
-
-  const nav = useNavigate();
 
   function clickModal() {
     setIsShowModal(true);
@@ -117,10 +119,20 @@ function HomeIndex() {
 
   function clickCancel() {}
 
+  useEffect(() => {
+    testLoading();
+  }, []);
+
   return (
     <Container>
       <Head>
-        <Account>👤이윤형 대표</Account>
+        <Account
+          onClick={() => {
+            testLoading();
+          }}
+        >
+          👤이윤형 대표
+        </Account>
 
         <MenuWrapper>
           <Menu onClick={clickMenuMember}>회원</Menu>

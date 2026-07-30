@@ -99,7 +99,7 @@ function CLayout({
       <Outlet />
       {isShowModal && (
         <CModal>
-          <CModalTitle>회원 검색</CModalTitle>
+          <CModalTitle>회원 검색 결과</CModalTitle>
 
           <WrapperMediumWidth>
             {resultList.map(

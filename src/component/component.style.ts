@@ -10,6 +10,5 @@ export const HiddenRadio = styled.input`
 `;
 
 export const Subtitle = styled.p`
-  font-size: clamp(10px, 1.5vw, 13px);
   font-weight: 600;
 `;

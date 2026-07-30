@@ -2,7 +2,8 @@ import styled from "styled-components";
 //
 import { useNavigate } from "react-router-dom";
 import { Title } from "../common/global.style";
-import { COLOR, DEVICE } from "../common/theme";
+import { COLOR, DEVICE, FONTSIZE } from "../common/theme";
+import { useLoadingStore } from "../store/loading";
 import { Logo } from "./component.style";
 import { CSearch } from "./CSearch";
 
@@ -26,7 +27,8 @@ const HLogo = styled(Logo)`
 `;
 
 const HTitle = styled(Title)`
-  font-size: clamp(12px, 1.5vw, 16px);
+  font-weight: bold;
+  font-size: ${FONTSIZE.LARGE};
   justify-self: center;
   white-space: nowrap;
 `;
@@ -56,6 +58,8 @@ function CHeader({
 }) {
   const nav = useNavigate();
 
+  const { testLoading } = useLoadingStore();
+
   function clickLogo() {
     nav("/", { replace: true });
   }
@@ -64,10 +68,13 @@ function CHeader({
     e: React.KeyboardEvent<HTMLInputElement>,
   ) {
     if (e.key === "Enter") {
+      testLoading();
+
       const keyword = e.currentTarget.value;
       onSearch(keyword);
 
       e.currentTarget.value = "";
+      e.currentTarget.blur();
     }
   }
 

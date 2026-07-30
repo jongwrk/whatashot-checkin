@@ -34,7 +34,6 @@ const Label = styled.label<{
     `${$selected ? $borderColor : "transparent"} solid 1px`};
   outline: none;
   margin: 0;
-  font-size: clamp(11px, 1.5vw, 13px);
   font-family: "Pretendard", sans-serif;
   text-align: center;
   padding: ${PADDING.RECT};

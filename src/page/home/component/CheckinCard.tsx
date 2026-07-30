@@ -31,32 +31,28 @@ function CheckinCard({
   };
 }) {
   return (
-    <div>
-      <CCard>
-        <CGenderName $gender={data.gender}>
-          <span>
-            {data.gender === "male" ? "남" : "여"}
-          </span>
-          {data.name}
-        </CGenderName>
-        <Ticket>
-          {data.ticket}
-          <br />
-          {data.dt}
-        </Ticket>
-        <Label>
-          잔여 <span>{data.remainCount}</span>회
-        </Label>
-        <Checkin
-          $bgColor={
-            data.isCheckined ? COLOR.GREY : COLOR.PRIMARY
-          }
-          $color={COLOR.WHITE}
-        >
-          {data.isCheckined ? "출석취소" : "출석체크"}
-        </Checkin>
-      </CCard>
-    </div>
+    <CCard>
+      <CGenderName $gender={data.gender}>
+        <span>{data.gender === "male" ? "남" : "여"}</span>
+        {data.name}
+      </CGenderName>
+      <Ticket>
+        {data.ticket}
+        <br />
+        {data.dt}
+      </Ticket>
+      <Label>
+        잔여 <span>{data.remainCount}</span>회
+      </Label>
+      <Checkin
+        $bgColor={
+          data.isCheckined ? COLOR.GREY : COLOR.PRIMARY
+        }
+        $color={COLOR.WHITE}
+      >
+        {data.isCheckined ? "출석취소" : "출석체크"}
+      </Checkin>
+    </CCard>
   );
 }
 

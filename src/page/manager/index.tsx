@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 //
@@ -16,6 +16,7 @@ import {
 import { COLOR, SPACING } from "../../common/theme";
 import { CButton } from "../../component/CButton";
 import CEmpty from "../../component/CEmpty";
+import { useLoadingStore } from "../../store/loading";
 import AddManagerModal from "./component/AddManagerModal";
 import ResultModal from "./component/ResultModal";
 
@@ -47,12 +48,14 @@ function ManagerIndex() {
     },
   ];
 
+  const nav = useNavigate();
+
+  const { testLoading } = useLoadingStore();
+
   const [isShowAddModal, setIsShowAddModal] =
     useState(false);
   const [isShowResultModal, setisShowResultModal] =
     useState(false);
-
-  const nav = useNavigate();
 
   function clickBack() {
     nav("/home", { replace: true });
@@ -73,11 +76,17 @@ function ManagerIndex() {
     }
   }
 
-  function clickSubmit() {
+  async function clickSubmit() {
     clickClose();
+
+    await testLoading();
 
     setisShowResultModal(true);
   }
+
+  useEffect(() => {
+    testLoading();
+  }, []);
 
   return (
     <Container>

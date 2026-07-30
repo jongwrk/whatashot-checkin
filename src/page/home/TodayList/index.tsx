@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 //
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styled from "styled-components";
 import {
   Add,
@@ -12,6 +12,7 @@ import {
 } from "../../../common/global.style";
 import { SPACING } from "../../../common/theme";
 import CEmpty from "../../../component/CEmpty";
+import { useLoadingStore } from "../../../store/loading";
 import AddCheckinModal from "../component/AddCheckinModal";
 import CheckinCard from "../component/CheckinCard";
 import { Label } from "../home.style";
@@ -58,9 +59,11 @@ function HomeTodayList() {
     },
   ];
 
-  const [isShowModal, setIsShowModal] = useState(false);
-
   const nav = useNavigate();
+
+  const { testLoading } = useLoadingStore();
+
+  const [isShowModal, setIsShowModal] = useState(false);
 
   function clickBack() {
     nav("/home", { replace: true });
@@ -80,7 +83,12 @@ function HomeTodayList() {
     }
 
     clickClose();
+    testLoading();
   }
+
+  useEffect(() => {
+    testLoading();
+  }, []);
 
   return (
     <Container>

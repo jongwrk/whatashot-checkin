@@ -18,7 +18,7 @@ const Backdrop = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 999;
+  z-index: 998;
 `;
 
 const Container = styled.div`
@@ -30,6 +30,7 @@ const Container = styled.div`
   margin: ${SPACING.M};
   overflow: scroll;
   max-width: 1200px;
+  max-height: 85%;
 
   ${DEVICE.MOBILE} {
     width: 100%;

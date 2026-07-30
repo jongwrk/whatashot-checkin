@@ -10,7 +10,6 @@ export const Container = styled.div`
   justify-content: center;
   align-items: center;
   display: flex;
-  font-size: 11px;
 `;
 
 export const Wrapper = styled.div`
