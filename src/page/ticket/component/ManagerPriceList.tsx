@@ -1,8 +1,10 @@
 import styled from "styled-components";
 import type { IManagerPrice } from "..";
-import { Text } from "../../../common/global.style";
+import {
+  GRButton,
+  GText,
+} from "../../../common/global.style";
 import { SPACING } from "../../../common/theme";
-import { CButton } from "../../../component/CButton";
 import { DynamicDiv } from "../ticket.style";
 import ManagerPrice from "./ManagerPrice";
 
@@ -27,14 +29,21 @@ function ManagerPriceList({
     <Wrapper>
       <DynamicDiv display="grid" col="1fr 1fr">
         <SubTitle>직원별 가격</SubTitle>
-        <CButton style={{ marginLeft: "auto" }}>
-          직원 추가 ➕
-        </CButton>
+        <GRButton>가격 지정 ➕</GRButton>
       </DynamicDiv>
       {dataList!.length > 0 ? (
-        dataList.map((data) => <ManagerPrice data={data} />)
+        <>
+          {dataList.map((data) => (
+            <ManagerPrice data={data} />
+          ))}
+
+          {/* <Direction>
+            💡 가격을 지정한 직원은 입력한 금액으로
+            적용됩니다.
+          </Direction> */}
+        </>
       ) : (
-        <Text>모든 직원이 기본가 적용 상태 입니다.</Text>
+        <GText>모든 직원이 기본가 적용 상태 입니다.</GText>
       )}
     </Wrapper>
   );

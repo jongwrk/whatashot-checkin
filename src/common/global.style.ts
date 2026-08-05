@@ -10,65 +10,71 @@ import {
   SPACING,
 } from "./theme";
 
-export const Container = styled.div`
+export const GContainer = styled.div`
   display: grid;
   grid-template-rows: auto auto 1fr;
   margin: ${SPACING.S};
   gap: ${SPACING.M};
 `;
 
-export const Head = styled.div`
+export const GHead = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   padding-inline: ${SPACING.XS};
   max-height: 36px;
 `;
 
-export const Title = styled.h1`
-  font-weight: 600;
+export const GTitle = styled.h1`
+  font-weight: 500;
   text-align: center;
   align-content: center;
-  font-size: ${FONTSIZE.MEDIUM};
+  font-size: ${FONTSIZE.LARGE};
 `;
 
-export const Back = styled(CButton)`
-  justify-self: left;
+export const GLButton = styled(CButton)`
+  margin-right: auto;
 `;
 
-export const Add = styled(CButton)`
-  justify-self: right;
+export const GRButton = styled(CButton)`
+  margin-left: auto;
 `;
 
-export const Text = styled.p`
+export const GText = styled.p`
   color: ${(props) => props.color ?? COLOR.GREY};
 `;
 
-export const Wrapper = styled.div`
+export const GDirection = styled(GText)`
+  font-size: ${FONTSIZE.SMALL};
+`;
+
+export const GWrapper = styled.div`
   display: grid;
   overflow: scroll;
   border-radius: ${RADIUS};
   gap: ${SPACING.S};
 `;
 
-export const WrapperMediumWidth = styled(Wrapper)`
-  background-color: ${COLOR.WHITE};
+export const GWrapperMediumWidth = styled(GWrapper)`
+  background-color: ${COLOR.LIGHT};
   width: 600px;
+  padding: ${SPACING.L};
 
   ${DEVICE.MOBILE} {
     width: 100%;
   }
 `;
 
-export const WrapperSmallWidth = styled(Wrapper)`
-  background-color: ${COLOR.WHITE};
+export const GWrapperSmallWidth = styled(GWrapper)`
+  background-color: ${COLOR.LIGHT};
   width: 400px;
+  padding: ${SPACING.L};
 
   ${DEVICE.MOBILE} {
     width: 100%;
   }
 `;
 
-export const InfoWrapper = styled.div`
+export const GInfoWrapper = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr 2fr;
   padding: ${SPACING.M};
@@ -78,7 +84,7 @@ export const InfoWrapper = styled.div`
   }
 `;
 
-export const CGenderName = styled.p<{ $gender?: string }>`
+export const GCGenderName = styled.p<{ $gender?: string }>`
   align-content: center;
 
   span {
@@ -101,44 +107,48 @@ export const CGenderName = styled.p<{ $gender?: string }>`
   }
 `;
 
-export const CTextBlock = styled.p`
+export const GCenterText = styled.p`
   text-align: left;
   align-content: center;
   justify-self: center;
-  line-height: normal;
 `;
 
-export const CModalTitle = styled(Title)`
+export const GCModalTitle = styled(GTitle)`
   font-weight: 600;
   margin-bottom: ${SPACING.M};
 `;
 
-export const CModalOneButton = styled(CButton)`
+export const GCModalOneButton = styled(CButton)`
   justify-self: center;
 `;
 
-export const CModalBottom = styled.div`
+export const GCModalBottom = styled.div`
   display: grid;
   grid-template-columns: 1fr auto auto;
   gap: ${SPACING.M};
   justify-content: right;
 `;
 
-export const CInputHead = styled.div`
-  border-radius: ${RADIUS};
-  border: solid 1px ${COLOR.GREY};
+export const GCInputHead = styled.div`
   outline: none;
   align-content: center;
+  border-radius: ${RADIUS};
+  border: solid 1px ${COLOR.LIGHT};
   padding-inline: ${SPACING.M};
+  background-color: ${COLOR.WHITE};
 `;
 
-export const HorizonWrapper = styled.div`
+export const GHWrapper = styled.div`
   display: grid;
-  grid-template-columns: 100px 1fr;
+  grid-template-columns: 80px 1fr;
   gap: ${SPACING.M};
+
+  ${DEVICE.MOBILE} {
+    grid-template-columns: 60px 1fr;
+  }
 `;
 
-export const CCard = styled.div`
+export const GCCard = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr 1fr 1fr;
   text-align: center;
@@ -153,25 +163,28 @@ export const CCard = styled.div`
   }
 `;
 
-export const ColoredWrapper = styled(Wrapper)`
+export const GColoredWrapper = styled(GWrapper)`
   padding: ${SPACING.M};
   background-color: ${COLOR.LIGHT};
   min-height: 120px;
 `;
 
-export const CInput = styled.input<{
+export const GCInput = styled.input<{
   $borderColor?: string;
   $textAlign?: string;
 }>`
   margin: 0;
-  border-radius: ${RADIUS};
-  font-family: "Pretendard", sans-serif;
-  border: solid 1px
-    ${({ $borderColor }) => $borderColor ?? "transparent"};
+  height: 36px;
   outline: none;
+  border-style: solid;
+  border-width: 1px;
+  font-family: "Pretendard", sans-serif;
+  border-radius: ${RADIUS};
   padding: ${PADDING.RECT};
-  max-height: 32px;
   color: ${COLOR.GREY};
+
+  border-color: ${({ $borderColor }) =>
+    $borderColor ?? "transparent"};
   text-align: ${({ $textAlign }) => $textAlign ?? "start"};
 
   &::placeholder {

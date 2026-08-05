@@ -1,18 +1,18 @@
 import { useState } from "react";
 //
 import {
-  CGenderName,
-  CModalBottom,
-  CModalTitle,
-  CTextBlock,
-  InfoWrapper,
-  WrapperMediumWidth,
+  GCGenderName,
+  GCModalBottom,
+  GCModalTitle,
+  GCenterText,
+  GInfoWrapper,
+  GWrapperMediumWidth,
 } from "../../../common/global.style";
 import { COLOR } from "../../../common/theme";
 import { CButton } from "../../../component/CButton";
 import CEmpty from "../../../component/CEmpty";
 import CModal from "../../../component/CModal";
-import { CSearch } from "../../../component/CSearch";
+import CSearch from "../../../component/CSearch";
 import CSelectableCard from "../../../component/CSelectableCard";
 
 function AddCheckinModal({
@@ -40,15 +40,14 @@ function AddCheckinModal({
 
   return (
     <CModal>
-      <CModalTitle>출석 회원 추가</CModalTitle>
+      <GCModalTitle>출석 회원 추가</GCModalTitle>
 
       <CSearch
-        $bgColor={COLOR.WHITE}
-        $color={COLOR.GREY}
+        $borderColor={COLOR.LIGHT}
         placeholder="회원 검색"
       />
 
-      <WrapperMediumWidth>
+      <GWrapperMediumWidth>
         {tmpMemberList.length > 0 ? (
           <>
             {tmpMemberList.map(
@@ -59,19 +58,19 @@ function AddCheckinModal({
                   $selected={selectList.includes(id)}
                   onClick={() => clickCard(id)}
                 >
-                  <InfoWrapper>
-                    <CGenderName $gender={gender}>
+                  <GInfoWrapper>
+                    <GCGenderName $gender={gender}>
                       <span>
                         {gender === "male" ? "남" : "여"}
                       </span>
                       {name}
-                    </CGenderName>
-                    <CTextBlock>
+                    </GCGenderName>
+                    <GCenterText>
                       010-1234-1234
                       <br />
                       화, 목
-                    </CTextBlock>
-                  </InfoWrapper>
+                    </GCenterText>
+                  </GInfoWrapper>
                 </CSelectableCard>
               ),
             )}
@@ -81,9 +80,9 @@ function AddCheckinModal({
             🔎출석을 추가할 회원을 검색하세요.
           </CEmpty>
         )}
-      </WrapperMediumWidth>
+      </GWrapperMediumWidth>
 
-      <CModalBottom>
+      <GCModalBottom>
         <div></div>
         <CButton
           $bgColor={COLOR.GREY}
@@ -99,7 +98,7 @@ function AddCheckinModal({
         >
           추가
         </CButton>
-      </CModalBottom>
+      </GCModalBottom>
     </CModal>
   );
 }

@@ -1,8 +1,8 @@
 import styled from "styled-components";
 //
 import {
-  CModalOneButton,
-  CModalTitle,
+  GCModalOneButton,
+  GCModalTitle,
 } from "../../../common/global.style";
 import { COLOR, SPACING } from "../../../common/theme";
 import CModal from "../../../component/CModal";
@@ -32,7 +32,7 @@ function LastMemberModal({
 }) {
   return (
     <CModal>
-      <CModalTitle>마지막 회차 알림</CModalTitle>
+      <GCModalTitle>마지막 회차 알림</GCModalTitle>
       <Summary>
         총 n명이 금일 <span>마지막 회차 레슨</span> 입니다.
       </Summary>
@@ -49,13 +49,13 @@ function LastMemberModal({
         <Card>홍길동</Card>
       </CardWrapper>
 
-      <CModalOneButton
+      <GCModalOneButton
         $bgColor={COLOR.GREY}
         $color={COLOR.WHITE}
         onClick={onClick}
       >
         확인
-      </CModalOneButton>
+      </GCModalOneButton>
     </CModal>
   );
 }

@@ -4,7 +4,7 @@ import { COLOR, DEVICE } from "../../../common/theme";
 interface ITableHeader {
   disabled: boolean;
   align: string;
-  isShowMobile: boolean;
+  $isShowMobile: boolean;
   onClick?: () => void;
 }
 
@@ -24,8 +24,8 @@ const Header = styled.button<ITableHeader>`
   }
 
   ${DEVICE.MOBILE} {
-    display: ${({ isShowMobile }) =>
-      isShowMobile ? "flex" : "none"};
+    display: ${({ $isShowMobile }) =>
+      $isShowMobile ? "flex" : "none"};
   }
 `;
 
@@ -46,7 +46,7 @@ function TableHeader({
 }) {
   return (
     <Header
-      isShowMobile={isShowMobile}
+      $isShowMobile={isShowMobile}
       onClick={onClick}
       disabled={disabled ?? false}
       align={align}

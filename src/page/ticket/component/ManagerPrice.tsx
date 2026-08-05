@@ -1,8 +1,8 @@
 import { useState } from "react";
 import {
-  CInput,
-  CInputHead,
-  HorizonWrapper,
+  GCInput,
+  GCInputHead,
+  GHWrapper,
 } from "../../../common/global.style";
 import { COLOR } from "../../../common/theme";
 import { DynamicDiv, Unit } from "../ticket.style";
@@ -19,19 +19,19 @@ function ManagerPrice({
   const [price, setPrice] = useState(data.price);
 
   return (
-    <HorizonWrapper>
-      <CInputHead>{data.name}</CInputHead>
+    <GHWrapper>
+      <GCInputHead>{data.name}</GCInputHead>
       <DynamicDiv display="grid" col="1fr auto" gap="10px">
-        <CInput
+        <GCInput
           name="price"
-          value={price}
-          $borderColor={COLOR.GREY}
+          value={price.toLocaleString()}
+          $borderColor={COLOR.LIGHT}
           $textAlign="center"
           required
-        ></CInput>
+        ></GCInput>
         <Unit>원</Unit>
       </DynamicDiv>
-    </HorizonWrapper>
+    </GHWrapper>
   );
 }
 

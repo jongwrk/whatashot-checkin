@@ -1,19 +1,25 @@
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 //
+import { transparentize } from "polished";
 import {
   MEMBER_STATE,
   STATE_COLOR,
   type FilterType,
 } from "..";
 import {
-  CCard,
-  CGenderName,
-  Text,
+  GCCard,
+  GCGenderName,
+  GText,
 } from "../../../common/global.style";
-import { DEVICE, FONTSIZE } from "../../../common/theme";
+import {
+  DEVICE,
+  FONTSIZE,
+  RADIUS,
+  SPACING,
+} from "../../../common/theme";
 
-const ClickableCard = styled(CCard)`
+const ClickableCard = styled(GCCard)`
   grid-template-columns: 1fr 1fr 1fr 1.5fr 1fr 1fr 1fr;
   text-align: center;
   align-content: center;
@@ -30,12 +36,12 @@ const ClickableCard = styled(CCard)`
   }
 `;
 
-const NameGenderPhone = styled(CGenderName)`
+const NameGenderPhone = styled(GCGenderName)`
   text-align: left;
   padding-left: 4px;
 `;
 
-const Info = styled(Text)<{
+const Info = styled(GText)<{
   align?: string;
   display?: string;
 }>`
@@ -49,8 +55,14 @@ const Info = styled(Text)<{
 `;
 
 const StateText = styled.p<{ state: FilterType }>`
-  align-content: center;
+  align-self: center;
+  justify-self: center;
+  padding: ${SPACING.S};
+  border-radius: ${RADIUS};
+
   color: ${({ state }) => STATE_COLOR[state]};
+  background-color: ${({ state }) =>
+    transparentize(0.9, STATE_COLOR[state])};
 `;
 
 function MemberCard({
@@ -73,7 +85,7 @@ function MemberCard({
   const nav = useNavigate();
 
   function clickDetail() {
-    nav("/member/detail");
+    nav(`/member/detail/${data.id}`);
   }
 
   return (

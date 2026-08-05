@@ -3,9 +3,9 @@ import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 //
 import {
-  ColoredWrapper,
-  Container,
-  Head,
+  GColoredWrapper,
+  GContainer,
+  GHead,
 } from "../../common/global.style";
 import { COLOR, DEVICE } from "../../common/theme";
 import { CButton } from "../../component/CButton";
@@ -24,13 +24,16 @@ const MenuWrapper = styled.div`
   grid-template-columns: 1fr 1fr 1fr 1fr;
 `;
 
-const Menu = styled.div`
+const Menu = styled.div<{ isAdmin?: boolean }>`
   min-width: 80px;
   min-height: 40px;
   text-align: center;
   justify-self: center;
   align-content: center;
   color: ${COLOR.GREY};
+
+  visibility: ${({ isAdmin = true }) =>
+    isAdmin ? "visible" : "hidden"};
 
   cursor: pointer;
 
@@ -87,6 +90,7 @@ function HomeIndex() {
 
   const { testLoading } = useLoadingStore();
 
+  // userRole이 CEO | ENGINNER 인지 연산
   const [isAdmin, setIsAdmin] = useState(true);
   const [isShowModal, setIsShowModal] = useState(false);
 
@@ -124,8 +128,8 @@ function HomeIndex() {
   }, []);
 
   return (
-    <Container>
-      <Head>
+    <GContainer>
+      <GHead>
         <Account
           onClick={() => {
             testLoading();
@@ -136,43 +140,31 @@ function HomeIndex() {
 
         <MenuWrapper>
           <Menu onClick={clickMenuMember}>회원</Menu>
-          <Menu
-            style={{
-              visibility: isAdmin ? "visible" : "hidden",
-            }}
-            onClick={clickMenuSales}
-          >
+          <Menu isAdmin={isAdmin} onClick={clickMenuSales}>
             매출
           </Menu>
           <Menu
-            style={{
-              visibility: isAdmin ? "visible" : "hidden",
-            }}
+            isAdmin={isAdmin}
             onClick={clickMenuManager}
           >
             직원
           </Menu>
-          <Menu
-            style={{
-              visibility: isAdmin ? "visible" : "hidden",
-            }}
-            onClick={clickMenuTicket}
-          >
+          <Menu isAdmin={isAdmin} onClick={clickMenuTicket}>
             회원권
           </Menu>
         </MenuWrapper>
 
         <More onClick={clickModal}>알림🔔🔕</More>
-      </Head>
+      </GHead>
 
-      <ColoredWrapper>
-        <Head>
+      <GColoredWrapper>
+        <GHead>
           <Label>
-            출석 <span>{tmpList.length}</span>명
+            출석 <span>{tmpList.length}</span> 명
           </Label>
           <div></div>
           <More onClick={clickMore}>자세히➡️</More>
-        </Head>
+        </GHead>
         {tmpList.length > 0 ? (
           <>
             {tmpList.map((data, index) => (
@@ -182,12 +174,12 @@ function HomeIndex() {
         ) : (
           <CEmpty>⚠️ 출석 예정 회원이 없습니다.</CEmpty>
         )}
-      </ColoredWrapper>
+      </GColoredWrapper>
 
       {isShowModal && (
         <LastMemberModal onClick={clickClose} />
       )}
-    </Container>
+    </GContainer>
   );
 }
 export default HomeIndex;

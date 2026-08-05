@@ -19,7 +19,7 @@ export const useLoadingStore = create<ILoadingStore>()(
 
       setTimeout(() => {
         set({ isLoading: false });
-      }, 2000);
+      }, 500);
     },
   }),
 );

@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 //
-import { CInput } from "../../../common/global.style";
+import { GCInput } from "../../../common/global.style";
 import { COLOR } from "../../../common/theme";
 import { CButton } from "../../../component/CButton";
 import {
@@ -25,13 +25,13 @@ function AuthSignin() {
           로그인이 되지 않을 경우, 대표님께 문의 바랍니다.
         </p>
         <AuthForm>
-          <CInput
+          <GCInput
             name="id"
             type="email"
             placeholder="아이디를 입력하세요."
             required
           />
-          <CInput
+          <GCInput
             name="pw"
             typeof="password"
             placeholder="패스워드를 입력하세요."

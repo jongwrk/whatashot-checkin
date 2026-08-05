@@ -1,10 +1,10 @@
 import { useState } from "react";
 import type { ITicketInfo } from "..";
 import {
-  CInput,
-  CInputHead,
-  HorizonWrapper,
-  WrapperSmallWidth,
+  GCInput,
+  GCInputHead,
+  GHWrapper,
+  GWrapperSmallWidth,
 } from "../../../common/global.style";
 import { COLOR, SPACING } from "../../../common/theme";
 import CRadio from "../../../component/CRadio";
@@ -16,13 +16,13 @@ function TicketInfo({ data }: { data?: ITicketInfo }) {
     data?.isRegular ? "regular" : "coupon",
   );
   const [weeklyCount, setWeeklyCount] = useState(
-    data?.weeklyCount,
+    data?.weeklyCount ?? 1,
   );
   const [totalCount, setTotalCount] = useState(
-    data?.totalCount,
+    data?.totalCount ?? 4,
   );
-  const [expire, setExpire] = useState(data?.expire);
-  const [price, setPrice] = useState(data?.price);
+  const [expire, setExpire] = useState(data?.expire ?? 30);
+  const [price, setPrice] = useState(data?.price ?? 240000);
   const [managerList, setManagerList] = useState(
     data?.managerList,
   );
@@ -36,15 +36,13 @@ function TicketInfo({ data }: { data?: ITicketInfo }) {
   }
 
   return (
-    <WrapperSmallWidth>
-      <HorizonWrapper>
-        <CInputHead>종류</CInputHead>
+    <GWrapperSmallWidth>
+      <GHWrapper>
+        <GCInputHead>종류</GCInputHead>
         <CRadio
           name="type"
           value={type}
           onChange={changeType}
-          $bgColor={COLOR.WHITE}
-          $borderColor={COLOR.GREY}
           option={[
             {
               label: "정규",
@@ -56,9 +54,9 @@ function TicketInfo({ data }: { data?: ITicketInfo }) {
             },
           ]}
         />
-      </HorizonWrapper>
-      <HorizonWrapper>
-        <CInputHead>횟수</CInputHead>
+      </GHWrapper>
+      <GHWrapper>
+        <GCInputHead>횟수</GCInputHead>
         <DynamicDiv
           display="grid"
           col="1fr auto 1fr"
@@ -66,68 +64,72 @@ function TicketInfo({ data }: { data?: ITicketInfo }) {
         >
           <DynamicDiv display="grid" col="1fr 32px 1fr">
             <Unit>주</Unit>
-            <CInput
+            <GCInput
               name="weeklyCount"
               value={weeklyCount}
-              $borderColor={COLOR.GREY}
+              placeholder="0"
+              $borderColor={COLOR.LIGHT}
               $textAlign="center"
               maxLength={2}
               required
-            ></CInput>
+            ></GCInput>
             <Unit>회</Unit>
           </DynamicDiv>
           <div></div>
           <DynamicDiv display="grid" col="1fr 32px 1fr">
             <Unit>총</Unit>
-            <CInput
-              name="weeklyCount"
-              value={weeklyCount}
-              $borderColor={COLOR.GREY}
+            <GCInput
+              name="totalCount"
+              value={totalCount}
+              placeholder="0"
+              $borderColor={COLOR.LIGHT}
               $textAlign="center"
               maxLength={2}
               required
-            ></CInput>
+            ></GCInput>
             <Unit>회</Unit>
           </DynamicDiv>
         </DynamicDiv>
-      </HorizonWrapper>
-      <HorizonWrapper>
-        <CInputHead>유효기간</CInputHead>
+      </GHWrapper>
+      <GHWrapper>
+        <GCInputHead>유효기간</GCInputHead>
         <DynamicDiv
           display="grid"
           col="1fr auto"
           gap="10px"
         >
-          <CInput
+          <GCInput
             name="expire"
             value={expire}
-            $borderColor={COLOR.GREY}
+            placeholder="유효기간을 입력하세요. (ex. 30일)"
+            $borderColor={COLOR.LIGHT}
             $textAlign="center"
             required
-          ></CInput>
+          ></GCInput>
           <Unit>일</Unit>
         </DynamicDiv>
-      </HorizonWrapper>
-      <HorizonWrapper>
-        <CInputHead>기본가</CInputHead>
+      </GHWrapper>
+      <GHWrapper>
+        <GCInputHead>기본가</GCInputHead>
         <DynamicDiv
           display="grid"
           col="1fr auto"
           gap="10px"
         >
-          <CInput
+          <GCInput
             name="price"
-            value={price}
-            $borderColor={COLOR.GREY}
+            value={price.toLocaleString()}
+            placeholder="가격을 입력하세요."
+            $borderColor={COLOR.LIGHT}
             $textAlign="center"
             required
-          ></CInput>
+          ></GCInput>
           <Unit>원</Unit>
         </DynamicDiv>
-      </HorizonWrapper>
+      </GHWrapper>
 
       <ManagerPriceList dataList={data?.managerList} />
-    </WrapperSmallWidth>
+    </GWrapperSmallWidth>
   );
 }
 

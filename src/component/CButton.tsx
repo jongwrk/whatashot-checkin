@@ -5,13 +5,14 @@ import { COLOR, PADDING, RADIUS } from "../common/theme";
 interface ICButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   $bgColor?: string;
   $color?: string;
+  $borderColor?: string;
 }
 
 export const CButton = styled.button<ICButtonProps>`
   margin: 0;
   border: none;
-  border-radius: ${RADIUS};
   outline: none;
+  border-radius: ${RADIUS};
   padding: ${PADDING.RECT};
   min-height: 32px;
   min-width: 60px;
@@ -22,7 +23,12 @@ export const CButton = styled.button<ICButtonProps>`
 
   cursor: pointer;
 
-  &:hover {
+  &:not(:disabled):hover {
     filter: opacity(0.8);
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: default;
   }
 `;

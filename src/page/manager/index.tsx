@@ -3,15 +3,15 @@ import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 //
 import {
-  Add,
-  Back,
-  CCard,
-  CGenderName,
-  ColoredWrapper,
-  Container,
-  CTextBlock,
-  Head,
-  Title,
+  GCCard,
+  GCenterText,
+  GCGenderName,
+  GColoredWrapper,
+  GContainer,
+  GHead,
+  GLButton,
+  GRButton,
+  GTitle,
 } from "../../common/global.style";
 import { COLOR, SPACING } from "../../common/theme";
 import { CButton } from "../../component/CButton";
@@ -89,14 +89,16 @@ function ManagerIndex() {
   }, []);
 
   return (
-    <Container>
-      <Head>
-        <Back onClick={clickBack}>⬅️뒤로가기</Back>
-        <Title>직원</Title>
-        <Add onClick={clickAdd}>신규 직원 등록➕</Add>
-      </Head>
+    <GContainer>
+      <GHead>
+        <GLButton onClick={clickBack}>⬅️뒤로가기</GLButton>
+        <GTitle>직원</GTitle>
+        <GRButton onClick={clickAdd}>
+          신규 직원 등록➕
+        </GRButton>
+      </GHead>
 
-      <ColoredWrapper>
+      <GColoredWrapper>
         {tmpList.length ? (
           tmpList.map(
             (
@@ -110,18 +112,18 @@ function ManagerIndex() {
               },
               index,
             ) => (
-              <CCard key={index}>
-                <CGenderName $gender={gender}>
+              <GCCard key={index}>
+                <GCGenderName $gender={gender}>
                   <span>
                     {gender === "male" ? "남" : "여"}
                   </span>
                   {name}
-                </CGenderName>
-                <CTextBlock>
+                </GCGenderName>
+                <GCenterText>
                   {phone}
                   <br />
                   {email}
-                </CTextBlock>
+                </GCenterText>
                 <Reset
                   $bgColor={COLOR.GREY}
                   $color={COLOR.WHITE}
@@ -136,13 +138,13 @@ function ManagerIndex() {
                     ? "계정 활성화"
                     : "계정 정지"}
                 </Active>
-              </CCard>
+              </GCCard>
             ),
           )
         ) : (
           <CEmpty>⚠️ 등록된 직원이 없습니다.</CEmpty>
         )}
-      </ColoredWrapper>
+      </GColoredWrapper>
 
       {isShowAddModal && (
         <AddManagerModal
@@ -154,7 +156,7 @@ function ManagerIndex() {
       {isShowResultModal && (
         <ResultModal onClick={clickClose}></ResultModal>
       )}
-    </Container>
+    </GContainer>
   );
 }
 

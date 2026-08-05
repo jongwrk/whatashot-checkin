@@ -1,15 +1,20 @@
 import styled from "styled-components";
 //
+import React, {
+  useRef,
+  useState,
+  type ChangeEvent,
+} from "react";
 import { useNavigate } from "react-router-dom";
-import { Title } from "../common/global.style";
+import { GTitle } from "../common/global.style";
 import { COLOR, DEVICE, FONTSIZE } from "../common/theme";
 import { useLoadingStore } from "../store/loading";
 import { Logo } from "./component.style";
-import { CSearch } from "./CSearch";
+import CSearch from "./CSearch";
 
 const Container = styled.div`
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 2fr 1fr;
   align-items: center;
   position: relative;
   margin: clamp(8px, 1.5vw, 16px);
@@ -26,25 +31,11 @@ const HLogo = styled(Logo)`
   cursor: pointer;
 `;
 
-const HTitle = styled(Title)`
+const HTitle = styled(GTitle)`
   font-weight: bold;
   font-size: ${FONTSIZE.LARGE};
   justify-self: center;
   white-space: nowrap;
-`;
-
-const HSearch = styled(CSearch)`
-  justify-self: end;
-  max-width: 120px;
-  text-align: center;
-
-  ${DEVICE.TABLET} {
-    max-width: 120px;
-  }
-
-  ${DEVICE.MOBILE} {
-    max-width: 80px;
-  }
 `;
 
 function CHeader({
@@ -60,21 +51,37 @@ function CHeader({
 
   const { testLoading } = useLoadingStore();
 
+  const [input, setInput] = useState("");
+
+  const refInput = useRef<HTMLInputElement>(null);
+
   function clickLogo() {
     nav("/", { replace: true });
+  }
+
+  function changeInput(e: ChangeEvent<HTMLInputElement>) {
+    const newInput = e.target.value;
+    setInput(newInput);
+  }
+
+  function search() {
+    if (input) {
+      testLoading();
+      onSearch(input);
+      setInput("");
+      refInput.current?.blur();
+    }
+  }
+
+  function clickSearch() {
+    search();
   }
 
   function keydownEnter(
     e: React.KeyboardEvent<HTMLInputElement>,
   ) {
     if (e.key === "Enter") {
-      testLoading();
-
-      const keyword = e.currentTarget.value;
-      onSearch(keyword);
-
-      e.currentTarget.value = "";
-      e.currentTarget.blur();
+      search();
     }
   }
 
@@ -87,12 +94,17 @@ function CHeader({
         />
         <HTitle>왓어샷 테니스장</HTitle>
         {isSearch && (
-          <HSearch
+          <CSearch
+            ref={refInput}
+            value={input}
             $bgColor={COLOR.WHITE}
-            $color={COLOR.GREY}
+            $borderColor={COLOR.LIGHT}
+            color={COLOR.GREY}
             placeholder="회원 검색"
+            onChange={changeInput}
             onKeyDown={keydownEnter}
-          ></HSearch>
+            onClick={clickSearch}
+          ></CSearch>
         )}
       </Container>
     )

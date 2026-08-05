@@ -1,7 +1,7 @@
 import styled from "styled-components";
 import {
-  CCard,
-  CGenderName,
+  GCCard,
+  GCGenderName,
 } from "../../../common/global.style";
 import { COLOR, SPACING } from "../../../common/theme";
 import { CButton } from "../../../component/CButton";
@@ -11,7 +11,6 @@ const Ticket = styled.p`
   text-align: left;
   align-content: center;
   justify-self: center;
-  line-height: normal;
 `;
 
 const Checkin = styled(CButton)`
@@ -31,11 +30,11 @@ function CheckinCard({
   };
 }) {
   return (
-    <CCard>
-      <CGenderName $gender={data.gender}>
+    <GCCard>
+      <GCGenderName $gender={data.gender}>
         <span>{data.gender === "male" ? "남" : "여"}</span>
         {data.name}
-      </CGenderName>
+      </GCGenderName>
       <Ticket>
         {data.ticket}
         <br />
@@ -52,7 +51,7 @@ function CheckinCard({
       >
         {data.isCheckined ? "출석취소" : "출석체크"}
       </Checkin>
-    </CCard>
+    </GCCard>
   );
 }
 

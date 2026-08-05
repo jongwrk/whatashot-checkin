@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-//
 import styled from "styled-components";
+//
 import {
-  Add,
-  Back,
-  ColoredWrapper,
-  Container,
-  Head,
-  Title,
+  GColoredWrapper,
+  GContainer,
+  GHead,
+  GLButton,
+  GRButton,
+  GText,
+  GTitle,
 } from "../../common/global.style";
 import {
   COLOR,
@@ -19,7 +20,7 @@ import {
 } from "../../common/theme";
 import { CButton } from "../../component/CButton";
 import CEmpty from "../../component/CEmpty";
-import { CSearch } from "../../component/CSearch";
+import CSearch from "../../component/CSearch";
 import { useLoadingStore } from "../../store/loading";
 import AddMemberModal from "./component/AddMemberModal";
 import MemberCard from "./component/MemberCard";
@@ -43,11 +44,11 @@ export const MEMBER_STATE: Record<FilterType, string> = {
 };
 
 export const STATE_COLOR: Record<FilterType, string> = {
-  all: `${COLOR.LIGHT}`,
-  pend: `${COLOR.LIGHT}`,
+  all: `${COLOR.GREY}`,
+  pend: `${COLOR.GREY}`,
   new: `${COLOR.SAFE}`,
   renew: `${COLOR.SAFE}`,
-  wait: `${COLOR.LIGHT}`,
+  wait: `${COLOR.GREY}`,
   exit: `${COLOR.DANGER}`,
 };
 
@@ -62,7 +63,7 @@ type SortKeyType =
 
 const ToolbarWrapper = styled.div`
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: 1fr 1fr;
   background-color: ${COLOR.WHITE};
   align-items: center;
   border-radius: ${RADIUS};
@@ -78,11 +79,40 @@ const FilterWrapper = styled.div`
   display: grid;
   grid-template-columns: auto auto auto;
   margin-left: auto;
+  gap: 4px;
 
   ${DEVICE.MOBILE} {
     margin-left: 0;
     margin-right: auto;
   }
+`;
+
+const ResultWrapper = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  justify-content: space-between;
+  font-size: ${FONTSIZE.SMALL};
+`;
+
+const Result = styled(GText)`
+  margin-inline: ${SPACING.XS};
+  align-content: center;
+
+  span {
+    color: ${COLOR.PRIMARY};
+  }
+`;
+
+const PageWrapper = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  margin-left: auto;
+  gap: ${SPACING.XS};
+`;
+
+const Page = styled(GText)`
+  align-content: center;
+  text-align: center;
 `;
 
 const THWrapper = styled.div`
@@ -96,6 +126,15 @@ const THWrapper = styled.div`
   ${DEVICE.MOBILE} {
     grid-template-columns: 1.5fr 1fr 1fr 1.5fr;
   }
+`;
+
+const MemberCardWrapper = styled.div`
+  display: grid;
+  gap: ${SPACING.XS};
+`;
+
+const BorderButton = styled(CButton)`
+  border: solid 1px ${COLOR.LIGHT};
 `;
 
 function MemberIndex() {
@@ -164,6 +203,7 @@ function MemberIndex() {
   const [filterState, setFilterState] =
     useState<FilterType>("all");
   const [filterManager, setFilterManager] = useState("all");
+  const [page, setPage] = useState(1);
 
   function clickBack() {
     nav("/home", { replace: true });
@@ -171,6 +211,24 @@ function MemberIndex() {
 
   function clickAdd() {
     setisShowAddModal(true);
+  }
+
+  function clickNext() {
+    if (page === 100) {
+      return;
+    }
+
+    testLoading();
+    setPage((prev) => (prev += 1));
+  }
+
+  function clickPrev() {
+    if (page === 1) {
+      return;
+    }
+
+    testLoading();
+    setPage((prev) => (prev -= 1));
   }
 
   function clickClose() {
@@ -182,6 +240,8 @@ function MemberIndex() {
   }
 
   function handleSort(key: SortKeyType) {
+    testLoading();
+
     if (sortBy === key) {
       setSortType((prev) =>
         prev === null
@@ -201,91 +261,100 @@ function MemberIndex() {
   }, []);
 
   return (
-    <Container>
-      <Head>
-        <Back onClick={clickBack}>⬅️뒤로가기</Back>
-        <Title>회원</Title>
-        <Add onClick={clickAdd}>신규 회원 등록➕</Add>
-      </Head>
+    <GContainer>
+      <GHead>
+        <GLButton onClick={clickBack}>⬅️뒤로가기</GLButton>
+        <GTitle>회원</GTitle>
+        <GRButton onClick={clickAdd}>
+          신규 회원 등록➕
+        </GRButton>
+      </GHead>
 
-      <ColoredWrapper>
+      <GColoredWrapper>
         <ToolbarWrapper>
           <CSearch
-            $color={COLOR.GREY}
+            color={COLOR.GREY}
             $bgColor={COLOR.WHITE}
-            $borderColor={COLOR.WHITE}
             placeholder="회원 검색"
           ></CSearch>
 
           <FilterWrapper>
             {/* 상태: 전체 | 등록 | 신규 | 대기 | 재등록 | 탈퇴 */}
-            <CButton $bgColor={COLOR.WHITE}>
+            <BorderButton>
               상태▸ {MEMBER_STATE[filterState]}
-            </CButton>
+            </BorderButton>
             {/* 담당자: 전체 | ... */}
-            <CButton $bgColor={COLOR.WHITE}>
-              담당자▸ 이윤형
-            </CButton>
+            <BorderButton>담당자▸ 이윤형</BorderButton>
             {/* 회원권: 전체 | 정규 | 쿠폰 */}
-            <CButton $bgColor={COLOR.WHITE}>
-              회원권▸ 전체
-            </CButton>
+            <BorderButton>회원권▸ 전체</BorderButton>
           </FilterWrapper>
         </ToolbarWrapper>
 
-        <THWrapper>
-          <TableHeader
-            label="이름"
-            sortType={sortBy === "name" ? sortType : null}
-            onClick={() => handleSort("name")}
-            align="left"
-            isShowMobile={true}
-          />
-          <TableHeader
-            label="상태"
-            disabled={true}
-            isShowMobile={true}
-          />
-          <TableHeader
-            label="담당자"
-            disabled={true}
-            isShowMobile={true}
-          />
-          <TableHeader
-            label="회원권"
-            disabled={true}
-            align="left"
-            isShowMobile={true}
-          />
-          <TableHeader
-            label="유효기간"
-            sortType={sortBy === "expire" ? sortType : null}
-            onClick={() => handleSort("expire")}
-            align="left"
-          />
-          <TableHeader
-            label="잔여일수"
-            sortType={
-              sortBy === "remainDay" ? sortType : null
-            }
-            onClick={() => handleSort("remainDay")}
-          />
-          <TableHeader
-            label="잔여회차"
-            sortType={
-              sortBy === "remainCount" ? sortType : null
-            }
-            onClick={() => handleSort("remainCount")}
-          />
-        </THWrapper>
+        <ResultWrapper>
+          <Result>
+            검색 결과 <span>300</span> 명 | 전체 500 명
+          </Result>
+          <PageWrapper>
+            <CButton
+              onClick={clickPrev}
+              disabled={page === 1}
+            >
+              ◀️이전
+            </CButton>
+            <Page>{page} / 100</Page>
+            <CButton onClick={clickNext}>다음▶️</CButton>
+          </PageWrapper>
+        </ResultWrapper>
 
-        <div
-          style={{
-            display: "grid",
-            gap: "4px",
-            alignContent: "center",
-          }}
-        >
+        <MemberCardWrapper>
+          <THWrapper>
+            <TableHeader
+              label="이름"
+              sortType={sortBy === "name" ? sortType : null}
+              onClick={() => handleSort("name")}
+              align="left"
+              isShowMobile={true}
+            />
+            <TableHeader
+              label="상태"
+              disabled={true}
+              isShowMobile={true}
+            />
+            <TableHeader
+              label="담당자"
+              disabled={true}
+              isShowMobile={true}
+            />
+            <TableHeader
+              label="회원권"
+              disabled={true}
+              align="left"
+              isShowMobile={true}
+            />
+            <TableHeader
+              label="유효기간"
+              sortType={
+                sortBy === "expire" ? sortType : null
+              }
+              onClick={() => handleSort("expire")}
+              align="left"
+            />
+            <TableHeader
+              label="잔여일수"
+              sortType={
+                sortBy === "remainDay" ? sortType : null
+              }
+              onClick={() => handleSort("remainDay")}
+            />
+            <TableHeader
+              label="잔여회차"
+              sortType={
+                sortBy === "remainCount" ? sortType : null
+              }
+              onClick={() => handleSort("remainCount")}
+            />
+          </THWrapper>
+
           {tmpList.length > 0 ? (
             tmpList.map((data, index) => (
               <MemberCard
@@ -296,8 +365,8 @@ function MemberIndex() {
           ) : (
             <CEmpty>⚠️ 등록된 회원이 없습니다.</CEmpty>
           )}
-        </div>
-      </ColoredWrapper>
+        </MemberCardWrapper>
+      </GColoredWrapper>
 
       {isShowAddModal && (
         <AddMemberModal
@@ -305,7 +374,7 @@ function MemberIndex() {
           onSubmit={clickSubmit}
         />
       )}
-    </Container>
+    </GContainer>
   );
 }
 

@@ -2,7 +2,7 @@ import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import styled, { keyframes } from "styled-components";
 //
 import loadingAnime from "../asset/loading-tennis-ball.lottie";
-import { Text } from "../common/global.style";
+import { GText } from "../common/global.style";
 import { COLOR } from "../common/theme";
 
 const fadeIn = keyframes`
@@ -49,7 +49,7 @@ const Wrapper = styled.div`
   text-align: center;
 `;
 
-const LoadingText = styled(Text)`
+const LoadingText = styled(GText)`
   color: ${COLOR.GREY};
 
   &::after {

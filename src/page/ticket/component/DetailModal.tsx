@@ -1,7 +1,7 @@
 import type { ITicketInfo } from "..";
 import {
-  CModalBottom,
-  CModalTitle,
+  GCModalBottom,
+  GCModalTitle,
 } from "../../../common/global.style";
 import { COLOR } from "../../../common/theme";
 import { CButton } from "../../../component/CButton";
@@ -19,11 +19,11 @@ function DetailModal({
 }) {
   return (
     <CModal>
-      <CModalTitle>회원권 상세 정보</CModalTitle>
+      <GCModalTitle>회원권 상세 정보</GCModalTitle>
 
       <TicketInfo data={ticketInfo} />
 
-      <CModalBottom>
+      <GCModalBottom>
         <div></div>
         <CButton
           $bgColor={COLOR.GREY}
@@ -39,7 +39,7 @@ function DetailModal({
         >
           저장
         </CButton>
-      </CModalBottom>
+      </GCModalBottom>
     </CModal>
   );
 }

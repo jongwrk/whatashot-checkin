@@ -1,12 +1,12 @@
 import { useState } from "react";
 //
 import {
-  CInput,
-  CInputHead,
-  CModalBottom,
-  CModalTitle,
-  HorizonWrapper,
-  WrapperMediumWidth,
+  GCInput,
+  GCInputHead,
+  GCModalBottom,
+  GCModalTitle,
+  GHWrapper,
+  GWrapperMediumWidth,
 } from "../../../common/global.style";
 import { COLOR } from "../../../common/theme";
 import { CButton } from "../../../component/CButton";
@@ -32,52 +32,50 @@ function AddManagerModal({
 
   return (
     <CModal>
-      <CModalTitle>신규 직원 등록</CModalTitle>
+      <GCModalTitle>신규 직원 등록</GCModalTitle>
 
-      <WrapperMediumWidth>
-        <HorizonWrapper>
-          <CInputHead>이름</CInputHead>
-          <CInput
+      <GWrapperMediumWidth>
+        <GHWrapper>
+          <GCInputHead>이름</GCInputHead>
+          <GCInput
             name="name"
             placeholder="직원의 이름을 입력하세요."
-            $borderColor={COLOR.GREY}
+            $borderColor={COLOR.LIGHT}
             required
-          ></CInput>
-        </HorizonWrapper>
-        <HorizonWrapper>
-          <CInputHead>연락처</CInputHead>
-          <CInput
+          ></GCInput>
+        </GHWrapper>
+        <GHWrapper>
+          <GCInputHead>연락처</GCInputHead>
+          <GCInput
             placeholder="직원의 연락처를 입력하세요."
-            $borderColor={COLOR.GREY}
+            $borderColor={COLOR.LIGHT}
             required
-          ></CInput>
-        </HorizonWrapper>
-        <HorizonWrapper>
-          <CInputHead>성별</CInputHead>
+          ></GCInput>
+        </GHWrapper>
+        <GHWrapper>
+          <GCInputHead>성별</GCInputHead>
           <CRadio
             name="gender"
             value={gender}
-            $bgColor={COLOR.WHITE}
-            $borderColor={COLOR.GREY}
             onChange={changeGender}
             option={[
               { label: "남", value: "male" },
               { label: "여", value: "female" },
             ]}
           ></CRadio>
-        </HorizonWrapper>
-        <HorizonWrapper>
-          <CInputHead>아이디</CInputHead>
-          <CInput
+        </GHWrapper>
+        <GHWrapper>
+          <GCInputHead>아이디</GCInputHead>
+          <GCInput
             type="email"
             placeholder="직원이 사용할 아이디를 입력하세요."
             required
-            $borderColor={COLOR.GREY}
-          ></CInput>
-        </HorizonWrapper>
-      </WrapperMediumWidth>
+            $borderColor={COLOR.LIGHT}
+          ></GCInput>
+        </GHWrapper>
+      </GWrapperMediumWidth>
 
-      <CModalBottom>
+      <GCModalBottom>
         <div></div>
         <CButton
           $bgColor={COLOR.GREY}
@@ -93,7 +91,7 @@ function AddManagerModal({
         >
           등록
         </CButton>
-      </CModalBottom>
+      </GCModalBottom>
     </CModal>
   );
 }

@@ -1,7 +1,7 @@
 import {
-  CModalBottom,
-  CModalTitle,
-  WrapperMediumWidth,
+  GCModalBottom,
+  GCModalTitle,
+  GWrapperMediumWidth,
 } from "../../../common/global.style";
 import { COLOR } from "../../../common/theme";
 import { CButton } from "../../../component/CButton";
@@ -16,11 +16,11 @@ function AddMemberModal({
 }) {
   return (
     <CModal>
-      <CModalTitle>신규 회원 등록</CModalTitle>
+      <GCModalTitle>신규 회원 등록</GCModalTitle>
 
-      <WrapperMediumWidth></WrapperMediumWidth>
+      <GWrapperMediumWidth></GWrapperMediumWidth>
 
-      <CModalBottom>
+      <GCModalBottom>
         <div></div>
         <CButton
           $bgColor={COLOR.GREY}
@@ -36,7 +36,7 @@ function AddMemberModal({
         >
           등록
         </CButton>
-      </CModalBottom>
+      </GCModalBottom>
     </CModal>
   );
 }

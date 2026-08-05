@@ -104,7 +104,7 @@ const router = createBrowserRouter([
       },
       {
         // header, footer가 없는 상세 페이지
-        path: "/member/detail",
+        path: "/member/detail/:id",
         element: (
           <CLayout isHeader={false} isFooter={false} />
         ),

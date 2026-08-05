@@ -3,12 +3,12 @@ import styled from "styled-components";
 //
 import { useState } from "react";
 import {
-  CGenderName,
-  CModalOneButton,
-  CModalTitle,
-  CTextBlock,
-  InfoWrapper,
-  WrapperMediumWidth,
+  GCGenderName,
+  GCModalOneButton,
+  GCModalTitle,
+  GCenterText,
+  GInfoWrapper,
+  GWrapperMediumWidth,
 } from "../common/global.style";
 import { COLOR } from "../common/theme";
 import CFooter from "./CFooter";
@@ -99,9 +99,9 @@ function CLayout({
       <Outlet />
       {isShowModal && (
         <CModal>
-          <CModalTitle>회원 검색 결과</CModalTitle>
+          <GCModalTitle>회원 검색 결과</GCModalTitle>
 
-          <WrapperMediumWidth>
+          <GWrapperMediumWidth>
             {resultList.map(
               (
                 { id, gender, name, phone, targetDate },
@@ -112,31 +112,31 @@ function CLayout({
                   id={id}
                   onClick={clickCard}
                 >
-                  <InfoWrapper>
-                    <CGenderName $gender={gender}>
+                  <GInfoWrapper>
+                    <GCGenderName $gender={gender}>
                       <span>
                         {gender === "male" ? "남" : "여"}
                       </span>
                       {name}
-                    </CGenderName>
-                    <CTextBlock>
+                    </GCGenderName>
+                    <GCenterText>
                       {phone}
                       <br />
                       {targetDate}
-                    </CTextBlock>
-                  </InfoWrapper>
+                    </GCenterText>
+                  </GInfoWrapper>
                 </CSelectableCard>
               ),
             )}
-          </WrapperMediumWidth>
+          </GWrapperMediumWidth>
 
-          <CModalOneButton
+          <GCModalOneButton
             $bgColor={COLOR.GREY}
             $color={COLOR.WHITE}
             onClick={clickClose}
           >
             확인
-          </CModalOneButton>
+          </GCModalOneButton>
         </CModal>
       )}
       <CFooter isVisible={isFooter} />

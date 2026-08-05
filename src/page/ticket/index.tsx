@@ -3,14 +3,14 @@ import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 //
 import {
-  Add,
-  Back,
-  CCard,
-  ColoredWrapper,
-  Container,
-  Head,
-  Text,
-  Title,
+  GCCard,
+  GColoredWrapper,
+  GContainer,
+  GHead,
+  GLButton,
+  GRButton,
+  GText,
+  GTitle,
 } from "../../common/global.style";
 import { DEVICE, SPACING } from "../../common/theme";
 import CEmpty from "../../component/CEmpty";
@@ -34,7 +34,7 @@ export interface IManagerPrice {
   price: number;
 }
 
-const TicketWrapper = styled(ColoredWrapper)`
+const TicketWrapper = styled(GColoredWrapper)`
   grid-template-columns: 1fr 1fr 1fr;
   gap: ${SPACING.M};
 
@@ -43,7 +43,7 @@ const TicketWrapper = styled(ColoredWrapper)`
   }
 `;
 
-const TicketCard = styled(CCard)`
+const TicketCard = styled(GCCard)`
   grid-template-columns: none;
   height: auto;
   padding: ${SPACING.L};
@@ -302,12 +302,14 @@ function TicketIndex() {
   }, []);
 
   return (
-    <Container>
-      <Head>
-        <Back onClick={clickBack}>⬅️뒤로가기</Back>
-        <Title>회원권</Title>
-        <Add onClick={clickAdd}>회원권 추가➕</Add>
-      </Head>
+    <GContainer>
+      <GHead>
+        <GLButton onClick={clickBack}>⬅️뒤로가기</GLButton>
+        <GTitle>회원권</GTitle>
+        <GRButton onClick={clickAdd}>
+          회원권 추가➕
+        </GRButton>
+      </GHead>
 
       <TicketWrapper>
         {tmpList.length ? (
@@ -328,22 +330,22 @@ function TicketIndex() {
                 key={index}
                 onClick={() => clickCard(index)}
               >
-                <Text>
+                <GText>
                   {isRegular ? "🟨 [정규]" : "⬛ [쿠폰]"}
-                </Text>
-                <Text>{price?.toLocaleString()} 원</Text>
+                </GText>
+                <GText>{price?.toLocaleString()} 원</GText>
                 <br />
-                <Text>
+                <GText>
                   주 {weeklyCount} 회 / 총 {totalCount} 회
-                </Text>
-                <Text>유효기간 {expire} 일</Text>
+                </GText>
+                <GText>유효기간 {expire} 일</GText>
                 <br />
                 {managerList?.length ? (
-                  <Text>
+                  <GText>
                     가격 설정 {managerList.length} 건
-                  </Text>
+                  </GText>
                 ) : (
-                  <Text>기본가 적용</Text>
+                  <GText>기본가 적용</GText>
                 )}
               </TicketCard>
             ),
@@ -366,7 +368,7 @@ function TicketIndex() {
           onSave={clickSubmit}
         />
       )}
-    </Container>
+    </GContainer>
   );
 }
 

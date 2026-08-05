@@ -1,6 +1,6 @@
 import {
-  CModalBottom,
-  CModalTitle,
+  GCModalBottom,
+  GCModalTitle,
 } from "../../../common/global.style";
 import { COLOR } from "../../../common/theme";
 import { CButton } from "../../../component/CButton";
@@ -16,11 +16,11 @@ function AddTicketModal({
 }) {
   return (
     <CModal>
-      <CModalTitle>회원권 추가</CModalTitle>
+      <GCModalTitle>회원권 추가</GCModalTitle>
 
       <TicketInfo />
 
-      <CModalBottom>
+      <GCModalBottom>
         <div></div>
         <CButton
           $bgColor={COLOR.GREY}
@@ -36,7 +36,7 @@ function AddTicketModal({
         >
           저장
         </CButton>
-      </CModalBottom>
+      </GCModalBottom>
     </CModal>
   );
 }

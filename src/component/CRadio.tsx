@@ -1,10 +1,5 @@
 import styled from "styled-components";
-import {
-  COLOR,
-  PADDING,
-  RADIUS,
-  SPACING,
-} from "../common/theme";
+import { COLOR, RADIUS, SPACING } from "../common/theme";
 import { HiddenRadio } from "./component.style";
 
 interface ICRadioProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -12,8 +7,6 @@ interface ICRadioProps extends React.InputHTMLAttributes<HTMLInputElement> {
     label: string;
     value: string;
   }[];
-  $borderColor: string;
-  $bgColor: string;
 }
 
 const Container = styled.div`
@@ -25,22 +18,24 @@ const Container = styled.div`
 
 const Label = styled.label<{
   $selected: boolean;
-  $borderColor: string;
-  $bgColor: string;
 }>`
-  border-radius: ${RADIUS};
-  color: ${COLOR.GREY};
-  border: ${({ $selected, $borderColor }) =>
-    `${$selected ? $borderColor : "transparent"} solid 1px`};
-  outline: none;
+  display: flex;
   margin: 0;
+  height: 36px;
+  outline: none;
+  justify-content: center;
+  align-items: center;
   font-family: "Pretendard", sans-serif;
-  text-align: center;
-  padding: ${PADDING.RECT};
-
+  border-width: 1px;
+  border-style: solid;
   transition: all 0.2s ease;
-  background: ${({ $selected, $bgColor }) =>
-    $selected ? $bgColor : "transparent"};
+  color: ${COLOR.GREY};
+  border-radius: ${RADIUS};
+
+  border-color: ${({ $selected }) =>
+    $selected ? COLOR.LIGHT : "transparent"};
+  background: ${({ $selected }) =>
+    $selected ? COLOR.WHITE : "transparent"};
   box-shadow: ${({ $selected }) =>
     $selected ? "0 2px 8px rgba(0,0,0,0.08)" : "none"};
 
@@ -51,8 +46,6 @@ function CRadio({
   name,
   option,
   value,
-  $borderColor,
-  $bgColor,
   onChange,
 }: ICRadioProps) {
   return (
@@ -61,8 +54,6 @@ function CRadio({
         <Label
           key={option.value}
           $selected={value === option.value}
-          $borderColor={$borderColor}
-          $bgColor={$bgColor}
         >
           <HiddenRadio
             type="radio"

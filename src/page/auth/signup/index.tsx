@@ -1,7 +1,7 @@
 import { useState } from "react";
 import styled from "styled-components";
 //
-import { CInput } from "../../../common/global.style";
+import { GCInput } from "../../../common/global.style";
 import { COLOR, SPACING } from "../../../common/theme";
 import { CButton } from "../../../component/CButton";
 import { HiddenRadio } from "../../../component/component.style";
@@ -21,15 +21,15 @@ const AgreeWrapper = styled.div`
   margin-block: ${SPACING.M};
 `;
 
-const AgreeCheck = styled.label`
-  opacity: 1;
+const AgreeCheck = styled.label<{ isAgree: boolean }>`
   text-align: center;
   align-content: center;
 
   cursor: pointer;
 
   span {
-    color: ${COLOR.GREY};
+    color: ${({ isAgree }) =>
+      isAgree ? COLOR.PRIMARY : COLOR.GREY};
     opacity: 0.8;
   }
 `;
@@ -91,13 +91,13 @@ function AuthSignup() {
         </p>
 
         <AuthForm>
-          <CInput
+          <GCInput
             name="username"
             autoComplete="name"
             placeholder="이름을 입력하세요."
             required
           />
-          <CInput
+          <GCInput
             name="phone"
             autoComplete="phone"
             placeholder="핸드폰 번호를 입력하세요."
@@ -106,8 +106,6 @@ function AuthSignup() {
           <CRadio
             name="gender"
             value={gender}
-            $bgColor={COLOR.WHITE}
-            $borderColor="white"
             onChange={changeGender}
             option={[
               { label: "남", value: "male" },
@@ -116,30 +114,18 @@ function AuthSignup() {
           ></CRadio>
 
           <AgreeWrapper>
-            <AgreeCheck onClick={clickPrivacy}>
-              개인정보 처리방침{" "}
-              <span
-                style={{
-                  color: isAgreePrivacy
-                    ? COLOR.PRIMARY
-                    : COLOR.GREY,
-                }}
-              >
-                [동의]
-              </span>
+            <AgreeCheck
+              isAgree={isAgreePrivacy}
+              onClick={clickPrivacy}
+            >
+              개인정보 처리방침 <span>[동의]</span>
               <HiddenRadio id="privacy" />
             </AgreeCheck>
-            <AgreeCheck onClick={clickTerms}>
-              회원 이용약관{" "}
-              <span
-                style={{
-                  color: isAgreeTerms
-                    ? COLOR.PRIMARY
-                    : COLOR.GREY,
-                }}
-              >
-                [동의]
-              </span>
+            <AgreeCheck
+              isAgree={isAgreeTerms}
+              onClick={clickTerms}
+            >
+              회원 이용약관 <span>[동의]</span>
             </AgreeCheck>
           </AgreeWrapper>
 

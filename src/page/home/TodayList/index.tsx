@@ -3,12 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import styled from "styled-components";
 import {
-  Add,
-  Back,
-  ColoredWrapper,
-  Container,
-  Head,
-  Title,
+  GColoredWrapper,
+  GContainer,
+  GHead,
+  GLButton,
+  GRButton,
+  GTitle,
 } from "../../../common/global.style";
 import { SPACING } from "../../../common/theme";
 import CEmpty from "../../../component/CEmpty";
@@ -91,13 +91,13 @@ function HomeTodayList() {
   }, []);
 
   return (
-    <Container>
-      <Head>
-        <Back onClick={clickBack}>⬅️뒤로가기</Back>
-        <Title>출석 (8 / 10명)</Title>
-        <Add onClick={clickAdd}>출석 추가➕</Add>
-      </Head>
-      <ColoredWrapper>
+    <GContainer>
+      <GHead>
+        <GLButton onClick={clickBack}>⬅️뒤로가기</GLButton>
+        <GTitle>출석 (8 / 10명)</GTitle>
+        <GRButton onClick={clickAdd}>출석 추가➕</GRButton>
+      </GHead>
+      <GColoredWrapper>
         <TodayLabel>오늘 | 2026-01-01</TodayLabel>
         {tmpList.length > 0 ? (
           <>
@@ -108,7 +108,7 @@ function HomeTodayList() {
         ) : (
           <CEmpty>⚠️ 출석 예정 회원이 없습니다.</CEmpty>
         )}
-      </ColoredWrapper>
+      </GColoredWrapper>
 
       {isShowModal && (
         <AddCheckinModal
@@ -116,7 +116,7 @@ function HomeTodayList() {
           onSubmit={clickSubmit}
         />
       )}
-    </Container>
+    </GContainer>
   );
 }
 

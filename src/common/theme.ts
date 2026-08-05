@@ -12,7 +12,7 @@ export const COLOR = {
   /**#FF016F*/
   FEMALE: "#FF016F",
   /**#48F509*/
-  SAFE: "#48F509",
+  SAFE: "#33a708",
   /**#D2042D*/
   DANGER: "#D2042D",
   /**#D4E6FA*/
@@ -52,14 +52,14 @@ export const SPACING = {
 };
 
 export const PADDING = {
-  RECT: `${SPACING.S} ${SPACING.M}`,
+  RECT: `${SPACING.XS} ${SPACING.M}`,
 };
 
 export const DEVICE = {
   /**@media (max-width: 1024px)*/
-  MOBILE: `@media (max-width: 1024px)`,
+  MOBILE: `@media (max-width: 800px)`,
   /**@media (max-width: 1200px)*/
-  TABLET: `@media (max-width: 1200px)`,
+  TABLET: `@media (max-width: 1280px)`,
   /**@media (max-width: 2560px)*/
   DESKTOP: `@media (max-width: 2560px)`,
 };
