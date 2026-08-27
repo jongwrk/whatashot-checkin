@@ -15,7 +15,7 @@ const GlobalStyle = createGlobalStyle`
   ${reset}
 
   html {
-    font-size: ${FONTSIZE.NORMAL};
+    font-size: ${FONTSIZE.M};
   }
 
   *,
@@ -26,7 +26,7 @@ const GlobalStyle = createGlobalStyle`
 
   body {
     background-color: ${COLOR.LIGHT};
-    font-family: "Pretendard", sans-serif;
+    font-family: "Pretendard";
     color: ${COLOR.GREY};
     line-height: 1.5;
   }
@@ -51,7 +51,7 @@ const Container = styled.div`
 `;
 
 const Content = styled.main`
-  width: 70%;
+  width: 60%;
   max-width: 1200px;
   min-height: 100dvh;
   margin: 0 auto;

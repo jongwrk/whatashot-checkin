@@ -1,27 +1,32 @@
-import styled from "styled-components";
+import styled, { css } from "styled-components";
+import { Hover, Text } from "../../../common/common.style";
 import { COLOR, DEVICE } from "../../../common/theme";
+import type { SortType } from "../../../common/type";
 
 interface ITableHeader {
-  disabled: boolean;
-  align: string;
+  $disabled: boolean;
+  $align: string;
   $isShowMobile: boolean;
   onClick?: () => void;
 }
 
 const Header = styled.button<ITableHeader>`
   display: flex;
-  gap: 2px;
-  justify-content: ${({ align }) => align};
   background: none;
   border: none;
+  gap: 2px;
+  padding: 0;
+  outline: 0;
+  margin: 0;
   color: ${COLOR.GREY};
+  justify-content: ${({ $align }) => $align};
 
-  cursor: ${({ disabled }) =>
-    disabled ? "default" : "pointer"};
+  cursor: ${({ $disabled }) =>
+    $disabled ? "default" : "pointer"};
 
-  &:hover {
-    opacity: ${({ disabled }) => (disabled ? 1 : 0.8)};
-  }
+  ${Hover(css<{ $disabled: boolean }>`
+    opacity: ${({ $disabled }) => ($disabled ? 1 : 0.7)};
+  `)}
 
   ${DEVICE.MOBILE} {
     display: ${({ $isShowMobile }) =>
@@ -38,7 +43,7 @@ function TableHeader({
   onClick,
 }: {
   label: string;
-  sortType?: "asc" | "desc" | null;
+  sortType?: SortType;
   disabled?: boolean | null;
   align?: string;
   isShowMobile?: boolean;
@@ -47,20 +52,20 @@ function TableHeader({
   return (
     <Header
       $isShowMobile={isShowMobile}
+      $disabled={disabled ?? false}
+      $align={align}
       onClick={onClick}
-      disabled={disabled ?? false}
-      align={align}
     >
-      <p>{label}</p>
-      <p>
+      <Text>{label}</Text>
+      <Text>
         {!disabled
           ? sortType === null
             ? "△"
-            : sortType === "asc"
+            : sortType === "ASC"
               ? "▲"
               : "▼"
           : ""}
-      </p>
+      </Text>
     </Header>
   );
 }

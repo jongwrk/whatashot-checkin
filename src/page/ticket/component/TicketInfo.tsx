@@ -1,135 +1,442 @@
-import { useState } from "react";
-import type { ITicketInfo } from "..";
+import { useState, type ChangeEvent } from "react";
+//
+import { type ITicketInfo } from "..";
 import {
-  GCInput,
-  GCInputHead,
-  GHWrapper,
-  GWrapperSmallWidth,
-} from "../../../common/global.style";
-import { COLOR, SPACING } from "../../../common/theme";
+  Content,
+  Direction,
+  Grid,
+  InputLabel,
+  Panel,
+  Row,
+  SubTitle,
+  Text,
+} from "../../../common/common.style";
+import {
+  COLOR,
+  SPACING,
+  WIDTH,
+} from "../../../common/theme";
+import CButton from "../../../component/CButton";
+import CDropdown, {
+  type CDropdownOption,
+} from "../../../component/CDropdown";
+import CEmpty from "../../../component/CEmpty";
+import { CInput } from "../../../component/CInput";
 import CRadio from "../../../component/CRadio";
-import { DynamicDiv, Unit } from "../ticket.style";
-import ManagerPriceList from "./ManagerPriceList";
+import CTooltip from "../../../component/CTooltip";
+import { useLoadingStore } from "../../../store/loading";
+import ManagerPrice from "./ManagerPrice";
 
-function TicketInfo({ data }: { data?: ITicketInfo }) {
-  const [type, setType] = useState(
-    data?.isRegular ? "regular" : "coupon",
-  );
-  const [weeklyCount, setWeeklyCount] = useState(
-    data?.weeklyCount ?? 1,
-  );
-  const [totalCount, setTotalCount] = useState(
-    data?.totalCount ?? 4,
-  );
-  const [expire, setExpire] = useState(data?.expire ?? 30);
-  const [price, setPrice] = useState(data?.price ?? 240000);
-  const [managerList, setManagerList] = useState(
-    data?.managerList,
-  );
+function TicketInfo({
+  data,
+  setData,
+}: {
+  data: ITicketInfo;
+  setData: (data: ITicketInfo) => void;
+}) {
+  const tmpManagerList = [
+    {
+      id: "manager id1",
+      name: "이윤형",
+    },
+    {
+      id: "manager id2",
+      name: "유진욱",
+    },
+    {
+      id: "manager id3",
+      name: "니지카",
+    },
+  ];
 
-  function changeType() {
-    if (type === "regular") {
-      setType("coupon");
-    } else {
-      setType("regular");
-    }
+  const REGULAR_LIST: CDropdownOption<{
+    weeklyCount: number;
+  }>[] = [
+    {
+      id: "week1_month4",
+      label: "주 1회 (월 4회)",
+      weeklyCount: 1,
+    },
+    {
+      id: "week2_month8",
+      label: "주 2회 (월 8회)",
+      weeklyCount: 2,
+    },
+    {
+      id: "week3_month12",
+      label: "주 3회 (월 12회)",
+      weeklyCount: 3,
+    },
+  ];
+
+  const COUPONT_LIST: CDropdownOption<{
+    monthlyCount: number;
+  }>[] = [
+    {
+      id: "week0_month5",
+      label: "월 5회",
+      monthlyCount: 5,
+    },
+    {
+      id: "week0_month8",
+      label: "월 10회",
+      monthlyCount: 10,
+    },
+    {
+      id: "week0_month15",
+      label: "월 15회",
+      monthlyCount: 15,
+    },
+  ];
+
+  const EXPIRE_LIST: CDropdownOption<{ expire: number }>[] =
+    [
+      {
+        label: "1개월 (30일)",
+        id: "30day",
+        expire: 30,
+      },
+      {
+        label: "2개월 (60일)",
+        id: "60day",
+        expire: 60,
+      },
+      {
+        label: "3개월 (90일)",
+        id: "90day",
+        expire: 90,
+      },
+      {
+        label: "6개월 (180일)",
+        id: "180day",
+        expire: 180,
+      },
+    ];
+
+  const { testLoading } = useLoadingStore();
+
+  const [isShowAddTip, setIsShowAddTip] = useState(false);
+  const [availableList, setAvailableList] = useState<
+    { id: string; name: string }[]
+  >([]);
+
+  const format = data.isRegular ? "REGULAR" : "COUPON";
+  const lesson = data.isGroup ? "GROUP" : "PRIVATE";
+  const weeklyCount = data.weeklyCount ?? 0;
+  const monthlyCount = data.monthlyCount ?? 0;
+  const expire = data.expire ?? 0;
+  const totalCount =
+    format === "REGULAR"
+      ? weeklyCount * 4 * Math.floor(expire / 30)
+      : monthlyCount * Math.floor(expire / 30);
+  const price = data.price ?? 0;
+  const managerList = data.managerList ?? [];
+
+  const selectedWeeklyCount =
+    REGULAR_LIST.find(
+      (e) => e.weeklyCount === weeklyCount,
+    ) ?? null;
+  const selectedMonthlyCount =
+    COUPONT_LIST.find(
+      (e) => e.monthlyCount === monthlyCount,
+    ) ?? null;
+  const selectedExpire =
+    EXPIRE_LIST.find((e) => e.expire === expire) ?? null;
+
+  function changeFormat() {
+    setData({
+      ...data,
+      isRegular: !data.isRegular,
+      weeklyCount: 0,
+      monthlyCount: 0,
+      expire: 0,
+    });
+  }
+
+  function changeLesson() {
+    setData({
+      ...data,
+      isGroup: !data.isGroup,
+    });
+  }
+
+  function clickDelete(id: string) {
+    setData({
+      ...data,
+      managerList: data.managerList?.filter(
+        (e) => e.id !== id,
+      ),
+    });
+  }
+
+  function clickShow() {
+    testLoading();
+
+    const resultList = tmpManagerList.filter(
+      (manager) =>
+        !managerList.some(
+          (current) => current.id === manager.id,
+        ),
+    );
+
+    setAvailableList(resultList);
+    setIsShowAddTip(true);
+  }
+
+  function handleAdd(id: string, name: string) {
+    setData({
+      ...data,
+      managerList: [
+        ...data.managerList!,
+        {
+          id,
+          name,
+          price: 0,
+        },
+      ],
+    });
+
+    clickClose();
+  }
+
+  function clickClose() {
+    setIsShowAddTip(false);
+  }
+
+  function handleSelectWeeklyCount(
+    select: CDropdownOption,
+  ) {
+    setData({
+      ...data,
+      weeklyCount:
+        REGULAR_LIST.find((e) => e.id === select.id)
+          ?.weeklyCount ?? 30,
+    });
+  }
+
+  function handleSelectMonthlyCount(
+    select: CDropdownOption,
+  ) {
+    setData({
+      ...data,
+      monthlyCount:
+        COUPONT_LIST.find((e) => e.id === select.id)
+          ?.monthlyCount ?? 30,
+    });
+  }
+
+  function handleSelectExpire(
+    select: CDropdownOption<{ expire: number }>,
+  ) {
+    setData({
+      ...data,
+      expire: select.expire,
+    });
+  }
+
+  function changeInput(e: ChangeEvent<HTMLInputElement>) {
+    const newInput = e.target.value;
+    setData({
+      ...data,
+      price: Number(newInput.replaceAll(",", "")),
+    });
+  }
+
+  function changeManagerPrice(
+    targetId: string,
+    price: string,
+  ) {
+    const newValueList = managerList.map((manager) =>
+      manager.id === targetId
+        ? {
+            ...manager,
+            price: Number(price),
+          }
+        : manager,
+    );
+
+    setData({
+      ...data,
+      managerList: newValueList,
+    });
   }
 
   return (
-    <GWrapperSmallWidth>
-      <GHWrapper>
-        <GCInputHead>종류</GCInputHead>
-        <CRadio
-          name="type"
-          value={type}
-          onChange={changeType}
-          option={[
-            {
-              label: "정규",
-              value: "regular",
-            },
-            {
-              label: "쿠폰",
-              value: "coupon",
-            },
-          ]}
-        />
-      </GHWrapper>
-      <GHWrapper>
-        <GCInputHead>횟수</GCInputHead>
-        <DynamicDiv
-          display="grid"
-          col="1fr auto 1fr"
-          gap={SPACING.M}
-        >
-          <DynamicDiv display="grid" col="1fr 32px 1fr">
-            <Unit>주</Unit>
-            <GCInput
-              name="weeklyCount"
-              value={weeklyCount}
-              placeholder="0"
-              $borderColor={COLOR.LIGHT}
-              $textAlign="center"
-              maxLength={2}
-              required
-            ></GCInput>
-            <Unit>회</Unit>
-          </DynamicDiv>
-          <div></div>
-          <DynamicDiv display="grid" col="1fr 32px 1fr">
-            <Unit>총</Unit>
-            <GCInput
-              name="totalCount"
-              value={totalCount}
-              placeholder="0"
-              $borderColor={COLOR.LIGHT}
-              $textAlign="center"
-              maxLength={2}
-              required
-            ></GCInput>
-            <Unit>회</Unit>
-          </DynamicDiv>
-        </DynamicDiv>
-      </GHWrapper>
-      <GHWrapper>
-        <GCInputHead>유효기간</GCInputHead>
-        <DynamicDiv
-          display="grid"
-          col="1fr auto"
-          gap="10px"
-        >
-          <GCInput
-            name="expire"
-            value={expire}
-            placeholder="유효기간을 입력하세요. (ex. 30일)"
-            $borderColor={COLOR.LIGHT}
-            $textAlign="center"
-            required
-          ></GCInput>
-          <Unit>일</Unit>
-        </DynamicDiv>
-      </GHWrapper>
-      <GHWrapper>
-        <GCInputHead>기본가</GCInputHead>
-        <DynamicDiv
-          display="grid"
-          col="1fr auto"
-          gap="10px"
-        >
-          <GCInput
-            name="price"
-            value={price.toLocaleString()}
-            placeholder="가격을 입력하세요."
-            $borderColor={COLOR.LIGHT}
-            $textAlign="center"
-            required
-          ></GCInput>
-          <Unit>원</Unit>
-        </DynamicDiv>
-      </GHWrapper>
+    <>
+      <Content $overflow="visible" $width={WIDTH.SMALL}>
+        <Grid>
+          <Row>
+            <InputLabel>종류</InputLabel>
+            <CRadio
+              name="type"
+              value={format}
+              onChange={changeFormat}
+              option={[
+                {
+                  label: "정규",
+                  value: "REGULAR",
+                },
+                {
+                  label: "쿠폰",
+                  value: "COUPON",
+                },
+              ]}
+            />
+          </Row>
+          <Row>
+            <InputLabel>유형</InputLabel>
+            <CRadio
+              name="lesson"
+              value={lesson}
+              onChange={changeLesson}
+              option={[
+                {
+                  label: "개인",
+                  value: "PRIVATE",
+                },
+                {
+                  label: "그룹",
+                  value: "GROUP",
+                },
+              ]}
+            />
+          </Row>
+          <Row>
+            <InputLabel>
+              {format === "REGULAR" ? "주" : "월"}간 횟수
+            </InputLabel>
+            {format === "REGULAR" ? (
+              <CDropdown
+                placeholder="횟수를 선택하세요."
+                optionList={REGULAR_LIST}
+                selectedValue={selectedWeeklyCount}
+                onSelect={handleSelectWeeklyCount}
+              />
+            ) : (
+              <CDropdown
+                placeholder="횟수를 선택하세요."
+                optionList={COUPONT_LIST}
+                selectedValue={selectedMonthlyCount}
+                onSelect={handleSelectMonthlyCount}
+              />
+            )}
+          </Row>
+          <Row>
+            <InputLabel>유효기간</InputLabel>
+            <CDropdown
+              placeholder="유효기간을 선택하세요."
+              selectedValue={selectedExpire}
+              optionList={EXPIRE_LIST}
+              onSelect={handleSelectExpire}
+            />
+          </Row>
+          <Row>
+            <InputLabel>총 횟수</InputLabel>
+            <Grid $column="6fr 1fr">
+              <CInput
+                $textAlign="center"
+                value={totalCount}
+                disabled
+              />
+              <Text>회</Text>
+            </Grid>
+          </Row>
+          <Direction>
+            💡 총 횟수는 주/월간 횟수와 유효기간으로 자동
+            입력 됩니다.
+          </Direction>
+          <Row>
+            <InputLabel>기본가격</InputLabel>
+            <Grid $column="6fr 1fr">
+              <CInput
+                name="price"
+                value={price.toLocaleString()}
+                placeholder="가격을 입력하세요."
+                $borderColor={COLOR.LIGHT}
+                $textAlign="center"
+                required
+                onChange={changeInput}
+              />
+              <Text>원</Text>
+            </Grid>
+          </Row>
+        </Grid>
+      </Content>
+      <Content>
+        <Grid $column="1fr 1fr">
+          <Text $align="left">직원별 가격</Text>
+          <CTooltip.Position>
+            <CButton.Normal
+              $align="right"
+              onClick={clickShow}
+            >
+              가격 지정 ➕
+            </CButton.Normal>
 
-      <ManagerPriceList dataList={data?.managerList} />
-    </GWrapperSmallWidth>
+            {isShowAddTip && (
+              <CTooltip.Content>
+                <Panel $gap={SPACING.L}>
+                  <SubTitle>
+                    회원권 등록 | 직원 선택
+                  </SubTitle>
+                  {tmpManagerList.length === 0 ? (
+                    <CEmpty>
+                      ⚠️ 등록된 직원이 없습니다.
+                    </CEmpty>
+                  ) : availableList.length === 0 ? (
+                    <CEmpty>
+                      ⚠️ 모든 직원이 가격 지정 상태입니다.
+                    </CEmpty>
+                  ) : (
+                    <Grid>
+                      {availableList.map((data, index) => (
+                        <CButton.Border
+                          key={index}
+                          $bgColor={COLOR.WHITE}
+                          $borderColor={COLOR.GREY}
+                          onClick={() =>
+                            handleAdd(data.id, data.name)
+                          }
+                        >
+                          {data.name}
+                        </CButton.Border>
+                      ))}
+                    </Grid>
+                  )}
+
+                  <CButton.One
+                    $bgColor={COLOR.GREY}
+                    $color={COLOR.WHITE}
+                    onClick={clickClose}
+                  >
+                    닫기
+                  </CButton.One>
+                </Panel>
+              </CTooltip.Content>
+            )}
+          </CTooltip.Position>
+        </Grid>
+
+        {managerList.length ? (
+          <Grid>
+            {managerList.map((data, index) => (
+              <ManagerPrice
+                key={index}
+                data={data}
+                onChange={(price) =>
+                  changeManagerPrice(data.id, price)
+                }
+                onClick={() => clickDelete(data.id)}
+              />
+            ))}
+          </Grid>
+        ) : (
+          <CEmpty>
+            ⚠️ 모든 직원이 기본가로 적용됩니다.
+          </CEmpty>
+        )}
+      </Content>
+    </>
   );
 }
 

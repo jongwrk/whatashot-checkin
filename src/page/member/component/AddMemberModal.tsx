@@ -1,11 +1,11 @@
 import {
-  GCModalBottom,
-  GCModalTitle,
-  GWrapperMediumWidth,
-} from "../../../common/global.style";
+  Content,
+  RightPanel,
+} from "../../../common/common.style";
 import { COLOR } from "../../../common/theme";
-import { CButton } from "../../../component/CButton";
+import CButton from "../../../component/CButton";
 import CModal from "../../../component/CModal";
+import MemberInfo from "./MemberInfo";
 
 function AddMemberModal({
   onCancel,
@@ -15,28 +15,26 @@ function AddMemberModal({
   onSubmit: () => void;
 }) {
   return (
-    <CModal>
-      <GCModalTitle>신규 회원 등록</GCModalTitle>
+    <CModal title="신규 회원 등록">
+      <Content>
+        <MemberInfo />
+      </Content>
 
-      <GWrapperMediumWidth></GWrapperMediumWidth>
-
-      <GCModalBottom>
-        <div></div>
-        <CButton
-          $bgColor={COLOR.GREY}
-          $color={COLOR.WHITE}
+      <RightPanel>
+        <CButton.Border
+          $borderColor={COLOR.GREY}
           onClick={onCancel}
         >
           취소
-        </CButton>
-        <CButton
+        </CButton.Border>
+        <CButton.Normal
           $bgColor={COLOR.PRIMARY}
           $color={COLOR.WHITE}
           onClick={onSubmit}
         >
           등록
-        </CButton>
-      </GCModalBottom>
+        </CButton.Normal>
+      </RightPanel>
     </CModal>
   );
 }

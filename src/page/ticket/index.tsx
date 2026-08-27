@@ -1,27 +1,28 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import styled from "styled-components";
 //
 import {
-  GCCard,
-  GColoredWrapper,
-  GContainer,
-  GHead,
-  GLButton,
-  GRButton,
-  GText,
-  GTitle,
-} from "../../common/global.style";
-import { DEVICE, SPACING } from "../../common/theme";
+  Container,
+  Content,
+  Grid,
+  InnerText,
+  Text,
+  Top,
+} from "../../common/common.style";
+import { COLOR } from "../../common/theme";
+import CButton from "../../component/CButton";
 import CEmpty from "../../component/CEmpty";
 import { useLoadingStore } from "../../store/loading";
 import AddTicketModal from "./component/AddTicketModal";
 import DetailModal from "./component/DetailModal";
+import TicketCard from "./component/TicketCard";
 
 export interface ITicketInfo {
   id?: string;
   isRegular?: boolean;
+  isGroup?: boolean;
   weeklyCount?: number;
+  monthlyCount?: number;
   totalCount?: number;
   expire?: number;
   price?: number;
@@ -34,171 +35,161 @@ export interface IManagerPrice {
   price: number;
 }
 
-const TicketWrapper = styled(GColoredWrapper)`
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: ${SPACING.M};
-
-  ${DEVICE.MOBILE} {
-    grid-template-columns: 1fr 1fr;
-  }
-`;
-
-const TicketCard = styled(GCCard)`
-  grid-template-columns: none;
-  height: auto;
-  padding: ${SPACING.L};
-  justify-items: start;
-
-  &:hover {
-    opacity: 0.8;
-  }
-
-  cursor: pointer;
-`;
-
 function TicketIndex() {
   const tmpList: ITicketInfo[] = [
     {
-      id: "ticket id",
+      id: "ticket id1",
       isRegular: true,
+      isGroup: true,
       price: 300000,
       weeklyCount: 1,
+      monthlyCount: 4,
       totalCount: 4,
       expire: 30,
       managerList: [
         {
-          id: "manager id",
+          id: "manager id1",
           name: "이윤형",
           price: 310000,
         },
         {
-          id: "manager id",
+          id: "manager id2",
           name: "유진욱",
           price: 320000,
         },
         {
-          id: "manager id",
+          id: "manager id3",
           name: "니지카",
           price: 330000,
         },
       ],
     },
     {
-      id: "ticket id",
+      id: "ticket id2",
       isRegular: false,
+      isGroup: false,
       price: 350000,
-      weeklyCount: 3,
-      totalCount: 12,
+      weeklyCount: 0,
+      monthlyCount: 10,
+      totalCount: 10,
       expire: 90,
       managerList: [
         {
-          id: "manager id",
+          id: "manager id1",
           name: "이윤형",
           price: 400000,
         },
       ],
     },
     {
-      id: "ticket id",
+      id: "ticket id3",
       isRegular: true,
+      isGroup: true,
       price: 300000,
       weeklyCount: 1,
+      monthlyCount: 0,
       totalCount: 4,
       expire: 30,
       managerList: [
         {
-          id: "manager id",
+          id: "manager id1",
           name: "이윤형",
           price: 310000,
         },
         {
-          id: "manager id",
+          id: "manager id2",
           name: "유진욱",
           price: 320000,
         },
         {
-          id: "manager id",
+          id: "manager id3",
           name: "니지카",
           price: 330000,
         },
       ],
     },
     {
-      id: "ticket id",
+      id: "ticket id4",
       isRegular: false,
+      isGroup: true,
       price: 350000,
       weeklyCount: 3,
       totalCount: 12,
       expire: 90,
       managerList: [
         {
-          id: "manager id",
+          id: "manager id1",
           name: "이윤형",
           price: 400000,
         },
       ],
     },
     {
-      id: "ticket id",
+      id: "ticket id5",
       isRegular: true,
+      isGroup: false,
       price: 300000,
       weeklyCount: 1,
+      monthlyCount: 4,
       totalCount: 4,
       expire: 30,
       managerList: [
         {
-          id: "manager id",
+          id: "manager id1",
           name: "이윤형",
           price: 310000,
         },
         {
-          id: "manager id",
+          id: "manager id2",
           name: "유진욱",
           price: 320000,
         },
         {
-          id: "manager id",
+          id: "manager id3",
           name: "니지카",
           price: 330000,
         },
       ],
     },
     {
-      id: "ticket id",
+      id: "ticket id6",
       isRegular: false,
+      isGroup: false,
       price: 350000,
       weeklyCount: 3,
+      monthlyCount: 4,
       totalCount: 12,
       expire: 90,
       managerList: [],
     },
     {
-      id: "ticket id",
+      id: "ticket id7",
       isRegular: true,
       price: 300000,
       weeklyCount: 1,
+      monthlyCount: 4,
       totalCount: 4,
       expire: 30,
       managerList: [
         {
-          id: "manager id",
+          id: "manager id1",
           name: "이윤형",
           price: 310000,
         },
         {
-          id: "manager id",
+          id: "manager id2",
           name: "유진욱",
           price: 320000,
         },
         {
-          id: "manager id",
+          id: "manager id3",
           name: "니지카",
           price: 330000,
         },
       ],
     },
     {
-      id: "ticket id",
+      id: "ticket id8",
       isRegular: false,
       price: 350000,
       weeklyCount: 3,
@@ -206,39 +197,40 @@ function TicketIndex() {
       expire: 90,
       managerList: [
         {
-          id: "manager id",
+          id: "manager id1",
           name: "이윤형",
           price: 400000,
         },
       ],
     },
     {
-      id: "ticket id",
+      id: "ticket id9",
       isRegular: true,
       price: 300000,
       weeklyCount: 1,
+      monthlyCount: 4,
       totalCount: 4,
       expire: 30,
       managerList: [
         {
-          id: "manager id",
+          id: "manager id1",
           name: "이윤형",
           price: 310000,
         },
         {
-          id: "manager id",
+          id: "manager id2",
           name: "유진욱",
           price: 320000,
         },
         {
-          id: "manager id",
+          id: "manager id3",
           name: "니지카",
           price: 330000,
         },
       ],
     },
     {
-      id: "ticket id",
+      id: "ticket id10",
       isRegular: false,
       price: 350000,
       weeklyCount: 3,
@@ -246,7 +238,7 @@ function TicketIndex() {
       expire: 90,
       managerList: [
         {
-          id: "manager id",
+          id: "manager id1",
           name: "이윤형",
           price: 400000,
         },
@@ -287,12 +279,19 @@ function TicketIndex() {
     }
   }
 
-  function clickSubmit() {
+  function handleAdd(data: ITicketInfo | undefined) {
+    console.log(data);
     clickClose();
     testLoading();
   }
 
-  function clickSave() {
+  function clickDelete() {
+    clickClose();
+    testLoading();
+  }
+
+  function clickSave(data: ITicketInfo | undefined) {
+    console.log(data);
     clickClose();
     testLoading();
   }
@@ -302,73 +301,57 @@ function TicketIndex() {
   }, []);
 
   return (
-    <GContainer>
-      <GHead>
-        <GLButton onClick={clickBack}>⬅️뒤로가기</GLButton>
-        <GTitle>회원권</GTitle>
-        <GRButton onClick={clickAdd}>
-          회원권 추가➕
-        </GRButton>
-      </GHead>
+    <Container>
+      <Content>
+        <Top>
+          <Text $align="left">
+            총 회원권{" "}
+            <InnerText $color={COLOR.PRIMARY}>
+              {tmpList.length}
+            </InnerText>
+            개
+          </Text>
+          <CButton.Normal
+            $align="right"
+            $color={COLOR.WHITE}
+            $bgColor={COLOR.GREY}
+            onClick={clickAdd}
+          >
+            회원권 등록➕
+          </CButton.Normal>
+        </Top>
 
-      <TicketWrapper>
-        {tmpList.length ? (
-          tmpList.map(
-            (
-              {
-                id,
-                isRegular,
-                price,
-                weeklyCount,
-                totalCount,
-                expire,
-                managerList,
-              },
-              index,
-            ) => (
+        {tmpList.length > 0 ? (
+          <Grid $column="repeat(4, 1fr)" $mobile="1fr 1fr">
+            {tmpList.map((data, index) => (
               <TicketCard
                 key={index}
+                data={data}
                 onClick={() => clickCard(index)}
-              >
-                <GText>
-                  {isRegular ? "🟨 [정규]" : "⬛ [쿠폰]"}
-                </GText>
-                <GText>{price?.toLocaleString()} 원</GText>
-                <br />
-                <GText>
-                  주 {weeklyCount} 회 / 총 {totalCount} 회
-                </GText>
-                <GText>유효기간 {expire} 일</GText>
-                <br />
-                {managerList?.length ? (
-                  <GText>
-                    가격 설정 {managerList.length} 건
-                  </GText>
-                ) : (
-                  <GText>기본가 적용</GText>
-                )}
-              </TicketCard>
-            ),
-          )
+              />
+            ))}
+          </Grid>
         ) : (
           <CEmpty>⚠️ 등록된 회원권이 없습니다.</CEmpty>
         )}
-      </TicketWrapper>
+      </Content>
 
       {isShowDetailModal && (
         <DetailModal
           onClose={clickClose}
+          onDelete={clickDelete}
           onSave={clickSave}
-          ticketInfo={tmpList[selected]}
+          data={tmpList[selected]}
         />
       )}
+
       {isShowAddModal && (
         <AddTicketModal
           onClose={clickClose}
-          onSave={clickSubmit}
+          onAdd={handleAdd}
         />
       )}
-    </GContainer>
+    </Container>
   );
 }
 

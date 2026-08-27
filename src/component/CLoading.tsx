@@ -1,9 +1,9 @@
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
+import { transparentize } from "polished";
 import styled, { keyframes } from "styled-components";
 //
-import loadingAnime from "../asset/loading-tennis-ball.lottie";
-import { GText } from "../common/global.style";
-import { COLOR } from "../common/theme";
+import { Grid, Text } from "../common/common.style";
+import { COLOR, FONTSIZE } from "../common/theme";
 
 const fadeIn = keyframes`
   from {
@@ -15,43 +15,34 @@ const fadeIn = keyframes`
 `;
 
 const dot = keyframes`
-  0%,100% {
-    content: "";
+  0%, 100%{
+    content: "테니스는❓";
   }
 
-  15% {
-    content: "테니스는?";
-  }
-
-  50% {
+  40% {
     content: "기세다🔥";
   }
 
-  85% {
+  80% {
     content: "WHAT A SHOT🎾";
   }
+
 `;
 
 const Container = styled.div`
-  display: flex;
   width: 100%;
   height: 100%;
-  position: absolute;
+  display: flex;
+  position: fixed;
   align-items: center;
   justify-content: center;
-  background-color: rgba(250, 250, 250, 0.8);
+  background-color: ${transparentize(0.2, COLOR.WHITE)};
   z-index: 999;
 
   animation: ${fadeIn} 500ms ease-in-out;
 `;
 
-const Wrapper = styled.div`
-  text-align: center;
-`;
-
-const LoadingText = styled(GText)`
-  color: ${COLOR.GREY};
-
+const LoadingText = styled(Text)`
   &::after {
     content: "";
     display: inline-block;
@@ -63,15 +54,15 @@ const LoadingText = styled(GText)`
 function CLoading() {
   return (
     <Container>
-      <Wrapper>
+      <Grid>
         <DotLottieReact
-          src={loadingAnime}
+          src="/anime/loading-tennis-ball.lottie"
           autoplay
           loop
           speed={0.7}
         />
-        <LoadingText />
-      </Wrapper>
+        <LoadingText $size={FONTSIZE.XL} />
+      </Grid>
     </Container>
   );
 }

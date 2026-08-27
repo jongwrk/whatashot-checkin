@@ -1,13 +1,14 @@
 import type React from "react";
 import styled from "styled-components";
 //
-import { SPACING } from "../common/theme";
+import { HEIGHT } from "../common/theme";
 
 const Container = styled.div`
   align-items: center;
+  align-content: center;
   justify-items: center;
   text-align: center;
-  padding: ${SPACING.XL};
+  height: ${HEIGHT.M};
 `;
 
 function CEmpty({

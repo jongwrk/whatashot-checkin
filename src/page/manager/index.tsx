@@ -1,39 +1,38 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import styled from "styled-components";
 //
 import {
-  GCCard,
-  GCenterText,
-  GCGenderName,
-  GColoredWrapper,
-  GContainer,
-  GHead,
-  GLButton,
-  GRButton,
-  GTitle,
-} from "../../common/global.style";
-import { COLOR, SPACING } from "../../common/theme";
-import { CButton } from "../../component/CButton";
+  Container,
+  Content,
+  Grid,
+  InnerText,
+  Text,
+  Top,
+} from "../../common/common.style";
+import { COLOR } from "../../common/theme";
+import type { MemberGenderType } from "../../common/type";
+import CButton from "../../component/CButton";
 import CEmpty from "../../component/CEmpty";
 import { useLoadingStore } from "../../store/loading";
+import ActiveConfirmModal from "./component/ActiveConfirmModal";
 import AddManagerModal from "./component/AddManagerModal";
-import ResultModal from "./component/ResultModal";
-
-const Reset = styled(CButton)`
-  margin-block: ${SPACING.M};
-`;
-
-const Active = styled(CButton)`
-  margin-block: ${SPACING.M};
-`;
+import AddResultAlert from "./component/AddResultAlert";
+import ManagerCard from "./component/ManagerCard";
+import ResetManagerAlert from "./component/ResetManagerAlert";
 
 function ManagerIndex() {
-  const tmpList = [
+  const tmpList: {
+    id: string;
+    gender: MemberGenderType;
+    name: string;
+    phone: string;
+    email: string;
+    isAccountBlock: boolean;
+  }[] = [
     {
       id: "manager id",
       name: "홍길동",
-      gender: "male",
+      gender: "MALE",
       phone: "010-1234-1234",
       email: "user@mail.com",
       isAccountBlock: true,
@@ -41,7 +40,7 @@ function ManagerIndex() {
     {
       id: "manager id",
       name: "홍길동",
-      gender: "female",
+      gender: "FEMALE",
       phone: "010-1234-1234",
       email: "user@mail.com",
       isAccountBlock: false,
@@ -56,10 +55,18 @@ function ManagerIndex() {
     useState(false);
   const [isShowResultModal, setisShowResultModal] =
     useState(false);
-
-  function clickBack() {
-    nav("/home", { replace: true });
-  }
+  const [isShowResetAlert, setIsShowResetAlert] =
+    useState(false);
+  const [isShowActiveConfirm, setIsShowActiveConfirm] =
+    useState(false);
+  const [selectManager, setSelectManager] = useState<{
+    id: string;
+    gender: MemberGenderType;
+    name: string;
+    phone: string;
+    email: string;
+    isAccountBlock: boolean;
+  }>();
 
   function clickAdd() {
     setIsShowAddModal(true);
@@ -73,13 +80,45 @@ function ManagerIndex() {
 
     if (isShowResultModal) {
       setisShowResultModal(false);
+      return;
     }
+
+    if (isShowResetAlert) {
+      setIsShowResetAlert(false);
+      return;
+    }
+
+    if (isShowActiveConfirm) {
+      setIsShowActiveConfirm(false);
+      return;
+    }
+  }
+
+  function clickReset(id: string) {
+    setIsShowResetAlert(true);
+  }
+
+  function clickActive(manager: {
+    id: string;
+    gender: MemberGenderType;
+    name: string;
+    phone: string;
+    email: string;
+    isAccountBlock: boolean;
+  }) {
+    setSelectManager(manager);
+    setIsShowActiveConfirm(true);
+  }
+
+  function clickConfirm() {
+    testLoading();
+    clickClose();
   }
 
   async function clickSubmit() {
     clickClose();
 
-    await testLoading();
+    testLoading();
 
     setisShowResultModal(true);
   }
@@ -89,74 +128,65 @@ function ManagerIndex() {
   }, []);
 
   return (
-    <GContainer>
-      <GHead>
-        <GLButton onClick={clickBack}>⬅️뒤로가기</GLButton>
-        <GTitle>직원</GTitle>
-        <GRButton onClick={clickAdd}>
-          신규 직원 등록➕
-        </GRButton>
-      </GHead>
+    <Container>
+      <Content>
+        <Top $column="1fr 1fr">
+          <Text $align="left">
+            총 직원{" "}
+            <InnerText $color={COLOR.PRIMARY}>
+              {tmpList.length}
+            </InnerText>
+            명{" "}
+          </Text>
 
-      <GColoredWrapper>
-        {tmpList.length ? (
-          tmpList.map(
-            (
-              {
-                id,
-                gender,
-                name,
-                phone,
-                email,
-                isAccountBlock,
-              },
-              index,
-            ) => (
-              <GCCard key={index}>
-                <GCGenderName $gender={gender}>
-                  <span>
-                    {gender === "male" ? "남" : "여"}
-                  </span>
-                  {name}
-                </GCGenderName>
-                <GCenterText>
-                  {phone}
-                  <br />
-                  {email}
-                </GCenterText>
-                <Reset
-                  $bgColor={COLOR.GREY}
-                  $color={COLOR.WHITE}
-                >
-                  비밀번호 초기화
-                </Reset>
-                <Active
-                  $bgColor={COLOR.GREY}
-                  $color={COLOR.WHITE}
-                >
-                  {isAccountBlock
-                    ? "계정 활성화"
-                    : "계정 정지"}
-                </Active>
-              </GCCard>
-            ),
-          )
+          <CButton.Normal
+            $align="right"
+            $color={COLOR.WHITE}
+            $bgColor={COLOR.GREY}
+            onClick={clickAdd}
+          >
+            신규 직원 등록➕
+          </CButton.Normal>
+        </Top>
+
+        {tmpList.length > 0 ? (
+          <Grid>
+            {tmpList.map((data, index) => (
+              <ManagerCard
+                data={data}
+                key={index}
+                clickReset={() => clickReset(data.id)}
+                clickActive={() => clickActive(data)}
+              />
+            ))}
+          </Grid>
         ) : (
           <CEmpty>⚠️ 등록된 직원이 없습니다.</CEmpty>
         )}
-      </GColoredWrapper>
+      </Content>
+      {isShowResetAlert && (
+        <ResetManagerAlert onClose={clickClose} />
+      )}
+
+      {isShowActiveConfirm && (
+        <ActiveConfirmModal
+          data={selectManager}
+          onCancel={clickClose}
+          onConfirm={clickConfirm}
+        />
+      )}
 
       {isShowAddModal && (
         <AddManagerModal
           onCancel={clickClose}
           onSubmit={clickSubmit}
-        ></AddManagerModal>
+        />
       )}
 
       {isShowResultModal && (
-        <ResultModal onClick={clickClose}></ResultModal>
+        <AddResultAlert onClick={clickClose} />
       )}
-    </GContainer>
+    </Container>
   );
 }
 

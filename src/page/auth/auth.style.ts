@@ -7,29 +7,18 @@ import {
 } from "../../common/theme";
 
 export const Container = styled.div`
-  justify-content: center;
-  align-items: center;
-  display: flex;
-`;
-
-export const Wrapper = styled.div`
-  background-color: ${COLOR.LIGHT};
-  border-radius: ${RADIUS};
+  display: grid;
   width: 50%;
   max-width: 400px;
+  align-self: center;
+  justify-self: center;
+  background-color: ${COLOR.LIGHT};
+  border-radius: ${RADIUS};
   padding: ${SPACING.L};
-  display: flex;
-  flex-direction: column;
-  gap: ${SPACING.XL};
+  gap: ${SPACING.L};
+  margin: ${SPACING.L};
 
   ${DEVICE.MOBILE} {
-    width: 100%;
-    margin: ${SPACING.S};
+    width: calc(100% - ${SPACING.L} * 2);
   }
-`;
-
-export const AuthForm = styled.form`
-  display: flex;
-  flex-direction: column;
-  gap: ${SPACING.M};
 `;

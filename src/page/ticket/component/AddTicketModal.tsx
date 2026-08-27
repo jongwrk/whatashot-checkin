@@ -1,42 +1,52 @@
-import {
-  GCModalBottom,
-  GCModalTitle,
-} from "../../../common/global.style";
+import { useState } from "react";
+//
+import type { ITicketInfo } from "..";
+import { RightPanel } from "../../../common/common.style";
 import { COLOR } from "../../../common/theme";
-import { CButton } from "../../../component/CButton";
+import CButton from "../../../component/CButton";
 import CModal from "../../../component/CModal";
 import TicketInfo from "./TicketInfo";
 
 function AddTicketModal({
   onClose,
-  onSave,
+  onAdd,
 }: {
   onClose: () => void;
-  onSave: () => void;
+  onAdd: (data: ITicketInfo | undefined) => void;
 }) {
+  const [ticketInfo, setTicketInfo] = useState<ITicketInfo>(
+    {
+      isRegular: true,
+      isGroup: false,
+      price: 240000,
+      weeklyCount: 1,
+      totalCount: 4,
+      managerList: [],
+    },
+  );
+
   return (
-    <CModal>
-      <GCModalTitle>회원권 추가</GCModalTitle>
+    <CModal title="회원권 등록">
+      <TicketInfo
+        data={ticketInfo}
+        setData={setTicketInfo}
+      />
 
-      <TicketInfo />
-
-      <GCModalBottom>
-        <div></div>
-        <CButton
-          $bgColor={COLOR.GREY}
-          $color={COLOR.WHITE}
+      <RightPanel>
+        <CButton.Border
+          $borderColor={COLOR.GREY}
           onClick={onClose}
         >
           취소
-        </CButton>
-        <CButton
+        </CButton.Border>
+        <CButton.Normal
           $bgColor={COLOR.PRIMARY}
           $color={COLOR.WHITE}
-          onClick={onSave}
+          onClick={() => onAdd(ticketInfo)}
         >
           저장
-        </CButton>
-      </GCModalBottom>
+        </CButton.Normal>
+      </RightPanel>
     </CModal>
   );
 }

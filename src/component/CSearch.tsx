@@ -1,10 +1,13 @@
 import styled from "styled-components";
+//
+import { Text } from "../common/common.style";
 import {
   COLOR,
   FONTSIZE,
   RADIUS,
   SPACING,
 } from "../common/theme";
+import CButton from "./CButton";
 
 interface ICSearchProps extends React.InputHTMLAttributes<HTMLInputElement> {
   $bgColor?: string;
@@ -15,9 +18,10 @@ interface ICSearchProps extends React.InputHTMLAttributes<HTMLInputElement> {
 
 const SearchBox = styled.div<{ $borderColor?: string }>`
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: auto 12px auto;
   border-radius: ${RADIUS};
-  font-size: ${FONTSIZE.SMALL};
+  font-size: ${FONTSIZE.S};
+  min-height: 40px;
 
   border-style: solid;
   border-width: 1px;
@@ -36,13 +40,13 @@ const SearchInput = styled.input<ICSearchProps>`
   outline: none;
   appearance: none;
   border: none;
-  margin: 0;
   min-width: 0;
   align-content: center;
 
-  padding: ${SPACING.S};
+  padding-left: ${SPACING.S};
   border-radius: ${RADIUS};
   color: ${COLOR.GREY};
+  caret-color: ${COLOR.GREY};
 
   &::placeholder {
     color: ${COLOR.GREY};
@@ -50,17 +54,10 @@ const SearchInput = styled.input<ICSearchProps>`
   }
 `;
 
-const SearchButton = styled(CButton)`
-  padding: 0;
+const SearchButton = styled(CButton.Normal)`
+  align-self: center;
   min-width: 0;
-  min-height: 0;
-  margin-inline: ${SPACING.S};
-  text-align: right;
-
-  cursor: pointer;
 `;
-
-import { CButton } from "./CButton";
 
 function CSearch(props?: ICSearchProps) {
   return (
@@ -74,9 +71,10 @@ function CSearch(props?: ICSearchProps) {
         placeholder={props?.placeholder}
         onChange={props?.onChange}
         onKeyDown={props?.onKeyDown}
-      ></SearchInput>
+      />
+      <Text>|</Text>
       <SearchButton onClick={props?.onClick}>
-        🔎
+        🔍
       </SearchButton>
     </SearchBox>
   );

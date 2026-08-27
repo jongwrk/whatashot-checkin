@@ -3,18 +3,20 @@ import styled from "styled-components";
 //
 import { useState } from "react";
 import {
-  GCGenderName,
-  GCModalOneButton,
-  GCModalTitle,
-  GCenterText,
-  GInfoWrapper,
-  GWrapperMediumWidth,
-} from "../common/global.style";
-import { COLOR } from "../common/theme";
+  Content,
+  Panel,
+  Text,
+} from "../common/common.style";
+import { GENDER_TEXT } from "../common/constant";
+import { COLOR, WIDTH } from "../common/theme";
+import type { MemberGenderType } from "../common/type";
+import CBadge from "./CBadge";
+import CButton from "./CButton";
+import CCard from "./CCard";
 import CFooter from "./CFooter";
 import CHeader from "./CHeader";
 import CModal from "./CModal";
-import CSelectableCard from "./CSelectableCard";
+import NoticeAlert from "./NoticeAlert";
 
 const Conatiner = styled.div`
   display: grid;
@@ -23,27 +25,25 @@ const Conatiner = styled.div`
   background-color: ${COLOR.WHITE};
 `;
 
-function CLayout({
-  isHeader = true,
-  isSearch = true,
-  isFooter = true,
-}: {
-  isHeader?: boolean;
-  isSearch?: boolean;
-  isFooter?: boolean;
-}) {
-  const tmpResultList = [
+function CLayout({ isAuth = true }: { isAuth?: boolean }) {
+  const tmpResultList: {
+    id: string;
+    name: string;
+    gender: MemberGenderType;
+    phone: string;
+    targetDate: string;
+  }[] = [
     {
       id: "user1",
       name: "홍길동",
-      gender: "male",
+      gender: "MALE",
       phone: "010-1234-1234",
       targetDate: "화, 목, 토",
     },
     {
       id: "user2",
       name: "홍길순",
-      gender: "female",
+      gender: "FEMALE",
       phone: "010-1234-1234",
       targetDate: "월, 수",
     },
@@ -51,12 +51,15 @@ function CLayout({
 
   const nav = useNavigate();
 
-  const [isShowModal, setIsShowModal] = useState(false);
-  const [resultList, setResultList] = useState<
+  const [isShowSearch, setIsShowSearch] = useState(false);
+  const [isShowNotice, setIsShowNotice] = useState(
+    isAuth && true,
+  );
+  const [searchList, setSearchList] = useState<
     {
       id: string;
       name: string;
-      gender: string;
+      gender: MemberGenderType;
       phone: string;
       targetDate: string;
     }[]
@@ -67,79 +70,87 @@ function CLayout({
       return;
     }
 
-    const result = tmpResultList.find(
+    const resultList = tmpResultList.find(
       (member) => member.name === keyword,
     );
-    if (!result) {
+    if (!resultList) {
       return;
     }
 
-    setIsShowModal(true);
-    setResultList((prev) => (prev = [result]));
+    setIsShowSearch(true);
+    setSearchList((prev) => (prev = [resultList]));
   }
 
-  function clickCard() {
-    clickClose();
+  function clickCard(id: string) {
+    clickCloseSearch();
 
-    nav("/member", { replace: true });
+    nav(`/member/detail/${id}`, { replace: true });
   }
 
-  function clickClose() {
-    setResultList([]);
-    setIsShowModal(false);
+  function handleNotice() {
+    setIsShowNotice(true);
+  }
+
+  function clickCloseSearch() {
+    setSearchList([]);
+    setIsShowSearch(false);
+  }
+
+  function clickCloseNotice() {
+    setIsShowNotice(false);
   }
 
   return (
     <Conatiner>
       <CHeader
-        isHeader={isHeader}
-        isSearch={isSearch}
+        isAuth={isAuth}
+        clickNotice={handleNotice}
         onSearch={handleSeacrh}
       />
       <Outlet />
-      {isShowModal && (
-        <CModal>
-          <GCModalTitle>회원 검색 결과</GCModalTitle>
-
-          <GWrapperMediumWidth>
-            {resultList.map(
+      {isShowSearch && (
+        <CModal title="회원 검색 결과">
+          <Content $width={WIDTH.MEDIUM}>
+            {searchList.map(
               (
                 { id, gender, name, phone, targetDate },
                 index,
               ) => (
-                <CSelectableCard
+                <CCard.Click
                   key={index}
-                  id={id}
-                  onClick={clickCard}
+                  column="1fr 1fr"
+                  mobile="1fr"
+                  onClick={() => clickCard(id)}
                 >
-                  <GInfoWrapper>
-                    <GCGenderName $gender={gender}>
-                      <span>
-                        {gender === "male" ? "남" : "여"}
-                      </span>
+                  <Panel>
+                    <Text $align="left">
                       {name}
-                    </GCGenderName>
-                    <GCenterText>
-                      {phone}
-                      <br />
-                      {targetDate}
-                    </GCenterText>
-                  </GInfoWrapper>
-                </CSelectableCard>
+                      <CBadge>{GENDER_TEXT[gender]}</CBadge>
+                    </Text>
+                    <Text $align="left">{phone}</Text>
+                  </Panel>
+                  <Text $align="left">
+                    <br />
+                    {targetDate}
+                  </Text>
+                </CCard.Click>
               ),
             )}
-          </GWrapperMediumWidth>
+          </Content>
 
-          <GCModalOneButton
+          <CButton.One
             $bgColor={COLOR.GREY}
             $color={COLOR.WHITE}
-            onClick={clickClose}
+            onClick={clickCloseSearch}
           >
             확인
-          </GCModalOneButton>
+          </CButton.One>
         </CModal>
       )}
-      <CFooter isVisible={isFooter} />
+      {isShowNotice && (
+        <NoticeAlert onClick={clickCloseNotice} />
+      )}
+      <CFooter />
     </Conatiner>
   );
 }

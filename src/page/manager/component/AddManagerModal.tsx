@@ -1,15 +1,16 @@
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 //
 import {
-  GCInput,
-  GCInputHead,
-  GCModalBottom,
-  GCModalTitle,
-  GHWrapper,
-  GWrapperMediumWidth,
-} from "../../../common/global.style";
-import { COLOR } from "../../../common/theme";
-import { CButton } from "../../../component/CButton";
+  Content,
+  Grid,
+  InputLabel,
+  RightPanel,
+  Row,
+} from "../../../common/common.style";
+import { GENDER_LIST } from "../../../common/constant";
+import { COLOR, WIDTH } from "../../../common/theme";
+import CButton from "../../../component/CButton";
+import { CInput } from "../../../component/CInput";
 import CModal from "../../../component/CModal";
 import CRadio from "../../../component/CRadio";
 
@@ -20,78 +21,70 @@ function AddManagerModal({
   onCancel: () => void;
   onSubmit: () => void;
 }) {
-  const [gender, setGender] = useState("male");
+  const [gender, setGender] = useState("MALE");
 
-  function changeGender() {
-    if (gender === "male") {
-      setGender("female");
-    } else {
-      setGender("male");
-    }
+  function changeGender(e: ChangeEvent<HTMLInputElement>) {
+    const newValue = e.target.value;
+    setGender(newValue);
   }
 
   return (
-    <CModal>
-      <GCModalTitle>신규 직원 등록</GCModalTitle>
+    <CModal title="신규 직원 등록">
+      <Content $width={WIDTH.SMALL}>
+        <Grid>
+          <Row>
+            <InputLabel>이름</InputLabel>
+            <CInput
+              name="name"
+              placeholder="이름을 입력하세요."
+              $borderColor={COLOR.LIGHT}
+              required
+            />
+          </Row>
+          <Row>
+            <InputLabel>연락처</InputLabel>
+            <CInput
+              placeholder="연락처를 입력하세요."
+              $borderColor={COLOR.LIGHT}
+              required
+            />
+          </Row>
+          <Row>
+            <InputLabel>성별</InputLabel>
+            <CRadio
+              name="gender"
+              value={gender}
+              onChange={changeGender}
+              option={GENDER_LIST}
+            />
+          </Row>
+          <Row>
+            <InputLabel>아이디</InputLabel>
+            <CInput
+              type="email"
+              placeholder="아이디를 입력하세요."
+              required
+              $borderColor={COLOR.LIGHT}
+            />
+          </Row>
+        </Grid>
+      </Content>
 
-      <GWrapperMediumWidth>
-        <GHWrapper>
-          <GCInputHead>이름</GCInputHead>
-          <GCInput
-            name="name"
-            placeholder="직원의 이름을 입력하세요."
-            $borderColor={COLOR.LIGHT}
-            required
-          ></GCInput>
-        </GHWrapper>
-        <GHWrapper>
-          <GCInputHead>연락처</GCInputHead>
-          <GCInput
-            placeholder="직원의 연락처를 입력하세요."
-            $borderColor={COLOR.LIGHT}
-            required
-          ></GCInput>
-        </GHWrapper>
-        <GHWrapper>
-          <GCInputHead>성별</GCInputHead>
-          <CRadio
-            name="gender"
-            value={gender}
-            onChange={changeGender}
-            option={[
-              { label: "남", value: "male" },
-              { label: "여", value: "female" },
-            ]}
-          ></CRadio>
-        </GHWrapper>
-        <GHWrapper>
-          <GCInputHead>아이디</GCInputHead>
-          <GCInput
-            type="email"
-            placeholder="직원이 사용할 아이디를 입력하세요."
-            required
-            $borderColor={COLOR.LIGHT}
-          ></GCInput>
-        </GHWrapper>
-      </GWrapperMediumWidth>
-
-      <GCModalBottom>
-        <div></div>
-        <CButton
-          $bgColor={COLOR.GREY}
-          $color={COLOR.WHITE}
+      <RightPanel>
+        <CButton.Border
+          $borderColor={COLOR.GREY}
           onClick={onCancel}
         >
           취소
-        </CButton>
-        <CButton
+        </CButton.Border>
+        <CButton.Normal
           $bgColor={COLOR.PRIMARY}
           $color={COLOR.WHITE}
           onClick={onSubmit}
         >
           등록
-        </CButton>
-      </GCModalBottom>
+        </CButton.Normal>
+      </RightPanel>
     </CModal>
   );
 }

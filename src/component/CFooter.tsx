@@ -1,50 +1,36 @@
 import styled from "styled-components";
 //
 import { useState } from "react";
+import { Logo, Panel } from "../common/common.style";
 import { COLOR, DEVICE, SPACING } from "../common/theme";
-import { Logo } from "./component.style";
 import PrivacyModal from "./PrivacyModal";
 import TermsModal from "./TermsModal";
 
 const Container = styled.div`
-  border: none;
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
-  justify-content: space-between;
-  margin: clamp(8px, 1.5vw, 16px);
+  padding: ${SPACING.S} ${SPACING.L};
 
   ${DEVICE.MOBILE} {
     grid-template-columns: 1fr;
     justify-items: center;
-  }
-`;
-
-const Wrapper = styled.div`
-  color: ${COLOR.GREY};
-  display: flex;
-  flex-direction: column;
-  gap: ${SPACING.XS};
-  text-align: end;
-  margin: ${SPACING.XS};
-
-  ${DEVICE.MOBILE} {
-    gap: 2px;
-    margin: 2px;
-    text-align: center;
+    padding: ${SPACING.L};
   }
 `;
 
 const HLogo = styled(Logo)`
   height: 140px;
+  justify-self: right;
 
   ${DEVICE.MOBILE} {
-    height: 88px;
+    justify-self: center;
+    height: 120px;
   }
 `;
 
 const Info = styled.p`
-  font-size: 10px;
+  font-size: 11px;
 
   a {
     color: ${COLOR.GREY};
@@ -53,6 +39,10 @@ const Info = styled.p`
   span {
     text-decoration: underline;
     cursor: pointer;
+  }
+
+  ${DEVICE.MOBILE} {
+    text-align: center;
   }
 `;
 
@@ -84,7 +74,7 @@ function CFooter({
     isVisible && (
       <Container>
         <HLogo src="/image/main-logo.png" />
-        <Wrapper>
+        <Panel>
           <Info>왓어샷 테니스장 강남점</Info>
           <Info>
             주소: 서울특별시 강남구 언주로 805 준빌딩
@@ -104,7 +94,7 @@ function CFooter({
             Copyright © 2026 All rights reserved by Lee
             Yunhyoung
           </Info>
-        </Wrapper>
+        </Panel>
 
         {isShowPrivacy && (
           <PrivacyModal

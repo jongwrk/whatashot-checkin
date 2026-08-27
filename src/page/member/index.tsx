@@ -3,14 +3,19 @@ import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 //
 import {
-  GColoredWrapper,
-  GContainer,
-  GHead,
-  GLButton,
-  GRButton,
-  GText,
-  GTitle,
-} from "../../common/global.style";
+  Container,
+  Content,
+  Grid,
+  InnerText,
+  Panel,
+  SubTitle,
+  Text,
+  Top,
+} from "../../common/common.style";
+import {
+  MEMBER_STATE,
+  TICKET_TYPE,
+} from "../../common/constant";
 import {
   COLOR,
   DEVICE,
@@ -18,54 +23,27 @@ import {
   RADIUS,
   SPACING,
 } from "../../common/theme";
-import { CButton } from "../../component/CButton";
+import type {
+  MemberGenderType,
+  MemberStateType,
+  OrderByType,
+  SortType,
+  TicketType,
+} from "../../common/type";
+import CButton from "../../component/CButton";
 import CEmpty from "../../component/CEmpty";
 import CSearch from "../../component/CSearch";
+import CTooltip from "../../component/CTooltip";
 import { useLoadingStore } from "../../store/loading";
 import AddMemberModal from "./component/AddMemberModal";
 import MemberCard from "./component/MemberCard";
 import TableHeader from "./component/TableHeader";
 
-export type FilterType =
-  | "all"
-  | "pend"
-  | "new"
-  | "renew"
-  | "wait"
-  | "exit";
-
-export const MEMBER_STATE: Record<FilterType, string> = {
-  all: "전체",
-  pend: "결제",
-  new: "신규",
-  renew: "재등록",
-  wait: "대기",
-  exit: "탈퇴",
-};
-
-export const STATE_COLOR: Record<FilterType, string> = {
-  all: `${COLOR.GREY}`,
-  pend: `${COLOR.GREY}`,
-  new: `${COLOR.SAFE}`,
-  renew: `${COLOR.SAFE}`,
-  wait: `${COLOR.GREY}`,
-  exit: `${COLOR.DANGER}`,
-};
-
-type SortType = "asc" | "desc" | null;
-
-type SortKeyType =
-  | "name"
-  | "expire"
-  | "remainDay"
-  | "remainCount"
-  | null;
-
-const ToolbarWrapper = styled.div`
+const SearchBar = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background-color: ${COLOR.WHITE};
   align-items: center;
+  background-color: ${COLOR.WHITE};
   border-radius: ${RADIUS};
   padding: ${SPACING.XS};
 
@@ -75,7 +53,7 @@ const ToolbarWrapper = styled.div`
   }
 `;
 
-const FilterWrapper = styled.div`
+const FilterBar = styled.div`
   display: grid;
   grid-template-columns: auto auto auto;
   margin-left: auto;
@@ -87,54 +65,31 @@ const FilterWrapper = styled.div`
   }
 `;
 
-const ResultWrapper = styled.div`
+const ToolBar = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr;
   justify-content: space-between;
-  font-size: ${FONTSIZE.SMALL};
+  font-size: ${FONTSIZE.S};
+  padding-inline-start: ${SPACING.XS};
 `;
 
-const Result = styled(GText)`
-  margin-inline: ${SPACING.XS};
-  align-content: center;
-
-  span {
-    color: ${COLOR.PRIMARY};
-  }
-`;
-
-const PageWrapper = styled.div`
+const PageBar = styled.div`
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   margin-left: auto;
   gap: ${SPACING.XS};
 `;
 
-const Page = styled(GText)`
-  align-content: center;
-  text-align: center;
-`;
-
-const THWrapper = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1.5fr 1fr 1fr 1fr;
+const TableHeaderBar = styled(Grid)`
+  grid-template-columns: 2fr 1fr 3fr 2fr 1fr 1fr;
   background-color: ${COLOR.WHITE};
   border-radius: ${RADIUS};
-  font-size: ${FONTSIZE.SMALL};
+  gap: ${SPACING.XS};
   padding: ${SPACING.S};
 
   ${DEVICE.MOBILE} {
-    grid-template-columns: 1.5fr 1fr 1fr 1.5fr;
+    grid-template-columns: 1fr 1fr 2fr;
   }
-`;
-
-const MemberCardWrapper = styled.div`
-  display: grid;
-  gap: ${SPACING.XS};
-`;
-
-const BorderButton = styled(CButton)`
-  border: solid 1px ${COLOR.LIGHT};
 `;
 
 function MemberIndex() {
@@ -142,12 +97,13 @@ function MemberIndex() {
     id: string;
     name: string;
     phone: string;
-    gender: string;
-    state: FilterType;
+    gender: MemberGenderType;
+    state: MemberStateType;
     manager: string;
     ticket: string;
     targetDate: string;
-    expireDt: string;
+    startDt: string;
+    endDt: string;
     remainDay: number;
     remainCount: number;
   }[] = [
@@ -155,12 +111,13 @@ function MemberIndex() {
       id: "user id",
       name: "홍길동",
       phone: "010-1234-1234",
-      gender: "male",
-      state: "renew",
+      gender: "MALE",
+      state: "WAIT",
       manager: "이윤형",
-      ticket: "[정규] 주 1 회 / 총 4 회",
+      ticket: "🟧 [정규/개인] 주 1 회 | 총 4 회",
       targetDate: "화, 목",
-      expireDt: "2026-12-31",
+      startDt: "2026-12-31",
+      endDt: "2026-12-31",
       remainDay: 30,
       remainCount: 4,
     },
@@ -168,12 +125,13 @@ function MemberIndex() {
       id: "user id",
       name: "홍길동",
       phone: "010-1234-1234",
-      gender: "male",
-      state: "exit",
+      gender: "MALE",
+      state: "EXIT",
       manager: "이윤형",
-      ticket: "[정규] 주 1 회 / 총 4 회",
+      ticket: "⬛ [쿠폰/그룹] 주 1 회 | 총 4 회",
       targetDate: "화, 목",
-      expireDt: "2026-12-31",
+      startDt: "2026-12-31",
+      endDt: "2026-12-31",
       remainDay: 30,
       remainCount: 4,
     },
@@ -181,12 +139,13 @@ function MemberIndex() {
       id: "user id",
       name: "홍길동",
       phone: "010-1234-1234",
-      gender: "female",
-      state: "pend",
+      gender: "FEMALE",
+      state: "PEND",
       manager: "이윤형",
-      ticket: "[정규] 주 1 회 / 총 4 회",
+      ticket: "🟧 [정규/그룹] 주 1 회 | 총 4 회",
       targetDate: "화, 목",
-      expireDt: "2026-12-31",
+      startDt: "2026-12-31",
+      endDt: "2026-12-31",
       remainDay: 30,
       remainCount: 4,
     },
@@ -196,18 +155,57 @@ function MemberIndex() {
 
   const { testLoading } = useLoadingStore();
 
+  const MEMBER_STATE_LIST: MemberStateType[] = [
+    "ALL",
+    "PEND",
+    "NEW",
+    "RENEW",
+    "WAIT",
+    "EXIT",
+  ];
+
+  const MANAGER_LIST: { id: string; name: string }[] = [
+    {
+      id: "manager id1",
+      name: "이윤형",
+    },
+    {
+      id: "manager id2",
+      name: "유진욱",
+    },
+    {
+      id: "manager id3",
+      name: "니지카",
+    },
+  ];
+
+  const TICKET_TYPE_LIST: TicketType[] = [
+    "REGULAR_PRIVATE",
+    "REGULAR_GROUP",
+    "COUPON_PRIVATE",
+    "COUPON_GROUP",
+  ];
+
   const [isShowAddModal, setisShowAddModal] =
     useState(false);
-  const [sortBy, setSortBy] = useState<SortKeyType>(null);
+  const [orderBy, setOrderBy] =
+    useState<OrderByType>("NAME");
   const [sortType, setSortType] = useState<SortType>(null);
   const [filterState, setFilterState] =
-    useState<FilterType>("all");
-  const [filterManager, setFilterManager] = useState("all");
+    useState<MemberStateType>("ALL");
+  const [filterManager, setFilterManager] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+  const [filterTicket, setFilterTicket] =
+    useState<TicketType | null>(null);
   const [page, setPage] = useState(1);
-
-  function clickBack() {
-    nav("/home", { replace: true });
-  }
+  const [isShowStateTip, setIsShowStateTip] =
+    useState(false);
+  const [isShowManagerTip, setIsShowManagerTip] =
+    useState(false);
+  const [isShowTicketTip, setIsShowTicketTip] =
+    useState(false);
 
   function clickAdd() {
     setisShowAddModal(true);
@@ -231,6 +229,60 @@ function MemberIndex() {
     setPage((prev) => (prev -= 1));
   }
 
+  function clickOpenTip(filter: string) {
+    if (filter === "STATE") {
+      setIsShowStateTip(true);
+      return;
+    }
+
+    if (filter === "MANAGER") {
+      setIsShowManagerTip(true);
+      return;
+    }
+
+    if (filter === "TICKET") {
+      setIsShowTicketTip(true);
+      return;
+    }
+  }
+
+  function clickCloseTip() {
+    if (isShowStateTip) {
+      setIsShowStateTip(false);
+      return;
+    }
+
+    if (isShowManagerTip) {
+      setIsShowManagerTip(false);
+      return;
+    }
+
+    if (isShowTicketTip) {
+      setIsShowTicketTip(false);
+      return;
+    }
+  }
+
+  function clickFilterState(state: MemberStateType) {
+    setFilterState(state);
+    clickCloseTip();
+  }
+
+  function clickFilterManager(
+    manager: {
+      id: string;
+      name: string;
+    } | null,
+  ) {
+    setFilterManager(manager);
+    clickCloseTip();
+  }
+
+  function clickFilterTicket(ticket: TicketType | null) {
+    setFilterTicket(ticket);
+    clickCloseTip();
+  }
+
   function clickClose() {
     setisShowAddModal(false);
   }
@@ -239,20 +291,20 @@ function MemberIndex() {
     clickClose();
   }
 
-  function handleSort(key: SortKeyType) {
+  function handleSort(key: OrderByType) {
     testLoading();
 
-    if (sortBy === key) {
+    if (orderBy === key) {
       setSortType((prev) =>
         prev === null
-          ? "asc"
-          : prev === "asc"
-            ? "desc"
+          ? "ASC"
+          : prev === "ASC"
+            ? "DESC"
             : null,
       );
     } else {
-      setSortBy(key);
-      setSortType("asc");
+      setOrderBy(key);
+      setSortType("ASC");
     }
   }
 
@@ -261,57 +313,205 @@ function MemberIndex() {
   }, []);
 
   return (
-    <GContainer>
-      <GHead>
-        <GLButton onClick={clickBack}>⬅️뒤로가기</GLButton>
-        <GTitle>회원</GTitle>
-        <GRButton onClick={clickAdd}>
-          신규 회원 등록➕
-        </GRButton>
-      </GHead>
+    <Container>
+      <Content>
+        <Top $column="1fr 1fr">
+          <Text $align="left">
+            총 회원
+            <InnerText $color={COLOR.PRIMARY}>
+              500
+            </InnerText>
+            명
+          </Text>
+          <CButton.Normal
+            $align="right"
+            $color={COLOR.WHITE}
+            $bgColor={COLOR.GREY}
+            onClick={clickAdd}
+          >
+            신규 회원 등록➕
+          </CButton.Normal>
+        </Top>
 
-      <GColoredWrapper>
-        <ToolbarWrapper>
+        <SearchBar>
           <CSearch
             color={COLOR.GREY}
             $bgColor={COLOR.WHITE}
             placeholder="회원 검색"
-          ></CSearch>
+          />
 
-          <FilterWrapper>
-            {/* 상태: 전체 | 등록 | 신규 | 대기 | 재등록 | 탈퇴 */}
-            <BorderButton>
-              상태▸ {MEMBER_STATE[filterState]}
-            </BorderButton>
-            {/* 담당자: 전체 | ... */}
-            <BorderButton>담당자▸ 이윤형</BorderButton>
-            {/* 회원권: 전체 | 정규 | 쿠폰 */}
-            <BorderButton>회원권▸ 전체</BorderButton>
-          </FilterWrapper>
-        </ToolbarWrapper>
+          <CTooltip.Position>
+            <FilterBar>
+              <CButton.Border
+                onClick={() => clickOpenTip("STATE")}
+              >
+                상태▸ {MEMBER_STATE[filterState]}
+              </CButton.Border>
+              {isShowStateTip && (
+                <CTooltip.Content>
+                  <Panel $gap={SPACING.L}>
+                    <SubTitle>검색필터 | 상태</SubTitle>
+                    <Grid>
+                      {MEMBER_STATE_LIST.map(
+                        (state, index) => (
+                          <CButton.Toggle
+                            key={index}
+                            $selected={
+                              filterState === state
+                            }
+                            onClick={() =>
+                              clickFilterState(state)
+                            }
+                          >
+                            {MEMBER_STATE[state]}
+                          </CButton.Toggle>
+                        ),
+                      )}
+                    </Grid>
+                    <CButton.One
+                      $bgColor={COLOR.GREY}
+                      $color={COLOR.WHITE}
+                      onClick={clickCloseTip}
+                    >
+                      닫기
+                    </CButton.One>
+                  </Panel>
+                </CTooltip.Content>
+              )}
 
-        <ResultWrapper>
-          <Result>
-            검색 결과 <span>300</span> 명 | 전체 500 명
-          </Result>
-          <PageWrapper>
-            <CButton
+              <CButton.Border
+                onClick={() => clickOpenTip("MANAGER")}
+              >
+                담당자▸{" "}
+                {filterManager === null
+                  ? "전체"
+                  : MANAGER_LIST.find(
+                      (manager) =>
+                        manager.id === filterManager.id,
+                    )?.name}
+              </CButton.Border>
+              {isShowManagerTip && (
+                <CTooltip.Content>
+                  <Panel $gap={SPACING.L}>
+                    <SubTitle>검색필터 | 담당자</SubTitle>
+                    <Grid>
+                      <CButton.Toggle
+                        $selected={filterManager === null}
+                        onClick={() =>
+                          clickFilterManager(null)
+                        }
+                      >
+                        전체
+                      </CButton.Toggle>
+                      {MANAGER_LIST.map(
+                        (manager, index) => (
+                          <CButton.Toggle
+                            key={index}
+                            $selected={
+                              filterManager?.id ===
+                              manager.id
+                            }
+                            onClick={() =>
+                              clickFilterManager(manager)
+                            }
+                          >
+                            {manager.name}
+                          </CButton.Toggle>
+                        ),
+                      )}
+                    </Grid>
+                    <CButton.One
+                      $bgColor={COLOR.GREY}
+                      $color={COLOR.WHITE}
+                      onClick={clickCloseTip}
+                    >
+                      닫기
+                    </CButton.One>
+                  </Panel>
+                </CTooltip.Content>
+              )}
+
+              {/* 회원권: 전체 | 정규 | 쿠폰 */}
+              <CButton.Border
+                onClick={() => clickOpenTip("TICKET")}
+              >
+                회원권▸{" "}
+                {filterTicket === null
+                  ? "전체"
+                  : TICKET_TYPE[filterTicket]}
+              </CButton.Border>
+              {isShowTicketTip && (
+                <CTooltip.Content>
+                  <Panel $gap={SPACING.L}>
+                    <SubTitle>검색필터 | 회원권</SubTitle>
+                    <Grid>
+                      <CButton.Toggle
+                        $selected={filterTicket === null}
+                        onClick={() =>
+                          clickFilterTicket(null)
+                        }
+                      >
+                        전체
+                      </CButton.Toggle>
+                      {TICKET_TYPE_LIST.map(
+                        (ticket, index) => (
+                          <CButton.Toggle
+                            key={index}
+                            $selected={
+                              filterTicket === ticket
+                            }
+                            onClick={() =>
+                              clickFilterTicket(ticket)
+                            }
+                          >
+                            {TICKET_TYPE[ticket]}
+                          </CButton.Toggle>
+                        ),
+                      )}
+                    </Grid>
+                    <CButton.One
+                      $bgColor={COLOR.GREY}
+                      $color={COLOR.WHITE}
+                      onClick={clickCloseTip}
+                    >
+                      닫기
+                    </CButton.One>
+                  </Panel>
+                </CTooltip.Content>
+              )}
+            </FilterBar>
+          </CTooltip.Position>
+        </SearchBar>
+
+        <ToolBar>
+          <Text $align="left" $size={FONTSIZE.S}>
+            검색 결과 300 명
+          </Text>
+          <PageBar>
+            <CButton.Normal
               onClick={clickPrev}
               disabled={page === 1}
             >
               ◀️이전
-            </CButton>
-            <Page>{page} / 100</Page>
-            <CButton onClick={clickNext}>다음▶️</CButton>
-          </PageWrapper>
-        </ResultWrapper>
+            </CButton.Normal>
+            <Text $size={FONTSIZE.S}>
+              <InnerText>{page}</InnerText>/
+              <InnerText>100</InnerText>
+            </Text>
+            <CButton.Normal onClick={clickNext}>
+              다음▶️
+            </CButton.Normal>
+          </PageBar>
+        </ToolBar>
 
-        <MemberCardWrapper>
-          <THWrapper>
+        <Grid>
+          <TableHeaderBar>
             <TableHeader
               label="이름"
-              sortType={sortBy === "name" ? sortType : null}
-              onClick={() => handleSort("name")}
+              sortType={
+                orderBy === "NAME" ? sortType : null
+              }
+              onClick={() => handleSort("NAME")}
               align="left"
               isShowMobile={true}
             />
@@ -321,12 +521,7 @@ function MemberIndex() {
               isShowMobile={true}
             />
             <TableHeader
-              label="담당자"
-              disabled={true}
-              isShowMobile={true}
-            />
-            <TableHeader
-              label="회원권"
+              label="회원권 / 출석요일"
               disabled={true}
               align="left"
               isShowMobile={true}
@@ -334,26 +529,21 @@ function MemberIndex() {
             <TableHeader
               label="유효기간"
               sortType={
-                sortBy === "expire" ? sortType : null
+                orderBy === "EXPIRE" ? sortType : null
               }
-              onClick={() => handleSort("expire")}
+              onClick={() => handleSort("EXPIRE")}
               align="left"
             />
-            <TableHeader
-              label="잔여일수"
-              sortType={
-                sortBy === "remainDay" ? sortType : null
-              }
-              onClick={() => handleSort("remainDay")}
-            />
+
             <TableHeader
               label="잔여회차"
               sortType={
-                sortBy === "remainCount" ? sortType : null
+                orderBy === "REMAIN_COUNT" ? sortType : null
               }
-              onClick={() => handleSort("remainCount")}
+              onClick={() => handleSort("REMAIN_COUNT")}
             />
-          </THWrapper>
+            <TableHeader label="담당자" disabled={true} />
+          </TableHeaderBar>
 
           {tmpList.length > 0 ? (
             tmpList.map((data, index) => (
@@ -365,8 +555,8 @@ function MemberIndex() {
           ) : (
             <CEmpty>⚠️ 등록된 회원이 없습니다.</CEmpty>
           )}
-        </MemberCardWrapper>
-      </GColoredWrapper>
+        </Grid>
+      </Content>
 
       {isShowAddModal && (
         <AddMemberModal
@@ -374,7 +564,7 @@ function MemberIndex() {
           onSubmit={clickSubmit}
         />
       )}
-    </GContainer>
+    </Container>
   );
 }
 

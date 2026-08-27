@@ -6,45 +6,66 @@ import React, {
   type ChangeEvent,
 } from "react";
 import { useNavigate } from "react-router-dom";
-import { GTitle } from "../common/global.style";
-import { COLOR, DEVICE, FONTSIZE } from "../common/theme";
+import {
+  Logo,
+  Panel,
+  Text,
+  Title,
+} from "../common/common.style";
+import {
+  COLOR,
+  DEVICE,
+  FONTSIZE,
+  SPACING,
+} from "../common/theme";
 import { useLoadingStore } from "../store/loading";
-import { Logo } from "./component.style";
+import CGNB from "./CGNB";
 import CSearch from "./CSearch";
 
 const Container = styled.div`
+  display: flex;
+  flex-direction: column;
+  padding: ${SPACING.S};
+`;
+
+const TitleBar = styled.div<{ $isAuth: boolean }>`
   display: grid;
   grid-template-columns: 1fr 2fr 1fr;
   align-items: center;
   position: relative;
-  margin: clamp(8px, 1.5vw, 16px);
+  gap: ${SPACING.XS};
+  padding-block: ${SPACING.S};
+
+  ${DEVICE.MOBILE} {
+    grid-template-columns: ${({ $isAuth }) =>
+      $isAuth ? "1fr 1fr" : "1fr"};
+  }
 `;
 
 const HLogo = styled(Logo)`
   justify-self: start;
-  height: 72px;
+  height: 80px;
 
   ${DEVICE.MOBILE} {
-    height: 60px;
+    display: none;
   }
 
   cursor: pointer;
 `;
 
-const HTitle = styled(GTitle)`
-  font-weight: bold;
-  font-size: ${FONTSIZE.LARGE};
-  justify-self: center;
-  white-space: nowrap;
+const HTitle = styled(Title)`
+  ${DEVICE.MOBILE} {
+    font-size: ${FONTSIZE.L};
+  }
 `;
 
 function CHeader({
-  isHeader = true,
-  isSearch = true,
+  isAuth = true,
+  clickNotice,
   onSearch,
 }: {
-  isHeader?: boolean;
-  isSearch?: boolean;
+  isAuth?: boolean;
+  clickNotice: () => void;
   onSearch: (keyword: string) => void;
 }) {
   const nav = useNavigate();
@@ -52,6 +73,7 @@ function CHeader({
   const { testLoading } = useLoadingStore();
 
   const [input, setInput] = useState("");
+  const [isShowNotice, setIsShowNotice] = useState(false);
 
   const refInput = useRef<HTMLInputElement>(null);
 
@@ -86,14 +108,20 @@ function CHeader({
   }
 
   return (
-    isHeader && (
-      <Container>
+    <Container>
+      <TitleBar $isAuth={isAuth}>
         <HLogo
           onClick={clickLogo}
           src="/image/main-logo.png"
         />
-        <HTitle>왓어샷 테니스장</HTitle>
-        {isSearch && (
+        <Panel>
+          <HTitle $weight="bold">
+            WHAT A SHOT TENNIS🎾
+          </HTitle>
+          <Text>GANGNAM</Text>
+        </Panel>
+
+        {isAuth && (
           <CSearch
             ref={refInput}
             value={input}
@@ -104,10 +132,11 @@ function CHeader({
             onChange={changeInput}
             onKeyDown={keydownEnter}
             onClick={clickSearch}
-          ></CSearch>
+          />
         )}
-      </Container>
-    )
+      </TitleBar>
+      {isAuth && <CGNB clickNotice={clickNotice} />}
+    </Container>
   );
 }
 

@@ -1,6 +1,7 @@
 import {
   createBrowserRouter,
   Navigate,
+  Outlet,
   redirect,
 } from "react-router-dom";
 //
@@ -8,7 +9,6 @@ import CLayout from "../component/CLayout";
 import AuthSignin from "../page/auth/Signin";
 import AuthSignup from "../page/auth/Signup";
 import HomeIndex from "../page/home/index";
-import HomeTodayList from "../page/home/TodayList";
 import ManagerIndex from "../page/manager";
 import MemberIndex from "../page/member";
 import MemberDetail from "../page/member/Detail";
@@ -41,7 +41,7 @@ const checkRole = async () => {
 const router = createBrowserRouter([
   {
     // no required Auth
-    element: <CLayout isSearch={false} />,
+    element: <CLayout isAuth={false} />,
     children: [
       {
         path: "/signup",
@@ -71,7 +71,17 @@ const router = createBrowserRouter([
           },
           {
             path: "member",
-            element: <MemberIndex />,
+            element: <Outlet />,
+            children: [
+              {
+                index: true,
+                element: <MemberIndex />,
+              },
+              {
+                path: "detail/:id",
+                element: <MemberDetail />,
+              },
+            ],
           },
           {
             loader: checkRole,
@@ -87,29 +97,6 @@ const router = createBrowserRouter([
               },
             ],
           },
-        ],
-      },
-      {
-        // header, footer가 없는 상세 페이지
-        path: "/home/todayList",
-        element: (
-          <CLayout isHeader={false} isFooter={false} />
-        ),
-        children: [
-          {
-            index: true,
-            element: <HomeTodayList />,
-          },
-        ],
-      },
-      {
-        // header, footer가 없는 상세 페이지
-        path: "/member/detail/:id",
-        element: (
-          <CLayout isHeader={false} isFooter={false} />
-        ),
-        children: [
-          { index: true, element: <MemberDetail /> },
         ],
       },
     ],

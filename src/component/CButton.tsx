@@ -1,34 +1,80 @@
-import type React from "react";
-import styled from "styled-components";
-import { COLOR, PADDING, RADIUS } from "../common/theme";
+import styled, { css } from "styled-components";
+//
+import { Hover } from "../common/common.style";
+import {
+  COLOR,
+  HEIGHT,
+  PADDING,
+  RADIUS,
+} from "../common/theme";
 
-interface ICButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+const Normal = styled.button<{
   $bgColor?: string;
   $color?: string;
-  $borderColor?: string;
-}
-
-export const CButton = styled.button<ICButtonProps>`
+  $align?: string;
+}>`
   margin: 0;
   border: none;
   outline: none;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 60px;
+  max-width: 100%;
+  height: ${HEIGHT.M};
   border-radius: ${RADIUS};
   padding: ${PADDING.RECT};
-  min-height: 32px;
-  min-width: 60px;
 
-  background-color: ${(props) =>
-    props.$bgColor ?? "transparent"};
-  color: ${(props) => props.$color ?? COLOR.GREY};
+  margin-left: ${({ $align }) =>
+    $align === "right" ? "auto" : 0};
+  margin-right: ${({ $align }) =>
+    $align === "left" ? "auto" : 0};
+  background-color: ${({ $bgColor }) =>
+    $bgColor ?? "transparent"};
+  color: ${({ $color }) => $color ?? COLOR.GREY};
 
   cursor: pointer;
 
-  &:not(:disabled):hover {
-    filter: opacity(0.8);
-  }
-
-  &:disabled {
-    opacity: 0.7;
-    cursor: default;
-  }
+  ${Hover(css`
+    &:not(:disabled):hover {
+      filter: opacity(0.7);
+    }
+  `)}
 `;
+
+const Border = styled(Normal)<{
+  $borderColor?: string;
+}>`
+  border: solid 1px
+    ${({ $borderColor }) => $borderColor ?? COLOR.LIGHT};
+`;
+
+const One = styled(Normal)`
+  justify-self: center;
+`;
+
+const Toggle = styled(Border)<{ $selected: boolean }>`
+  border-color: ${COLOR.GREY};
+
+  ${({ $selected }) =>
+    $selected &&
+    css`
+      color: ${COLOR.WHITE};
+      background-color: ${COLOR.PRIMARY};
+      border-color: transparent;
+    `}
+`;
+
+const Text = styled(Normal)`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  ${Hover(css`
+    &:not(:disabled):hover {
+      filter: none;
+    }
+  `)}
+`;
+
+export default { Normal, Border, One, Toggle, Text };

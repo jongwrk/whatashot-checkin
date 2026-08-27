@@ -1,10 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import {
-  GContainer,
-  GHead,
-  GLButton,
-  GTitle,
-} from "../../common/global.style";
+  Container,
+  Content,
+} from "../../common/common.style";
 
 function SalesIndex() {
   const nav = useNavigate();
@@ -14,12 +12,9 @@ function SalesIndex() {
   }
 
   return (
-    <GContainer>
-      <GHead>
-        <GLButton onClick={clickBack}>⬅️뒤로가기</GLButton>
-        <GTitle>매출</GTitle>
-      </GHead>
-    </GContainer>
+    <Container>
+      <Content></Content>
+    </Container>
   );
 }
 

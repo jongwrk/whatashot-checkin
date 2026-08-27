@@ -1,123 +1,88 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import styled from "styled-components";
 //
 import {
-  GColoredWrapper,
-  GContainer,
-  GHead,
-} from "../../common/global.style";
-import { COLOR, DEVICE } from "../../common/theme";
-import { CButton } from "../../component/CButton";
+  Container,
+  Content,
+  Grid,
+  InnerText,
+  Text,
+  Top,
+} from "../../common/common.style";
+import { COLOR } from "../../common/theme";
+import CButton from "../../component/CButton";
 import CEmpty from "../../component/CEmpty";
 import { useLoadingStore } from "../../store/loading";
+import AddCheckinModal from "./component/AddCheckinModal";
 import CheckinCard from "./component/CheckinCard";
-import LastMemberModal from "./component/LastMemberModal";
-import { Label } from "./home.style";
-
-const Account = styled.div`
-  align-content: center;
-`;
-
-const MenuWrapper = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr;
-`;
-
-const Menu = styled.div<{ isAdmin?: boolean }>`
-  min-width: 80px;
-  min-height: 40px;
-  text-align: center;
-  justify-self: center;
-  align-content: center;
-  color: ${COLOR.GREY};
-
-  visibility: ${({ isAdmin = true }) =>
-    isAdmin ? "visible" : "hidden"};
-
-  cursor: pointer;
-
-  &:hover {
-    color: ${COLOR.PRIMARY};
-  }
-
-  ${DEVICE.MOBILE} {
-    min-width: 40px;
-  }
-`;
-
-const More = styled(CButton)`
-  justify-self: right;
-`;
 
 function HomeIndex() {
-  const tmpList = [
+  const tmpList: any[] = [
     {
-      gender: "female",
+      gender: "FEMALE",
       name: "김김김",
-      ticket: "주 2회 | 총 8회",
+      phone: "010-1234-1234",
+      ticket: "🟧[정규/개인] 주 2회 | 총 8회",
       remainCount: 8,
-      dt: "2026-12-31",
+      startDt: "2026-01-01",
+      endDt: "2026-12-31",
       isCheckined: true,
     },
     {
-      gender: "male",
+      gender: "MALE",
       name: "김김김",
-      ticket: "주 2회 | 총 8회",
+      phone: "010-1234-1234",
+      ticket: "⬛[쿠폰/개인] 주 2회 | 총 8회",
       remainCount: 8,
-      dt: "2026-12-31",
+      startDt: "2026-01-01",
+      endDt: "2026-12-31",
       isCheckined: false,
     },
     {
-      gender: "female",
+      gender: "FEMALE",
       name: "김김김",
-      ticket: "주 2회 | 총 8회",
+      phone: "010-1234-1234",
+      ticket: "🟧[정규/그룹] 주 2회 | 총 8회",
       remainCount: 8,
-      dt: "2026-12-31",
+      startDt: "2026-01-01",
+      endDt: "2026-12-31",
       isCheckined: true,
     },
     {
-      gender: "male",
+      gender: "MALE",
       name: "김김김",
-      ticket: "주 2회 | 총 8회",
+      phone: "010-1234-1234",
+      ticket: "⬛[쿠폰/개인] 주 2회 | 총 8회",
       remainCount: 8,
-      dt: "2026-12-31",
+      startDt: "2026-01-01",
+      endDt: "2026-12-31",
       isCheckined: false,
     },
   ];
 
-  const nav = useNavigate();
-
   const { testLoading } = useLoadingStore();
 
-  // userRole이 CEO | ENGINNER 인지 연산
-  const [isAdmin, setIsAdmin] = useState(true);
-  const [isShowModal, setIsShowModal] = useState(false);
+  const [isShowAdd, setIsShowAdd] = useState(false);
 
-  function clickModal() {
-    setIsShowModal(true);
+  function clickAdd() {
+    setIsShowAdd(true);
   }
 
   function clickClose() {
-    setIsShowModal(false);
+    setIsShowAdd(false);
   }
 
-  function clickMore() {
-    nav("/home/todayList");
+  function clickSubmit(idList: string[]) {
+    if (idList.length) {
+      console.log(idList);
+    }
+
+    clickClose();
+    testLoading();
   }
 
-  function clickMenuMember() {
-    nav("/member");
-  }
-  function clickMenuSales() {
-    nav("/sales");
-  }
-  function clickMenuManager() {
-    nav("/manager");
-  }
-  function clickMenuTicket() {
-    nav("/ticket");
-  }
+  useEffect(() => {
+    testLoading();
+  }, []);
 
   function clickCheckin() {}
 
@@ -128,58 +93,43 @@ function HomeIndex() {
   }, []);
 
   return (
-    <GContainer>
-      <GHead>
-        <Account
-          onClick={() => {
-            testLoading();
-          }}
-        >
-          👤이윤형 대표
-        </Account>
-
-        <MenuWrapper>
-          <Menu onClick={clickMenuMember}>회원</Menu>
-          <Menu isAdmin={isAdmin} onClick={clickMenuSales}>
-            매출
-          </Menu>
-          <Menu
-            isAdmin={isAdmin}
-            onClick={clickMenuManager}
+    <Container>
+      <Content>
+        <Top $column="repeat(3, 1fr)">
+          <Text $align="left">
+            출석{" "}
+            <InnerText $color={COLOR.PRIMARY}>8</InnerText>{" "}
+            / 10 명{" "}
+          </Text>
+          <Text>오늘 | 2026-01-01</Text>
+          <CButton.Normal
+            $align="right"
+            $color={COLOR.WHITE}
+            $bgColor={COLOR.GREY}
+            onClick={clickAdd}
           >
-            직원
-          </Menu>
-          <Menu isAdmin={isAdmin} onClick={clickMenuTicket}>
-            회원권
-          </Menu>
-        </MenuWrapper>
+            출석 추가➕
+          </CButton.Normal>
+        </Top>
 
-        <More onClick={clickModal}>알림🔔🔕</More>
-      </GHead>
-
-      <GColoredWrapper>
-        <GHead>
-          <Label>
-            출석 <span>{tmpList.length}</span> 명
-          </Label>
-          <div></div>
-          <More onClick={clickMore}>자세히➡️</More>
-        </GHead>
         {tmpList.length > 0 ? (
-          <>
+          <Grid>
             {tmpList.map((data, index) => (
               <CheckinCard key={index} data={data} />
             ))}
-          </>
+          </Grid>
         ) : (
           <CEmpty>⚠️ 출석 예정 회원이 없습니다.</CEmpty>
         )}
-      </GColoredWrapper>
+      </Content>
 
-      {isShowModal && (
-        <LastMemberModal onClick={clickClose} />
+      {isShowAdd && (
+        <AddCheckinModal
+          onCancel={clickClose}
+          onSubmit={clickSubmit}
+        />
       )}
-    </GContainer>
+    </Container>
   );
 }
 export default HomeIndex;

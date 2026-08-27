@@ -1,29 +1,30 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import styled from "styled-components";
+import styled, { css } from "styled-components";
+//
 import {
-  GCInput,
-  GCInputHead,
-  GContainer,
-  GHead,
-  GHWrapper,
-  GLButton,
-  GRButton,
-  GText,
-  GTitle,
-} from "../../../common/global.style";
+  Container,
+  Grid,
+  Hover,
+  Text,
+} from "../../../common/common.style";
 import {
   COLOR,
-  DEVICE,
   FONTSIZE,
   RADIUS,
   SPACING,
 } from "../../../common/theme";
-import { CButton } from "../../../component/CButton";
-import CRadio from "../../../component/CRadio";
+import CButton from "../../../component/CButton";
+import CEmpty from "../../../component/CEmpty";
 import { useLoadingStore } from "../../../store/loading";
+import AddMemberTicketModal from "../component/AddMemberTicketModal";
+import DeleteConfirmModal from "../component/DeleteConfirmModal";
+import HistoryCard from "../component/HistoryCard";
+import MemberInfo from "../component/MemberInfo";
+import TableHeader from "../component/TableHeader";
+import TicketCard from "../component/TicketCard";
 
-const AccordionWrapper = styled.div`
+const Accordion = styled.div`
   display: flex;
   flex-direction: column;
   background-color: ${COLOR.LIGHT};
@@ -31,21 +32,25 @@ const AccordionWrapper = styled.div`
   padding: ${SPACING.L};
 `;
 
-const AccordionTitle = styled(GText)`
-  align-content: center;
-  font-size: ${FONTSIZE.MEDIUM};
-  cursor: pointer;
+const Title = styled(Text)`
+  font-size: ${FONTSIZE.M};
 
   span {
-    font-size: ${FONTSIZE.NORMAL};
-
-    &:hover {
-      opacity: 0.8;
-    }
+    margin-inline: ${SPACING.S};
+    font-size: ${FONTSIZE.XS};
+    opacity: 0.8;
   }
+
+  cursor: pointer;
+
+  ${Hover(css`
+    span {
+      opacity: 0.7;
+    }
+  `)}
 `;
 
-const Accordion = styled.div<{ $isOpen: boolean }>`
+const Content = styled.div<{ $isOpen: boolean }>`
   display: grid;
 
   grid-template-rows: ${({ $isOpen }) =>
@@ -54,52 +59,40 @@ const Accordion = styled.div<{ $isOpen: boolean }>`
   transition: grid-template-rows 350ms ease;
 `;
 
-const EditWrapper = styled.div`
-  display: grid;
+const Top = styled(Grid)`
   grid-template-columns: auto auto;
   justify-content: end;
-  gap: ${SPACING.XS};
 `;
 
 const Inner = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: ${SPACING.M};
   overflow: hidden;
-`;
-
-const HalfWrapper = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 24px 1fr;
-
-  ${DEVICE.MOBILE} {
-    display: flex;
-    flex-direction: column;
-    grid-template-columns: auto;
-  }
-`;
-
-const VLine = styled.hr`
-  color: white;
-`;
-
-const InfoWrapper = styled.div`
-  display: flex;
   flex-direction: column;
-  gap: ${SPACING.XS};
+  gap: ${SPACING.L};
+`;
+
+const TableHeaderBar = styled.div<{ $column?: string }>`
+  display: grid;
+  grid-template-columns: ${({ $column }) =>
+    $column ?? "repeat(4, 1fr)"};
+  background-color: ${COLOR.WHITE};
+  border-radius: ${RADIUS};
+  font-size: ${FONTSIZE.S};
+  padding: ${SPACING.S};
 `;
 
 function MemberDetail() {
   const tmp = {
     id: "user id",
     name: "홍길동",
-    gender: "male",
+    gender: "MALE",
     phone: "010-1234-1234",
     memo: "회원입니다.",
     ticketList: [
       {
         tid: "reg_week_1_total_4_day_30",
         isRegular: true,
+        isGroup: false,
         weeklyCount: 1,
         totalCount: 1,
         remainCount: 4,
@@ -109,7 +102,41 @@ function MemberDetail() {
       },
       {
         tid: "reg_week_1_total_4_day_30",
+        isRegular: false,
+        isGroup: false,
+        weeklyCount: 1,
+        totalCount: 1,
+        remainCount: 4,
+        state: "EXPIRE",
+        startDt: "2026-01-01",
+        expireDt: "2026-12-31",
+      },
+      {
+        tid: "reg_week_1_total_4_day_30",
+        isRegular: false,
+        isGroup: true,
+        weeklyCount: 1,
+        totalCount: 1,
+        remainCount: 4,
+        state: "CLOSE",
+        startDt: "2026-01-01",
+        expireDt: "2026-12-31",
+      },
+      {
+        tid: "reg_week_1_total_4_day_30",
         isRegular: true,
+        isGroup: true,
+        weeklyCount: 1,
+        totalCount: 1,
+        remainCount: 4,
+        state: "USE",
+        startDt: "2026-01-01",
+        expireDt: "2026-12-31",
+      },
+      {
+        tid: "reg_week_1_total_4_day_30",
+        isRegular: false,
+        isGroup: false,
         weeklyCount: 1,
         totalCount: 1,
         remainCount: 4,
@@ -120,6 +147,7 @@ function MemberDetail() {
       {
         tid: "reg_week_1_total_4_day_30",
         isRegular: true,
+        sGroup: false,
         weeklyCount: 1,
         totalCount: 1,
         remainCount: 4,
@@ -129,13 +157,62 @@ function MemberDetail() {
       },
     ],
     manager: "이윤형",
-    targetDate: ["화, 목"],
+    targetDayList: ["TUE", "THU"],
     checkinHistory: [
-      "2026-01-01",
-      "2026-01-01",
-      "2026-01-01",
-      "2026-01-01",
-      "2026-01-01",
+      {
+        cdt: "2026-01-01",
+        time: "13:30:51",
+        action: "CHECKIN",
+        manager: "이윤형",
+      },
+      {
+        cdt: "2026-01-01",
+        time: "13:30:51",
+        action: "CHECKIN",
+        manager: "이윤형",
+      },
+      {
+        cdt: "2026-01-01",
+        time: "13:30:51",
+        action: "CANCEL",
+        manager: "이윤형",
+      },
+      {
+        cdt: "2026-01-01",
+        time: "13:30:51",
+        action: "CHECKIN",
+        manager: "이윤형",
+      },
+      {
+        cdt: "2026-01-01",
+        time: "13:30:51",
+        action: "CHECKIN",
+        manager: "이윤형",
+      },
+      {
+        cdt: "2026-01-01",
+        time: "13:30:51",
+        action: "CHECKIN",
+        manager: "이윤형",
+      },
+      {
+        cdt: "2026-01-01",
+        time: "13:30:51",
+        action: "CHECKIN",
+        manager: "이윤형",
+      },
+      {
+        cdt: "2026-01-01",
+        time: "13:30:51",
+        action: "CHECKIN",
+        manager: "이윤형",
+      },
+      {
+        cdt: "2026-01-01",
+        time: "13:30:51",
+        action: "CANCEL",
+        manager: "이윤형",
+      },
     ],
   };
 
@@ -144,26 +221,34 @@ function MemberDetail() {
 
   const { testLoading } = useLoadingStore();
 
+  const [isShowDeleteConfirm, setIsShowDeleteConfirm] =
+    useState(false);
+  const [isShowAddTicketModal, setIsShowAddTicketModal] =
+    useState(false);
+  const [
+    isShowDetailTicketModal,
+    setIsShowDetailTicketModal,
+  ] = useState(false);
+  const [isShowAddHistoryModal, setIsShowAddHistoryModal] =
+    useState(false);
+  const [isShowChangePeriod, setIsShowChangePeriod] =
+    useState(false);
   const [isOpenInfo, setIsOpenInfo] = useState(true);
   const [isOpenTicket, setIsOpenTicket] = useState(false);
   const [isOpenHistory, setIsOpenHistory] = useState(false);
-  const [name, setName] = useState(tmp.name);
-  const [gender, setGender] = useState(tmp.gender);
-  const [phone, setPhone] = useState(tmp.phone);
-  const [memo, setMemo] = useState(tmp.memo);
   const [ticketList, setTicketList] = useState(
     tmp.ticketList,
-  );
-  const [manager, setManager] = useState(tmp.manager);
-  const [targetDate, setTargetDate] = useState(
-    tmp.targetDate,
   );
   const [checkinHistory, setCheckinHistory] = useState(
     tmp.checkinHistory,
   );
 
   function clickBack() {
-    nav("/member", { replace: true });
+    if (window.history.length > 1) {
+      nav(-1);
+    } else {
+      nav("/member", { replace: true });
+    }
   }
 
   function clickOpenInfo() {
@@ -178,14 +263,53 @@ function MemberDetail() {
     setIsOpenHistory((prev) => !prev);
   }
 
-  function clickDelete() {}
+  function clickClose() {
+    if (isShowDeleteConfirm) {
+      setIsShowDeleteConfirm(false);
+      return;
+    }
 
-  function clickSave() {}
+    if (isShowAddTicketModal) {
+      setIsShowAddTicketModal(false);
+      return;
+    }
 
-  function changeGender() {
-    setGender((prev) =>
-      prev === "male" ? "female" : "male",
-    );
+    if (isShowAddHistoryModal) {
+      setIsShowAddHistoryModal(false);
+      return;
+    }
+  }
+
+  function clickDelete() {
+    setIsShowDeleteConfirm(true);
+  }
+
+  function clickConfirm() {
+    testLoading();
+    clickClose();
+  }
+
+  function clickSave() {
+    testLoading();
+  }
+
+  function clickAddTicket() {
+    setIsShowAddTicketModal(true);
+  }
+
+  function handleAddTicket(data: {
+    tid: string;
+    mid: string;
+    weeklyCount: number;
+    monthlyCount: number;
+    totalCount: number;
+    startDate: Date;
+    endDate: Date;
+    expire: number;
+  }) {
+    console.log(data);
+    testLoading();
+    clickClose();
   }
 
   useEffect(() => {
@@ -194,271 +318,183 @@ function MemberDetail() {
   }, []);
 
   return (
-    <GContainer>
-      <GHead>
-        <GLButton onClick={clickBack}>⬅️뒤로가기</GLButton>
-        <GTitle>회원 정보</GTitle>
-      </GHead>
+    <Container>
+      <Grid>
+        <CButton.Normal $align="left" onClick={clickBack}>
+          ⬅️뒤로가기
+        </CButton.Normal>
 
-      <AccordionWrapper>
-        <AccordionTitle onClick={clickOpenInfo}>
-          기본정보{" "}
-          <span>{isOpenInfo ? "닫기🔼" : "보기🔽"}</span>
-        </AccordionTitle>
-        <Accordion $isOpen={isOpenInfo}>
-          <Inner>
-            <EditWrapper>
-              <GRButton
-                $bgColor={COLOR.GREY}
-                $color={COLOR.WHITE}
-              >
-                삭제
-              </GRButton>
-              <GRButton
-                $bgColor={COLOR.PRIMARY}
-                $color={COLOR.WHITE}
-              >
-                저장
-              </GRButton>
-            </EditWrapper>
+        <Accordion>
+          <Title $align="left" onClick={clickOpenInfo}>
+            기본정보
+            <span>{isOpenInfo ? "닫기🔼" : "보기🔽"}</span>
+          </Title>
+          <Content $isOpen={isOpenInfo}>
+            <Inner>
+              <Top>
+                <CButton.Border
+                  $align="right"
+                  $color={COLOR.DANGER}
+                  $bgColor={COLOR.WHITE}
+                  onClick={clickDelete}
+                >
+                  삭제
+                </CButton.Border>
+                <CButton.Normal
+                  $align="right"
+                  $bgColor={COLOR.PRIMARY}
+                  $color={COLOR.WHITE}
+                  onClick={clickSave}
+                >
+                  저장
+                </CButton.Normal>
+              </Top>
 
-            <HalfWrapper>
-              <InfoWrapper>
-                <GHWrapper>
-                  <GCInputHead>이름</GCInputHead>
-                  <GCInput value={name} />
-                </GHWrapper>
-                <GHWrapper>
-                  <GCInputHead>성별</GCInputHead>
-                  <CRadio
-                    name="gender"
-                    value={gender}
-                    onChange={changeGender}
-                    option={[
-                      { label: "남", value: "male" },
-                      { label: "여", value: "female" },
-                    ]}
-                  ></CRadio>
-                </GHWrapper>
-                <GHWrapper>
-                  <GCInputHead>연락처</GCInputHead>
-                  <GCInput value={phone} />
-                </GHWrapper>
-              </InfoWrapper>
-              <VLine />
-              <InfoWrapper>
-                <GHWrapper>
-                  <GCInputHead>메모</GCInputHead>
-                  <GCInput value={memo} />
-                </GHWrapper>
-                <GHWrapper>
-                  <GCInputHead>담당자</GCInputHead>
-                  <GCInput value={manager} />
-                </GHWrapper>
-                <GHWrapper>
-                  <GCInputHead>출석요일</GCInputHead>
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns:
-                        "1fr 1fr 1fr 1fr 1fr",
-                      gap: "4px",
-                    }}
-                  >
-                    <CButton $bgColor={COLOR.WHITE}>
-                      월
-                    </CButton>
-                    <CButton $bgColor={COLOR.PRIMARY}>
-                      화
-                    </CButton>
-                    <CButton $bgColor={COLOR.WHITE}>
-                      수
-                    </CButton>
-                    <CButton $bgColor={COLOR.PRIMARY}>
-                      목
-                    </CButton>
-                    <CButton $bgColor={COLOR.WHITE}>
-                      금
-                    </CButton>
-                    <CButton $bgColor={COLOR.PRIMARY}>
-                      토
-                    </CButton>
-                    <CButton $bgColor={COLOR.WHITE}>
-                      일
-                    </CButton>
-                  </div>
-                </GHWrapper>
-              </InfoWrapper>
-            </HalfWrapper>
-          </Inner>
+              <MemberInfo
+                data={{
+                  name: tmp.name,
+                  gender: tmp.gender,
+                  phone: tmp.phone,
+                  memo: tmp.memo,
+                  manager: tmp.manager,
+                  targetDayList: tmp.targetDayList,
+                }}
+              />
+            </Inner>
+          </Content>
         </Accordion>
-      </AccordionWrapper>
 
-      <AccordionWrapper>
-        <AccordionTitle onClick={clickOpenTicket}>
-          회원권{" "}
-          <span>{isOpenTicket ? "닫기🔼" : "보기🔽"}</span>
-        </AccordionTitle>
-        <Accordion $isOpen={isOpenTicket}>
-          <Inner>
-            <GRButton>회원권 추가 ➕</GRButton>
+        <Accordion>
+          <Title $align="left" onClick={clickOpenTicket}>
+            회원권 ({tmp.ticketList.length} 개)
+            <span>
+              {isOpenTicket ? "닫기🔼" : "보기🔽"}
+            </span>
+          </Title>
+          <Content $isOpen={isOpenTicket}>
+            <Inner>
+              <Top>
+                <CButton.Normal
+                  $align="right"
+                  onClick={clickAddTicket}
+                >
+                  회원권 추가 ➕
+                </CButton.Normal>
+              </Top>
 
-            <HalfWrapper>
-              <InfoWrapper>
-                <GHWrapper>
-                  <GCInputHead>이름</GCInputHead>
-                  <GCInput value={name} />
-                </GHWrapper>
-                <GHWrapper>
-                  <GCInputHead>성별</GCInputHead>
-                  <CRadio
-                    name="gender"
-                    value={gender}
-                    onChange={changeGender}
-                    option={[
-                      { label: "남", value: "male" },
-                      { label: "여", value: "female" },
-                    ]}
-                  ></CRadio>
-                </GHWrapper>
-                <GHWrapper>
-                  <GCInputHead>연락처</GCInputHead>
-                  <GCInput value={phone} />
-                </GHWrapper>
-              </InfoWrapper>
-              <VLine />
-              <InfoWrapper>
-                <GHWrapper>
-                  <GCInputHead>메모</GCInputHead>
-                  <GCInput value={memo} />
-                </GHWrapper>
-                <GHWrapper>
-                  <GCInputHead>담당자</GCInputHead>
-                  <GCInput value={manager} />
-                </GHWrapper>
-                <GHWrapper>
-                  <GCInputHead>출석요일</GCInputHead>
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns:
-                        "1fr 1fr 1fr 1fr 1fr",
-                      gap: "4px",
-                    }}
-                  >
-                    <CButton $bgColor={COLOR.WHITE}>
-                      월
-                    </CButton>
-                    <CButton $bgColor={COLOR.PRIMARY}>
-                      화
-                    </CButton>
-                    <CButton $bgColor={COLOR.WHITE}>
-                      수
-                    </CButton>
-                    <CButton $bgColor={COLOR.PRIMARY}>
-                      목
-                    </CButton>
-                    <CButton $bgColor={COLOR.WHITE}>
-                      금
-                    </CButton>
-                    <CButton $bgColor={COLOR.PRIMARY}>
-                      토
-                    </CButton>
-                    <CButton $bgColor={COLOR.WHITE}>
-                      일
-                    </CButton>
-                  </div>
-                </GHWrapper>
-              </InfoWrapper>
-            </HalfWrapper>
-          </Inner>
+              {tmp.ticketList.length ? (
+                <Grid>
+                  <TableHeaderBar $column="2fr 2fr 1fr 1fr">
+                    <TableHeader
+                      label="회원권"
+                      align="left"
+                      disabled={true}
+                      isShowMobile={true}
+                    />
+                    <TableHeader
+                      label="유효기간"
+                      align="left"
+                      disabled={true}
+                      isShowMobile={true}
+                    />
+                    <TableHeader
+                      label="잔여회차"
+                      disabled={true}
+                      isShowMobile={true}
+                    />
+                    <TableHeader
+                      label="상태"
+                      disabled={true}
+                      isShowMobile={true}
+                    />
+                  </TableHeaderBar>
+
+                  {tmp.ticketList.map((data, index) => (
+                    <TicketCard key={index} data={data} />
+                  ))}
+                </Grid>
+              ) : (
+                <CEmpty>
+                  ⚠️ 보유한 회원권이 없습니다.
+                </CEmpty>
+              )}
+            </Inner>
+          </Content>
         </Accordion>
-      </AccordionWrapper>
 
-      <AccordionWrapper>
-        <AccordionTitle onClick={clickOpenHistory}>
-          출석{" "}
-          <span>{isOpenHistory ? "닫기🔼" : "보기🔽"}</span>
-        </AccordionTitle>
-        <Accordion $isOpen={isOpenHistory}>
-          <Inner>
-            <EditWrapper>
-              <GRButton>📌 최근 30일</GRButton>
-              <GRButton>출석 기록 추가 ➕</GRButton>
-            </EditWrapper>
+        <Accordion>
+          <Title $align="left" onClick={clickOpenHistory}>
+            출석 ({tmp.checkinHistory.length} 개)
+            <span>
+              {isOpenHistory ? "닫기🔼" : "보기🔽"}
+            </span>
+          </Title>
+          <Content $isOpen={isOpenHistory}>
+            <Inner>
+              <Top>
+                <CButton.Normal $align="right">
+                  📌 최근 30일
+                </CButton.Normal>
+                <CButton.Normal $align="right">
+                  출석 기록 추가 ➕
+                </CButton.Normal>
+              </Top>
 
-            <HalfWrapper>
-              <InfoWrapper>
-                <GHWrapper>
-                  <GCInputHead>이름</GCInputHead>
-                  <GCInput value={name} />
-                </GHWrapper>
-                <GHWrapper>
-                  <GCInputHead>성별</GCInputHead>
-                  <CRadio
-                    name="gender"
-                    value={gender}
-                    onChange={changeGender}
-                    option={[
-                      { label: "남", value: "male" },
-                      { label: "여", value: "female" },
-                    ]}
-                  ></CRadio>
-                </GHWrapper>
-                <GHWrapper>
-                  <GCInputHead>연락처</GCInputHead>
-                  <GCInput value={phone} />
-                </GHWrapper>
-              </InfoWrapper>
-              <VLine />
-              <InfoWrapper>
-                <GHWrapper>
-                  <GCInputHead>메모</GCInputHead>
-                  <GCInput value={memo} />
-                </GHWrapper>
-                <GHWrapper>
-                  <GCInputHead>담당자</GCInputHead>
-                  <GCInput value={manager} />
-                </GHWrapper>
-                <GHWrapper>
-                  <GCInputHead>출석요일</GCInputHead>
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns:
-                        "1fr 1fr 1fr 1fr 1fr",
-                      gap: "4px",
-                    }}
-                  >
-                    <CButton $bgColor={COLOR.WHITE}>
-                      월
-                    </CButton>
-                    <CButton $bgColor={COLOR.PRIMARY}>
-                      화
-                    </CButton>
-                    <CButton $bgColor={COLOR.WHITE}>
-                      수
-                    </CButton>
-                    <CButton $bgColor={COLOR.PRIMARY}>
-                      목
-                    </CButton>
-                    <CButton $bgColor={COLOR.WHITE}>
-                      금
-                    </CButton>
-                    <CButton $bgColor={COLOR.PRIMARY}>
-                      토
-                    </CButton>
-                    <CButton $bgColor={COLOR.WHITE}>
-                      일
-                    </CButton>
-                  </div>
-                </GHWrapper>
-              </InfoWrapper>
-            </HalfWrapper>
-          </Inner>
+              <Grid>
+                <TableHeaderBar>
+                  <TableHeader
+                    label="날짜"
+                    align="left"
+                    disabled={true}
+                    isShowMobile={true}
+                  />
+                  <TableHeader
+                    label="시간"
+                    align="left"
+                    disabled={true}
+                    isShowMobile={true}
+                  />
+                  <TableHeader
+                    label="요청"
+                    disabled={true}
+                    isShowMobile={true}
+                  />
+                  <TableHeader
+                    label="내용"
+                    disabled={true}
+                    isShowMobile={true}
+                  />
+                </TableHeaderBar>
+
+                {tmp.checkinHistory.length > 0 ? (
+                  tmp.checkinHistory.map((data, index) => (
+                    <HistoryCard key={index} data={data} />
+                  ))
+                ) : (
+                  <CEmpty>⚠️ 출석 기록이 없습니다.</CEmpty>
+                )}
+              </Grid>
+            </Inner>
+          </Content>
         </Accordion>
-      </AccordionWrapper>
-    </GContainer>
+      </Grid>
+
+      {isShowDeleteConfirm && (
+        <DeleteConfirmModal
+          onCancel={clickClose}
+          onConfirm={clickConfirm}
+        />
+      )}
+
+      {isShowAddTicketModal && (
+        <AddMemberTicketModal
+          onCancel={clickClose}
+          onAdd={handleAddTicket}
+        />
+      )}
+
+      {isShowDetailTicketModal && <></>}
+    </Container>
   );
 }
 

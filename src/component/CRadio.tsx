@@ -1,6 +1,12 @@
-import styled from "styled-components";
+import styled, { css } from "styled-components";
+//
+import { HiddenRadio, Hover } from "../common/common.style";
 import { COLOR, RADIUS, SPACING } from "../common/theme";
-import { HiddenRadio } from "./component.style";
+
+type CRadioOption<T = unknown> = {
+  label: string;
+  value: string;
+} & T;
 
 interface ICRadioProps extends React.InputHTMLAttributes<HTMLInputElement> {
   option?: {
@@ -13,21 +19,21 @@ const Container = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr;
   border-radius: ${RADIUS};
-  gap: ${SPACING.M};
+  gap: ${SPACING.XS};
 `;
 
 const Label = styled.label<{
   $selected: boolean;
 }>`
   display: flex;
-  margin: 0;
   height: 36px;
-  outline: none;
-  justify-content: center;
+  margin: 0;
   align-items: center;
-  font-family: "Pretendard", sans-serif;
+  justify-content: center;
+  outline: none;
   border-width: 1px;
   border-style: solid;
+  font-family: "Pretendard", sans-serif;
   transition: all 0.2s ease;
   color: ${COLOR.GREY};
   border-radius: ${RADIUS};
@@ -40,6 +46,11 @@ const Label = styled.label<{
     $selected ? "0 2px 8px rgba(0,0,0,0.08)" : "none"};
 
   cursor: pointer;
+
+  ${Hover(css`
+    background-color: ${COLOR.WHITE};
+    opacity: 0.7;
+  `)}
 `;
 
 function CRadio({
@@ -70,3 +81,4 @@ function CRadio({
 }
 
 export default CRadio;
+export type { CRadioOption };
