@@ -7,11 +7,7 @@ import { COLOR, FONTSIZE } from "../../../common/theme";
 import CButton from "../../../component/CButton";
 import CModal from "../../../component/CModal";
 
-function ResetManagerAlert({
-  onClose,
-}: {
-  onClose: () => void;
-}) {
+function ResetAlert({ onClose }: { onClose: () => void }) {
   return (
     <CModal title="직원 비밀번호 초기화">
       <Grid>
@@ -41,4 +37,4 @@ function ResetManagerAlert({
   );
 }
 
-export default ResetManagerAlert;
+export default ResetAlert;

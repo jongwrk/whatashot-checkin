@@ -5,9 +5,9 @@ import {
 import { COLOR } from "../../../common/theme";
 import CButton from "../../../component/CButton";
 import CModal from "../../../component/CModal";
-import MemberInfo from "./MemberInfo";
+import Info from "./Info";
 
-function AddMemberModal({
+function AddModal({
   onCancel,
   onSubmit,
 }: {
@@ -17,7 +17,7 @@ function AddMemberModal({
   return (
     <CModal title="신규 회원 등록">
       <Content>
-        <MemberInfo />
+        <Info />
       </Content>
 
       <RightPanel>
@@ -39,4 +39,4 @@ function AddMemberModal({
   );
 }
 
-export default AddMemberModal;
+export default AddModal;

@@ -32,7 +32,7 @@ const Content = styled.div`
   padding: ${SPACING.L};
 `;
 
-function TicketCard({
+function Card({
   data,
   onClick,
 }: {
@@ -87,4 +87,4 @@ function TicketCard({
   );
 }
 
-export default TicketCard;
+export default Card;

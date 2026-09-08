@@ -10,7 +10,7 @@ import CBadge from "../../../component/CBadge";
 import CButton from "../../../component/CButton";
 import CCard from "../../../component/CCard";
 
-function ManagerCard({
+function Card({
   data,
   clickReset,
   clickActive,
@@ -57,4 +57,4 @@ function ManagerCard({
   );
 }
 
-export default ManagerCard;
+export default Card;

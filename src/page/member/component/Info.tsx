@@ -16,6 +16,7 @@ import {
   SPACING,
 } from "../../../common/theme";
 import type { DayType } from "../../../common/type";
+import CDropdown from "../../../component/CDropdown";
 import { CInput } from "../../../component/CInput";
 import CRadio from "../../../component/CRadio";
 import CToggle from "../../../component/CToggle";
@@ -54,7 +55,7 @@ const Memo = styled.textarea`
   }
 `;
 
-function MemberInfo({
+function Info({
   data,
 }: {
   data?: {
@@ -140,7 +141,7 @@ function MemberInfo({
         </Row>
         <Row>
           <InputLabel>담당자</InputLabel>
-          <CInput value={manager} />
+          <CDropdown />
         </Row>
         <Row>
           <InputLabel>출석요일</InputLabel>
@@ -161,4 +162,4 @@ function MemberInfo({
   );
 }
 
-export default MemberInfo;
+export default Info;

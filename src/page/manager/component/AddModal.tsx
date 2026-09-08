@@ -14,7 +14,7 @@ import { CInput } from "../../../component/CInput";
 import CModal from "../../../component/CModal";
 import CRadio from "../../../component/CRadio";
 
-function AddManagerModal({
+function AddModal({
   onCancel,
   onSubmit,
 }: {
@@ -89,4 +89,4 @@ function AddManagerModal({
   );
 }
 
-export default AddManagerModal;
+export default AddModal;

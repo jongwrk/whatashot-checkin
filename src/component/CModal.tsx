@@ -40,6 +40,7 @@ const Container = styled.div<{ $overflow?: string }>`
 
   ${DEVICE.MOBILE} {
     width: 100%;
+    max-height: 90%;
   }
 `;
 

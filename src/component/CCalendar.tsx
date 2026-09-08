@@ -26,8 +26,8 @@ const DayCell = styled.div<{
   $isSelected?: boolean;
   $isDisabled?: boolean;
 }>`
-  height: 32px;
-  width: 32px;
+  height: 28px;
+  width: 28px;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -14,7 +14,7 @@ import type {
 import CBadge from "../../../component/CBadge";
 import CCard from "../../../component/CCard";
 
-function MemberCard({
+function Card({
   data,
 }: {
   data: {
@@ -81,4 +81,4 @@ function MemberCard({
   );
 }
 
-export default MemberCard;
+export default Card;

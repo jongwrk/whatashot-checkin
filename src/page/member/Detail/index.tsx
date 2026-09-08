@@ -6,6 +6,7 @@ import {
   Container,
   Grid,
   Hover,
+  InnerText,
   Text,
 } from "../../../common/common.style";
 import {
@@ -15,14 +16,18 @@ import {
   SPACING,
 } from "../../../common/theme";
 import CButton from "../../../component/CButton";
+import CDropdown, {
+  type CDropdownOption,
+} from "../../../component/CDropdown";
 import CEmpty from "../../../component/CEmpty";
+import DeleteConfirmModal from "../../../component/DeleteConfirmModal";
 import { useLoadingStore } from "../../../store/loading";
-import AddMemberTicketModal from "../component/AddMemberTicketModal";
-import DeleteConfirmModal from "../component/DeleteConfirmModal";
-import HistoryCard from "../component/HistoryCard";
-import MemberInfo from "../component/MemberInfo";
+import Info from "../component/Info";
 import TableHeader from "../component/TableHeader";
-import TicketCard from "../component/TicketCard";
+import HistoryCard from "./component/HistoryCard";
+import HistoryModal from "./component/HistoryModal";
+import TicketCard from "./component/TicketCard";
+import TicketModal from "./component/TicketModal";
 
 const Accordion = styled.div`
   display: flex;
@@ -88,76 +93,67 @@ function MemberDetail() {
     gender: "MALE",
     phone: "010-1234-1234",
     memo: "회원입니다.",
-    ticketList: [
-      {
-        tid: "reg_week_1_total_4_day_30",
-        isRegular: true,
-        isGroup: false,
-        weeklyCount: 1,
-        totalCount: 1,
-        remainCount: 4,
-        state: "USE",
-        startDt: "2026-01-01",
-        expireDt: "2026-12-31",
-      },
-      {
-        tid: "reg_week_1_total_4_day_30",
-        isRegular: false,
-        isGroup: false,
-        weeklyCount: 1,
-        totalCount: 1,
-        remainCount: 4,
-        state: "EXPIRE",
-        startDt: "2026-01-01",
-        expireDt: "2026-12-31",
-      },
-      {
-        tid: "reg_week_1_total_4_day_30",
-        isRegular: false,
-        isGroup: true,
-        weeklyCount: 1,
-        totalCount: 1,
-        remainCount: 4,
-        state: "CLOSE",
-        startDt: "2026-01-01",
-        expireDt: "2026-12-31",
-      },
-      {
-        tid: "reg_week_1_total_4_day_30",
-        isRegular: true,
-        isGroup: true,
-        weeklyCount: 1,
-        totalCount: 1,
-        remainCount: 4,
-        state: "USE",
-        startDt: "2026-01-01",
-        expireDt: "2026-12-31",
-      },
-      {
-        tid: "reg_week_1_total_4_day_30",
-        isRegular: false,
-        isGroup: false,
-        weeklyCount: 1,
-        totalCount: 1,
-        remainCount: 4,
-        state: "EXPIRE",
-        startDt: "2026-01-01",
-        expireDt: "2026-12-31",
-      },
-      {
-        tid: "reg_week_1_total_4_day_30",
-        isRegular: true,
-        sGroup: false,
-        weeklyCount: 1,
-        totalCount: 1,
-        remainCount: 4,
-        state: "CLOSE",
-        startDt: "2026-01-01",
-        expireDt: "2026-12-31",
-      },
-    ],
     manager: "이윤형",
     targetDayList: ["TUE", "THU"],
+    ticketList: [
+      {
+        ttid: "reg_week1_month4_total8_60day",
+        mid: "manager id1",
+        manager: "이윤형",
+        format: "REGULAR",
+        lesson: "PRIVATE",
+        weeklyCount: 1,
+        monthlyCount: 4,
+        totalCount: 8,
+        remainCount: 8,
+        startDt: new Date(2026, 7, 28),
+        endDt: new Date(
+          new Date(2026, 7, 28).setDate(
+            new Date(2026, 7, 28).getDate() + 60,
+          ),
+        ),
+        expire: 60,
+        state: "USE",
+      },
+      {
+        ttid: "reg_week1_month4_total8_60day",
+        mid: "manager id1",
+        manager: "이윤형",
+        format: "REGULAR",
+        lesson: "PRIVATE",
+        weeklyCount: 1,
+        monthlyCount: 4,
+        totalCount: 8,
+        remainCount: 0,
+        startDt: new Date(2026, 7, 28),
+        endDt: new Date(
+          new Date(2026, 7, 28).setDate(
+            new Date(2026, 7, 28).getDate() + 60,
+          ),
+        ),
+        expire: 60,
+        state: "CLOSE",
+      },
+      {
+        ttid: "reg_week1_month4_total8_60day",
+        mid: "manager id1",
+        manager: "이윤형",
+        format: "REGULAR",
+        lesson: "PRIVATE",
+        weeklyCount: 1,
+        monthlyCount: 4,
+        totalCount: 8,
+        remainCount: 8,
+        startDt: new Date(2026, 7, 28),
+        endDt: new Date(
+          new Date(2026, 7, 28).setDate(
+            new Date(2026, 7, 28).getDate() + 14,
+          ),
+        ),
+        expire: 60,
+        state: "EXPIRE",
+      },
+    ],
     checkinHistory: [
       {
         cdt: "2026-01-01",
@@ -216,32 +212,28 @@ function MemberDetail() {
     ],
   };
 
+  const HISTORY_FILTER: CDropdownOption[] = [
+    {
+      id: "7day",
+      label: "일주일",
+    },
+    {
+      id: "30day",
+      label: "30 일",
+    },
+    {
+      id: "90day",
+      label: "3개월",
+    },
+    {
+      id: "180day",
+      label: "6개월",
+    },
+  ];
+
   const nav = useNavigate();
   const { id } = useParams();
-
   const { testLoading } = useLoadingStore();
-
-  const [isShowDeleteConfirm, setIsShowDeleteConfirm] =
-    useState(false);
-  const [isShowAddTicketModal, setIsShowAddTicketModal] =
-    useState(false);
-  const [
-    isShowDetailTicketModal,
-    setIsShowDetailTicketModal,
-  ] = useState(false);
-  const [isShowAddHistoryModal, setIsShowAddHistoryModal] =
-    useState(false);
-  const [isShowChangePeriod, setIsShowChangePeriod] =
-    useState(false);
-  const [isOpenInfo, setIsOpenInfo] = useState(true);
-  const [isOpenTicket, setIsOpenTicket] = useState(false);
-  const [isOpenHistory, setIsOpenHistory] = useState(false);
-  const [ticketList, setTicketList] = useState(
-    tmp.ticketList,
-  );
-  const [checkinHistory, setCheckinHistory] = useState(
-    tmp.checkinHistory,
-  );
 
   function clickBack() {
     if (window.history.length > 1) {
@@ -250,6 +242,11 @@ function MemberDetail() {
       nav("/member", { replace: true });
     }
   }
+
+  /// accordion
+  const [isOpenInfo, setIsOpenInfo] = useState(true);
+  const [isOpenTicket, setIsOpenTicket] = useState(false);
+  const [isOpenHistory, setIsOpenHistory] = useState(false);
 
   function clickOpenInfo() {
     setIsOpenInfo((prev) => !prev);
@@ -263,53 +260,93 @@ function MemberDetail() {
     setIsOpenHistory((prev) => !prev);
   }
 
-  function clickClose() {
-    if (isShowDeleteConfirm) {
-      setIsShowDeleteConfirm(false);
-      return;
-    }
+  /// modal
+  const [isShowDeleteConfirm, setIsShowDeleteConfirm] =
+    useState(false);
+  const [isShowAddTicketModal, setIsShowAddTicketModal] =
+    useState(false);
+  const [isShowEditTicketModal, setIsShowEditTicketModal] =
+    useState(false);
+  const [isShowAddHistoryModal, setIsShowAddHistoryModal] =
+    useState(false);
+  const [
+    isShowEditHistoryModal,
+    setIsShowEditHistoryModal,
+  ] = useState(false);
 
-    if (isShowAddTicketModal) {
-      setIsShowAddTicketModal(false);
-      return;
-    }
+  const [ticketIndex, setTicketIndex] =
+    useState<number>(-1);
+  const [historyIndex, setHistoryIndex] =
+    useState<number>(-1);
 
-    if (isShowAddHistoryModal) {
-      setIsShowAddHistoryModal(false);
-      return;
-    }
+  function clickSave() {
+    testLoading();
   }
 
   function clickDelete() {
     setIsShowDeleteConfirm(true);
   }
 
-  function clickConfirm() {
-    testLoading();
-    clickClose();
+  function closeDeleteConfirm() {
+    setIsShowDeleteConfirm(false);
   }
 
-  function clickSave() {
+  function clickDeleteConfirm() {
     testLoading();
+    closeDeleteConfirm();
   }
 
   function clickAddTicket() {
     setIsShowAddTicketModal(true);
   }
 
-  function handleAddTicket(data: {
-    tid: string;
-    mid: string;
-    weeklyCount: number;
-    monthlyCount: number;
-    totalCount: number;
-    startDate: Date;
-    endDate: Date;
-    expire: number;
-  }) {
-    console.log(data);
-    testLoading();
-    clickClose();
+  function clickTicketCard(index: number) {
+    setTicketIndex(index);
+    setIsShowEditTicketModal(true);
+  }
+
+  function closeEditTicket() {
+    setIsShowEditTicketModal(false);
+    setTicketIndex(-1);
+  }
+
+  function closeAddTicket() {
+    setIsShowAddTicketModal(false);
+  }
+
+  function clickAddHistory() {
+    setIsShowAddHistoryModal(true);
+  }
+
+  function clickHistoryCard(index: number) {
+    setHistoryIndex(index);
+    setIsShowEditHistoryModal(true);
+  }
+
+  function closeAddHistory() {
+    setIsShowAddHistoryModal(false);
+  }
+
+  function closeEditHistory() {
+    setIsShowEditHistoryModal(false);
+    setHistoryIndex(-1);
+  }
+
+  const [ticketList, setTicketList] = useState(
+    tmp.ticketList,
+  );
+  const [checkinHistory, setCheckinHistory] = useState(
+    tmp.checkinHistory,
+  );
+
+  const [historyFilter, setHistoryFilter] = useState(
+    HISTORY_FILTER[1],
+  );
+
+  function handleSelectHistoryFilter(
+    filter: CDropdownOption,
+  ) {
+    setHistoryFilter(filter);
   }
 
   useEffect(() => {
@@ -350,7 +387,7 @@ function MemberDetail() {
                 </CButton.Normal>
               </Top>
 
-              <MemberInfo
+              <Info
                 data={{
                   name: tmp.name,
                   gender: tmp.gender,
@@ -410,7 +447,11 @@ function MemberDetail() {
                   </TableHeaderBar>
 
                   {tmp.ticketList.map((data, index) => (
-                    <TicketCard key={index} data={data} />
+                    <TicketCard
+                      key={index}
+                      data={data}
+                      onClick={() => clickTicketCard(index)}
+                    />
                   ))}
                 </Grid>
               ) : (
@@ -432,13 +473,20 @@ function MemberDetail() {
           <Content $isOpen={isOpenHistory}>
             <Inner>
               <Top>
-                <CButton.Normal $align="right">
-                  📌 최근 30일
-                </CButton.Normal>
-                <CButton.Normal $align="right">
+                <CButton.Normal
+                  $align="right"
+                  onClick={clickAddHistory}
+                >
                   출석 기록 추가 ➕
                 </CButton.Normal>
               </Top>
+
+              <CDropdown
+                selectedValue={historyFilter}
+                optionList={HISTORY_FILTER}
+                placeholder=""
+                onSelect={handleSelectHistoryFilter}
+              />
 
               <Grid>
                 <TableHeaderBar>
@@ -468,7 +516,13 @@ function MemberDetail() {
 
                 {tmp.checkinHistory.length > 0 ? (
                   tmp.checkinHistory.map((data, index) => (
-                    <HistoryCard key={index} data={data} />
+                    <HistoryCard
+                      key={index}
+                      data={data}
+                      onClick={() =>
+                        clickHistoryCard(index)
+                      }
+                    />
                   ))
                 ) : (
                   <CEmpty>⚠️ 출석 기록이 없습니다.</CEmpty>
@@ -481,19 +535,51 @@ function MemberDetail() {
 
       {isShowDeleteConfirm && (
         <DeleteConfirmModal
-          onCancel={clickClose}
-          onConfirm={clickConfirm}
-        />
+          onCancel={closeDeleteConfirm}
+          onConfirm={clickDeleteConfirm}
+        >
+          <Grid>
+            <Text $size={FONTSIZE.S}>
+              💡 삭제한 회원은 복구가 불가하며,
+              <br />
+              재가입 시 대표 승인이 있어야 합니다.
+            </Text>
+          </Grid>
+
+          <Text>
+            <InnerText $color={COLOR.DANGER}>
+              삭제
+            </InnerText>
+            하시겠습니까?
+          </Text>
+        </DeleteConfirmModal>
       )}
 
       {isShowAddTicketModal && (
-        <AddMemberTicketModal
-          onCancel={clickClose}
-          onAdd={handleAddTicket}
+        <TicketModal mode="ADD" onClose={closeAddTicket} />
+      )}
+
+      {isShowEditTicketModal && (
+        <TicketModal
+          mode="EDIT"
+          data={tmp.ticketList[ticketIndex!]}
+          onClose={closeEditTicket}
         />
       )}
 
-      {isShowDetailTicketModal && <></>}
+      {isShowAddHistoryModal && (
+        <HistoryModal
+          mode="ADD"
+          onClose={closeAddHistory}
+        />
+      )}
+
+      {isShowEditHistoryModal && (
+        <HistoryModal
+          mode="EDIT"
+          onClose={closeEditHistory}
+        />
+      )}
     </Container>
   );
 }

@@ -1,9 +1,9 @@
 import { transparentize } from "polished";
-import { Text } from "../../../common/common.style";
-import { CHECKIN_ACTION } from "../../../common/constant";
-import { COLOR } from "../../../common/theme";
-import type { CheckinActionType } from "../../../common/type";
-import CCard from "../../../component/CCard";
+import { Text } from "../../../../common/common.style";
+import { CHECKIN_ACTION } from "../../../../common/constant";
+import { COLOR } from "../../../../common/theme";
+import type { CheckinActionType } from "../../../../common/type";
+import CCard from "../../../../component/CCard";
 
 function HistoryCard({
   data,

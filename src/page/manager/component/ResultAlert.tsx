@@ -7,11 +7,7 @@ import { COLOR, FONTSIZE } from "../../../common/theme";
 import CButton from "../../../component/CButton";
 import CModal from "../../../component/CModal";
 
-function AddResultAlert({
-  onClick,
-}: {
-  onClick: () => void;
-}) {
+function ResultAlert({ onClick }: { onClick: () => void }) {
   return (
     <CModal title="직원 등록 완료">
       <Grid $column="1fr 1fr">
@@ -41,4 +37,4 @@ function AddResultAlert({
   );
 }
 
-export default AddResultAlert;
+export default ResultAlert;

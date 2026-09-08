@@ -17,18 +17,18 @@ const Position = styled.div`
 
 const Container = styled.div`
   position: fixed;
+  min-width: 200px;
   z-index: 998;
   bottom: 50%;
   left: 50%;
-  transform: translateX(-50%) translateY(50%);
-  border-radius: ${RADIUS};
+  white-space: nowrap;
   border-width: 1px;
   border-style: solid;
-  white-space: nowrap;
+  border-radius: ${RADIUS};
   background-color: ${COLOR.WHITE};
   border-color: ${COLOR.GREY};
   padding: ${SPACING.L};
-  min-width: 250px;
+  transform: translateX(-50%) translateY(50%);
 `;
 
 function Content({ children }: { children: ReactNode }) {

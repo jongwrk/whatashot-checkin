@@ -35,8 +35,8 @@ import CEmpty from "../../component/CEmpty";
 import CSearch from "../../component/CSearch";
 import CTooltip from "../../component/CTooltip";
 import { useLoadingStore } from "../../store/loading";
-import AddMemberModal from "./component/AddMemberModal";
-import MemberCard from "./component/MemberCard";
+import AddModal from "./component/AddModal";
+import Card from "./component/Card";
 import TableHeader from "./component/TableHeader";
 
 const SearchBar = styled.div`
@@ -71,6 +71,10 @@ const ToolBar = styled.div`
   justify-content: space-between;
   font-size: ${FONTSIZE.S};
   padding-inline-start: ${SPACING.XS};
+
+  ${DEVICE.MOBILE} {
+    grid-template-columns: 1fr;
+  }
 `;
 
 const PageBar = styled.div`
@@ -78,6 +82,10 @@ const PageBar = styled.div`
   grid-template-columns: repeat(3, 1fr);
   margin-left: auto;
   gap: ${SPACING.XS};
+
+  ${DEVICE.MOBILE} {
+    margin-left: 0;
+  }
 `;
 
 const TableHeaderBar = styled(Grid)`
@@ -547,10 +555,7 @@ function MemberIndex() {
 
           {tmpList.length > 0 ? (
             tmpList.map((data, index) => (
-              <MemberCard
-                data={data}
-                key={index}
-              ></MemberCard>
+              <Card data={data} key={index}></Card>
             ))
           ) : (
             <CEmpty>⚠️ 등록된 회원이 없습니다.</CEmpty>
@@ -559,7 +564,7 @@ function MemberIndex() {
       </Content>
 
       {isShowAddModal && (
-        <AddMemberModal
+        <AddModal
           onCancel={clickClose}
           onSubmit={clickSubmit}
         />

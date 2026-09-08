@@ -15,7 +15,7 @@ const Delete = styled(CButton.Normal)`
   padding: 0;
 `;
 
-function ManagerPrice({
+function Price({
   data,
   onChange,
   onClick,
@@ -54,4 +54,4 @@ function ManagerPrice({
   );
 }
 
-export default ManagerPrice;
+export default Price;

@@ -15,10 +15,10 @@ import CButton from "../../component/CButton";
 import CEmpty from "../../component/CEmpty";
 import { useLoadingStore } from "../../store/loading";
 import ActiveConfirmModal from "./component/ActiveConfirmModal";
-import AddManagerModal from "./component/AddManagerModal";
-import AddResultAlert from "./component/AddResultAlert";
-import ManagerCard from "./component/ManagerCard";
-import ResetManagerAlert from "./component/ResetManagerAlert";
+import AddModal from "./component/AddModal";
+import Card from "./component/Card";
+import ResetAlert from "./component/ResetAlert";
+import ResultAlert from "./component/ResultAlert";
 
 function ManagerIndex() {
   const tmpList: {
@@ -152,7 +152,7 @@ function ManagerIndex() {
         {tmpList.length > 0 ? (
           <Grid>
             {tmpList.map((data, index) => (
-              <ManagerCard
+              <Card
                 data={data}
                 key={index}
                 clickReset={() => clickReset(data.id)}
@@ -165,7 +165,7 @@ function ManagerIndex() {
         )}
       </Content>
       {isShowResetAlert && (
-        <ResetManagerAlert onClose={clickClose} />
+        <ResetAlert onClose={clickClose} />
       )}
 
       {isShowActiveConfirm && (
@@ -177,14 +177,14 @@ function ManagerIndex() {
       )}
 
       {isShowAddModal && (
-        <AddManagerModal
+        <AddModal
           onCancel={clickClose}
           onSubmit={clickSubmit}
         />
       )}
 
       {isShowResultModal && (
-        <AddResultAlert onClick={clickClose} />
+        <ResultAlert onClick={clickClose} />
       )}
     </Container>
   );

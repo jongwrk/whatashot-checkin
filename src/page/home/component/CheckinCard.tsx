@@ -6,6 +6,7 @@ import type { MemberGenderType } from "../../../common/type";
 import CBadge from "../../../component/CBadge";
 import CButton from "../../../component/CButton";
 import CCard from "../../../component/CCard";
+import { useLoadingStore } from "../../../store/loading";
 
 const CardPanel = styled(Panel)`
   ${DEVICE.MOBILE} {
@@ -27,6 +28,20 @@ function CheckinCard({
     isCheckined: boolean;
   };
 }) {
+  const { testLoading } = useLoadingStore();
+
+  function clickRevert() {
+    testLoading();
+
+    /// call api
+  }
+
+  function clickCheckin() {
+    testLoading();
+
+    /// call api
+  }
+
   return (
     <CCard.Normal column="1fr 2fr 1fr 1fr 1fr" mobile="1fr">
       <CardPanel>
@@ -47,6 +62,7 @@ function CheckinCard({
         <CButton.Border
           $borderColor={COLOR.GREY}
           $color={COLOR.DANGER}
+          onClick={clickRevert}
         >
           출석취소
         </CButton.Border>
@@ -54,6 +70,7 @@ function CheckinCard({
         <CButton.Normal
           $bgColor={COLOR.PRIMARY}
           $color={COLOR.WHITE}
+          onClick={clickCheckin}
         >
           출석체크
         </CButton.Normal>

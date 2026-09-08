@@ -25,9 +25,9 @@ import { CInput } from "../../../component/CInput";
 import CRadio from "../../../component/CRadio";
 import CTooltip from "../../../component/CTooltip";
 import { useLoadingStore } from "../../../store/loading";
-import ManagerPrice from "./ManagerPrice";
+import Price from "./Price";
 
-function TicketInfo({
+function Info({
   data,
   setData,
 }: {
@@ -420,7 +420,7 @@ function TicketInfo({
         {managerList.length ? (
           <Grid>
             {managerList.map((data, index) => (
-              <ManagerPrice
+              <Price
                 key={index}
                 data={data}
                 onChange={(price) =>
@@ -440,4 +440,4 @@ function TicketInfo({
   );
 }
 
-export default TicketInfo;
+export default Info;

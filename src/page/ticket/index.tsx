@@ -13,9 +13,8 @@ import { COLOR } from "../../common/theme";
 import CButton from "../../component/CButton";
 import CEmpty from "../../component/CEmpty";
 import { useLoadingStore } from "../../store/loading";
-import AddTicketModal from "./component/AddTicketModal";
-import DetailModal from "./component/DetailModal";
-import TicketCard from "./component/TicketCard";
+import Card from "./component/Card";
+import EditModal from "./component/EditModal";
 
 export interface ITicketInfo {
   id?: string;
@@ -324,7 +323,7 @@ function TicketIndex() {
         {tmpList.length > 0 ? (
           <Grid $column="repeat(4, 1fr)" $mobile="1fr 1fr">
             {tmpList.map((data, index) => (
-              <TicketCard
+              <Card
                 key={index}
                 data={data}
                 onClick={() => clickCard(index)}
@@ -337,19 +336,15 @@ function TicketIndex() {
       </Content>
 
       {isShowDetailModal && (
-        <DetailModal
+        <EditModal
+          mode="EDIT"
           onClose={clickClose}
-          onDelete={clickDelete}
-          onSave={clickSave}
           data={tmpList[selected]}
         />
       )}
 
       {isShowAddModal && (
-        <AddTicketModal
-          onClose={clickClose}
-          onAdd={handleAdd}
-        />
+        <EditModal mode="ADD" onClose={clickClose} />
       )}
     </Container>
   );
