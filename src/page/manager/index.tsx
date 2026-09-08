@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 //
 import {
   Container,
@@ -47,8 +46,6 @@ function ManagerIndex() {
     },
   ];
 
-  const nav = useNavigate();
-
   const { testLoading } = useLoadingStore();
 
   const [isShowAddModal, setIsShowAddModal] =
@@ -66,7 +63,7 @@ function ManagerIndex() {
     phone: string;
     email: string;
     isAccountBlock: boolean;
-  }>();
+  } | null>(null);
 
   function clickAdd() {
     setIsShowAddModal(true);
@@ -96,6 +93,9 @@ function ManagerIndex() {
 
   function clickReset(id: string) {
     setIsShowResetAlert(true);
+
+    console.log(id);
+    /// call api
   }
 
   function clickActive(manager: {
@@ -170,7 +170,7 @@ function ManagerIndex() {
 
       {isShowActiveConfirm && (
         <ActiveConfirmModal
-          data={selectManager}
+          data={selectManager!}
           onCancel={clickClose}
           onConfirm={clickConfirm}
         />

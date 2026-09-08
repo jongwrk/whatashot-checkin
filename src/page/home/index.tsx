@@ -84,10 +84,6 @@ function HomeIndex() {
     testLoading();
   }, []);
 
-  function clickCheckin() {}
-
-  function clickCancel() {}
-
   useEffect(() => {
     testLoading();
   }, []);

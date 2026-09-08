@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 //
 import {
@@ -158,8 +157,6 @@ function MemberIndex() {
       remainCount: 4,
     },
   ];
-
-  const nav = useNavigate();
 
   const { testLoading } = useLoadingStore();
 

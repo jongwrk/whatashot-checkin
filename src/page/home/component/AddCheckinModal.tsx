@@ -8,6 +8,7 @@ import {
 } from "../../../common/common.style";
 import { GENDER_TEXT } from "../../../common/constant";
 import { COLOR, WIDTH } from "../../../common/theme";
+import type { MemberGenderType } from "../../../common/type";
 import CBadge from "../../../component/CBadge";
 import CButton from "../../../component/CButton";
 import CCard from "../../../component/CCard";
@@ -115,7 +116,20 @@ function AddCheckinModal({
       <Content $width={WIDTH.MEDIUM}>
         {searchList.length > 0 ? (
           searchList.map(
-            ({ id, gender, name, phone }, index) => (
+            (
+              {
+                id,
+                gender,
+                name,
+                phone,
+              }: {
+                id: string;
+                gender: MemberGenderType;
+                name: string;
+                phone: string;
+              },
+              index,
+            ) => (
               <CCard.Select
                 column="1fr 1fr"
                 key={index}

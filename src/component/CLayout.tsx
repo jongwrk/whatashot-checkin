@@ -73,12 +73,13 @@ function CLayout({ isAuth = true }: { isAuth?: boolean }) {
     const resultList = tmpResultList.find(
       (member) => member.name === keyword,
     );
+
     if (!resultList) {
       return;
     }
 
     setIsShowSearch(true);
-    setSearchList((prev) => (prev = [resultList]));
+    setSearchList([resultList]);
   }
 
   function clickCard(id: string) {

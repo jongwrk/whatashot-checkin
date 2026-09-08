@@ -73,7 +73,6 @@ function CHeader({
   const { testLoading } = useLoadingStore();
 
   const [input, setInput] = useState("");
-  const [isShowNotice, setIsShowNotice] = useState(false);
 
   const refInput = useRef<HTMLInputElement>(null);
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import styled, { css } from "styled-components";
 //
 import {
@@ -15,6 +15,11 @@ import {
   RADIUS,
   SPACING,
 } from "../../../common/theme";
+import type {
+  CheckinActionType,
+  MemberGenderType,
+  TicketStateType,
+} from "../../../common/type";
 import CButton from "../../../component/CButton";
 import CDropdown, {
   type CDropdownOption,
@@ -87,7 +92,36 @@ const TableHeaderBar = styled.div<{ $column?: string }>`
 `;
 
 function MemberDetail() {
-  const tmp = {
+  const tmp: {
+    id: string;
+    name: string;
+    gender: MemberGenderType;
+    phone: string;
+    memo: string;
+    manager: string;
+    targetDayList: string[];
+    ticketList: {
+      ttid: string;
+      mid: string;
+      manager: string;
+      format: string;
+      lesson: string;
+      weeklyCount: number;
+      monthlyCount: number;
+      totalCount: number;
+      remainCount: number;
+      startDt: Date;
+      endDt: Date;
+      expire: number;
+      state: TicketStateType;
+    }[];
+    checkinHistory: {
+      cdt: string;
+      time: string;
+      action: CheckinActionType;
+      manager: string;
+    }[];
+  } = {
     id: "user id",
     name: "홍길동",
     gender: "MALE",
@@ -232,7 +266,7 @@ function MemberDetail() {
   ];
 
   const nav = useNavigate();
-  const { id } = useParams();
+  // const { id } = useParams();
   const { testLoading } = useLoadingStore();
 
   function clickBack() {
@@ -332,12 +366,12 @@ function MemberDetail() {
     setHistoryIndex(-1);
   }
 
-  const [ticketList, setTicketList] = useState(
-    tmp.ticketList,
-  );
-  const [checkinHistory, setCheckinHistory] = useState(
-    tmp.checkinHistory,
-  );
+  // const [ticketList, setTicketList] = useState(
+  //   tmp.ticketList,
+  // );
+  // const [checkinHistory, setCheckinHistory] = useState(
+  //   tmp.checkinHistory,
+  // );
 
   const [historyFilter, setHistoryFilter] = useState(
     HISTORY_FILTER[1],
@@ -577,6 +611,7 @@ function MemberDetail() {
       {isShowEditHistoryModal && (
         <HistoryModal
           mode="EDIT"
+          data={tmp.checkinHistory[historyIndex]}
           onClose={closeEditHistory}
         />
       )}

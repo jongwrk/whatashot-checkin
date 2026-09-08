@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Content,
   Grid,
@@ -8,6 +7,7 @@ import {
   Text,
 } from "../../../../common/common.style";
 import { COLOR, WIDTH } from "../../../../common/theme";
+import type { CheckinActionType } from "../../../../common/type";
 import CButton from "../../../../component/CButton";
 import CCalendar from "../../../../component/CCalendar";
 import CDropdown from "../../../../component/CDropdown";
@@ -21,12 +21,19 @@ function HistoryModal({
   onClose,
 }: {
   mode: string;
-  data?: {};
+  data?: {
+    cdt: string;
+    time: string;
+    action: CheckinActionType;
+    manager: string;
+  };
   onClose: () => void;
 }) {
   const { testLoading } = useLoadingStore();
 
-  const [history, setHistory] = useState(data ?? {});
+  console.log(data);
+
+  // const [history, setHistory] = useState(data ?? {});
 
   function clickAdd() {
     testLoading();
@@ -75,11 +82,21 @@ function HistoryModal({
           <InputLabel>시간</InputLabel>
           <Grid $column="1fr 1fr">
             <Grid $column="3fr 1fr">
-              <CDropdown />
+              <CDropdown
+                selectedValue={null}
+                optionList={[]}
+                onSelect={() => {}}
+                placeholder="00"
+              />
               <Text>시</Text>
             </Grid>
             <Grid $column="3fr 1fr">
-              <CDropdown />
+              <CDropdown
+                selectedValue={null}
+                optionList={[]}
+                onSelect={() => {}}
+                placeholder="00"
+              />
               <Text>분</Text>
             </Grid>
           </Grid>
@@ -87,7 +104,12 @@ function HistoryModal({
         {mode === "EDIT" && (
           <Row>
             <InputLabel>요청</InputLabel>
-            <CDropdown />
+            <CDropdown
+              selectedValue={null}
+              optionList={[]}
+              onSelect={() => {}}
+              placeholder="담당자"
+            />
           </Row>
         )}
       </Content>

@@ -1,4 +1,5 @@
 import styled, { css } from "styled-components";
+import type { ITicketInfo } from "..";
 import {
   Grid,
   Hover,
@@ -36,20 +37,7 @@ function Card({
   data,
   onClick,
 }: {
-  data: {
-    id: string;
-    isRegular: boolean;
-    isGroup: boolean;
-    price: number;
-    weeklyCount: number;
-    totalCount: number;
-    expire: number;
-    managerList: {
-      id: string;
-      name: string;
-      price: number;
-    }[];
-  };
+  data: ITicketInfo;
   onClick: () => void;
 }) {
   return (

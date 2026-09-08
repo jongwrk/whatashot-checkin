@@ -7,6 +7,7 @@ import {
   FONTSIZE,
   SPACING,
 } from "../../../../common/theme";
+import type { TicketStateType } from "../../../../common/type";
 import { convDateTime } from "../../../../common/util";
 import CBadge from "../../../../component/CBadge";
 import CCard from "../../../../component/CCard";
@@ -28,7 +29,7 @@ function TicketCard({
     startDt: Date;
     endDt: Date;
     expire: number;
-    state: string;
+    state: TicketStateType;
   };
   onClick: () => void;
 }) {

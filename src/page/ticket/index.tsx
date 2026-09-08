@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 //
 import {
   Container,
@@ -245,8 +244,6 @@ function TicketIndex() {
     },
   ];
 
-  const nav = useNavigate();
-
   const { testLoading } = useLoadingStore();
 
   const [isShowAddModal, setIsShowAddModal] =
@@ -254,10 +251,6 @@ function TicketIndex() {
   const [isShowDetailModal, setIsShowDetailModal] =
     useState(false);
   const [selected, setSelected] = useState(0);
-
-  function clickBack() {
-    nav("/home", { replace: true });
-  }
 
   function clickAdd() {
     setIsShowAddModal(true);
@@ -276,23 +269,6 @@ function TicketIndex() {
     if (isShowDetailModal) {
       setIsShowDetailModal(false);
     }
-  }
-
-  function handleAdd(data: ITicketInfo | undefined) {
-    console.log(data);
-    clickClose();
-    testLoading();
-  }
-
-  function clickDelete() {
-    clickClose();
-    testLoading();
-  }
-
-  function clickSave(data: ITicketInfo | undefined) {
-    console.log(data);
-    clickClose();
-    testLoading();
   }
 
   useEffect(() => {

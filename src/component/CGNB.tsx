@@ -69,8 +69,7 @@ function CGNB({
   const currentPath = location.pathname;
 
   // userRole이 CEO | ENGINNER 인지 연산
-  const [isAdmin, setIsAdmin] = useState(true);
-  const [isShowModal, setIsShowModal] = useState(false);
+  const [isAdmin, _] = useState(true);
 
   function clickMenu(path: string) {
     nav(path, { replace: true });

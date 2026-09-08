@@ -16,7 +16,9 @@ import {
   SPACING,
 } from "../../../common/theme";
 import type { DayType } from "../../../common/type";
-import CDropdown from "../../../component/CDropdown";
+import CDropdown, {
+  type CDropdownOption,
+} from "../../../component/CDropdown";
 import { CInput } from "../../../component/CInput";
 import CRadio from "../../../component/CRadio";
 import CToggle from "../../../component/CToggle";
@@ -83,16 +85,33 @@ function Info({
   );
   const [phone, setPhone] = useState(data?.phone ?? "");
   const [memo, setMemo] = useState(data?.memo ?? "");
-  const [manager, setManager] = useState(
-    data?.manager ?? "",
-  );
+  const [manager, setManager] =
+    useState<CDropdownOption | null>({
+      id: "manager id",
+      label: data?.manager ?? "",
+    });
   const [targetDayList, setTargetDayList] = useState(
     data?.targetDayList ?? [],
   );
 
+  function inputName(e: ChangeEvent<HTMLInputElement>) {
+    const newValue = e.target.value;
+    setName(newValue);
+  }
+
   function changeGender(e: ChangeEvent<HTMLInputElement>) {
     const newValue = e.target.value;
     setGender(newValue);
+  }
+
+  function inputMemo(e: ChangeEvent<HTMLTextAreaElement>) {
+    const newValue = e.target.value;
+    setMemo(newValue);
+  }
+
+  function inputPhone(e: ChangeEvent<HTMLInputElement>) {
+    const newValue = e.target.value;
+    setPhone(newValue);
   }
 
   function handleToggle(value: string) {
@@ -109,7 +128,9 @@ function Info({
         <Row>
           <InputLabel>이름</InputLabel>
           <CInput
+            name="name"
             value={name}
+            onChange={inputName}
             placeholder="이름을 입력하세요."
           />
         </Row>
@@ -125,7 +146,9 @@ function Info({
         <Row>
           <InputLabel>메모</InputLabel>
           <Memo
+            name="memo"
             value={memo}
+            onChange={inputMemo}
             placeholder="메모를 작성하세요."
           />
         </Row>
@@ -135,13 +158,21 @@ function Info({
         <Row>
           <InputLabel>연락처</InputLabel>
           <CInput
+            name="phone"
             value={phone}
+            onChange={inputPhone}
             placeholder="연락처를 입력하세요."
           />
         </Row>
         <Row>
           <InputLabel>담당자</InputLabel>
-          <CDropdown />
+          <CDropdown
+            selectedValue={manager}
+            onSelect={() => {
+              setManager(null);
+            }}
+            optionList={[]}
+          />
         </Row>
         <Row>
           <InputLabel>출석요일</InputLabel>
