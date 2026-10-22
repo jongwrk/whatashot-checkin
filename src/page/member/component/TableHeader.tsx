@@ -1,7 +1,8 @@
 import styled, { css } from "styled-components";
+//
 import { Hover, Text } from "../../../common/common.style";
 import { COLOR, DEVICE } from "../../../common/theme";
-import type { SortType } from "../../../common/type";
+import type { SearchSortType } from "../../../type/common";
 
 interface ITableHeader {
   $disabled: boolean;
@@ -43,7 +44,7 @@ function TableHeader({
   onClick,
 }: {
   label: string;
-  sortType?: SortType;
+  sortType?: SearchSortType;
   disabled?: boolean | null;
   align?: string;
   isShowMobile?: boolean;

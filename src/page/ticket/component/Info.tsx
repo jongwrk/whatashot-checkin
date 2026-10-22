@@ -1,6 +1,9 @@
-import { useState, type ChangeEvent } from "react";
+import {
+  useEffect,
+  useState,
+  type ChangeEvent,
+} from "react";
 //
-import { type ITicketInfo } from "..";
 import {
   Content,
   Direction,
@@ -16,6 +19,8 @@ import {
   SPACING,
   WIDTH,
 } from "../../../common/theme";
+
+import { useShallow } from "zustand/shallow";
 import CButton from "../../../component/CButton";
 import CDropdown, {
   type CDropdownOption,
@@ -24,30 +29,28 @@ import CEmpty from "../../../component/CEmpty";
 import { CInput } from "../../../component/CInput";
 import CRadio from "../../../component/CRadio";
 import CTooltip from "../../../component/CTooltip";
-import { useLoadingStore } from "../../../store/loading";
+import type { IManager } from "../../../model/manager";
+import type { ITicket } from "../../../model/ticket";
+import { useManagerStore } from "../../../store/manager";
+import type {
+  TicketFormatType,
+  TicketLessonType,
+} from "../../../type/ticket";
 import Price from "./Price";
 
 function Info({
   data,
   setData,
 }: {
-  data: ITicketInfo;
-  setData: (data: ITicketInfo) => void;
+  data: ITicket;
+  setData: (data: ITicket) => void;
 }) {
-  const tmpManagerList = [
-    {
-      id: "manager id1",
-      name: "이윤형",
-    },
-    {
-      id: "manager id2",
-      name: "유진욱",
-    },
-    {
-      id: "manager id3",
-      name: "니지카",
-    },
-  ];
+  const { managerList, getManagerList } = useManagerStore(
+    useShallow((state) => ({
+      managerList: state.managerList,
+      getManagerList: state.getManagerList,
+    })),
+  );
 
   const REGULAR_LIST: CDropdownOption<{
     weeklyCount: number;
@@ -89,48 +92,44 @@ function Info({
     },
   ];
 
-  const EXPIRE_LIST: CDropdownOption<{ expire: number }>[] =
-    [
-      {
-        label: "1개월 (30일)",
-        id: "30day",
-        expire: 30,
-      },
-      {
-        label: "2개월 (60일)",
-        id: "60day",
-        expire: 60,
-      },
-      {
-        label: "3개월 (90일)",
-        id: "90day",
-        expire: 90,
-      },
-      {
-        label: "6개월 (180일)",
-        id: "180day",
-        expire: 180,
-      },
-    ];
-
-  const { testLoading } = useLoadingStore();
+  const DURATION_LIST: CDropdownOption<{
+    duration: number;
+  }>[] = [
+    {
+      label: "1개월 (30일)",
+      id: "30day",
+      duration: 30,
+    },
+    {
+      label: "2개월 (60일)",
+      id: "60day",
+      duration: 60,
+    },
+    {
+      label: "3개월 (90일)",
+      id: "90day",
+      duration: 90,
+    },
+    {
+      label: "6개월 (180일)",
+      id: "180day",
+      duration: 180,
+    },
+  ];
 
   const [isShowAddTip, setIsShowAddTip] = useState(false);
   const [availableList, setAvailableList] = useState<
-    { id: string; name: string }[]
+    IManager[]
   >([]);
 
-  const format = data.isRegular ? "REGULAR" : "COUPON";
-  const lesson = data.isGroup ? "GROUP" : "PRIVATE";
+  const format = data.format ?? "REGULAR";
+  const lesson = data.lesson ?? "PRIVATE";
   const weeklyCount = data.weeklyCount ?? 0;
   const monthlyCount = data.monthlyCount ?? 0;
-  const expire = data.expire ?? 0;
-  const totalCount =
-    format === "REGULAR"
-      ? weeklyCount * 4 * Math.floor(expire / 30)
-      : monthlyCount * Math.floor(expire / 30);
+  const duration = data.duration ?? 30;
+  const totalCount = data.totalCount ?? 0;
   const price = data.price ?? 0;
-  const managerList = data.managerList ?? [];
+  const priceList = data.priceList ?? [];
 
   const selectedWeeklyCount =
     REGULAR_LIST.find(
@@ -140,42 +139,52 @@ function Info({
     COUPONT_LIST.find(
       (e) => e.monthlyCount === monthlyCount,
     ) ?? null;
-  const selectedExpire =
-    EXPIRE_LIST.find((e) => e.expire === expire) ?? null;
+  const selectedDuration =
+    DURATION_LIST.find((e) => e.duration === duration) ??
+    null;
 
-  function changeFormat() {
+  function changeFormat(e: ChangeEvent<HTMLInputElement>) {
+    const newValue = e.target.defaultValue;
+
     setData({
       ...data,
-      isRegular: !data.isRegular,
+      format: newValue as TicketFormatType,
       weeklyCount: 0,
       monthlyCount: 0,
-      expire: 0,
+      totalCount: 0,
+      duration: 0,
+      price: 0,
+      priceList: [],
     });
   }
 
-  function changeLesson() {
+  function changeLesson(e: ChangeEvent<HTMLInputElement>) {
+    const newValue = e.target.defaultValue;
+
     setData({
       ...data,
-      isGroup: !data.isGroup,
+      lesson: newValue as TicketLessonType,
     });
   }
 
-  function clickDelete(id: string) {
+  function clickDelete(id?: string) {
     setData({
       ...data,
-      managerList: data.managerList?.filter(
-        (e) => e.id !== id,
+      priceList: data.priceList?.filter(
+        (e) => e.mid !== id,
       ),
     });
   }
 
   function clickShow() {
-    testLoading();
+    if (!managerList) {
+      return;
+    }
 
-    const resultList = tmpManagerList.filter(
+    const resultList = managerList.filter(
       (manager) =>
-        !managerList.some(
-          (current) => current.id === manager.id,
+        !priceList.some(
+          (current) => current.mid === manager.id,
         ),
     );
 
@@ -183,13 +192,18 @@ function Info({
     setIsShowAddTip(true);
   }
 
-  function handleAdd(id: string, name: string) {
+  function handleAdd(mid?: string, name?: string) {
+    if (!mid) {
+      /// fail
+      return;
+    }
+
     setData({
       ...data,
-      managerList: [
-        ...data.managerList!,
+      priceList: [
+        ...data.priceList!,
         {
-          id,
+          mid,
           name,
           price: 0,
         },
@@ -206,31 +220,49 @@ function Info({
   function handleSelectWeeklyCount(
     select: CDropdownOption,
   ) {
+    const totalCount =
+      (REGULAR_LIST.find((e) => e.id === select.id)
+        ?.weeklyCount ?? 0) *
+      4 *
+      Math.floor(duration / 30);
+
     setData({
       ...data,
       weeklyCount:
         REGULAR_LIST.find((e) => e.id === select.id)
-          ?.weeklyCount ?? 30,
+          ?.weeklyCount ?? 0,
+      totalCount,
     });
   }
 
   function handleSelectMonthlyCount(
     select: CDropdownOption,
   ) {
+    const totalCount =
+      (COUPONT_LIST.find((e) => e.id === select.id)
+        ?.monthlyCount ?? 0) * Math.floor(duration / 30);
+
     setData({
       ...data,
       monthlyCount:
         COUPONT_LIST.find((e) => e.id === select.id)
-          ?.monthlyCount ?? 30,
+          ?.monthlyCount ?? 0,
+      totalCount,
     });
   }
 
-  function handleSelectExpire(
-    select: CDropdownOption<{ expire: number }>,
+  function handleSelectDuration(
+    select: CDropdownOption<{ duration: number }>,
   ) {
+    const totalCount =
+      format === "REGULAR"
+        ? weeklyCount * 4 * Math.floor(select.duration / 30)
+        : monthlyCount * Math.floor(select.duration / 30);
+
     setData({
       ...data,
-      expire: select.expire,
+      duration: select.duration,
+      totalCount,
     });
   }
 
@@ -243,11 +275,11 @@ function Info({
   }
 
   function changeManagerPrice(
-    targetId: string,
     price: string,
+    targetId?: string,
   ) {
-    const newValueList = managerList.map((manager) =>
-      manager.id === targetId
+    const newValueList = priceList.map((manager) =>
+      manager.mid === targetId
         ? {
             ...manager,
             price: Number(price),
@@ -257,9 +289,15 @@ function Info({
 
     setData({
       ...data,
-      managerList: newValueList,
+      priceList: newValueList,
     });
   }
+
+  useEffect(() => {
+    if (!managerList) {
+      getManagerList();
+    }
+  }, [managerList]);
 
   return (
     <>
@@ -325,9 +363,9 @@ function Info({
             <InputLabel>유효기간</InputLabel>
             <CDropdown
               placeholder="유효기간을 선택하세요."
-              selectedValue={selectedExpire}
-              optionList={EXPIRE_LIST}
-              onSelect={handleSelectExpire}
+              selectedValue={selectedDuration}
+              optionList={DURATION_LIST}
+              onSelect={handleSelectDuration}
             />
           </Row>
           <Row>
@@ -379,9 +417,9 @@ function Info({
                   <SubTitle>
                     회원권 등록 | 직원 선택
                   </SubTitle>
-                  {tmpManagerList.length === 0 ? (
+                  {!managerList?.length ? (
                     <CEmpty>
-                      ⚠️ 등록된 직원이 없습니다.
+                      ⚠️ 등록된 직원이 없습니다.{" "}
                     </CEmpty>
                   ) : availableList.length === 0 ? (
                     <CEmpty>
@@ -417,16 +455,16 @@ function Info({
           </CTooltip.Position>
         </Grid>
 
-        {managerList.length ? (
+        {priceList.length ? (
           <Grid>
-            {managerList.map((data, index) => (
+            {priceList.map((data, index) => (
               <Price
                 key={index}
                 data={data}
                 onChange={(price) =>
-                  changeManagerPrice(data.id, price)
+                  changeManagerPrice(price, data.mid)
                 }
-                onClick={() => clickDelete(data.id)}
+                onClick={() => clickDelete(data.mid)}
               />
             ))}
           </Grid>

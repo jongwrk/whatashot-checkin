@@ -5,3 +5,17 @@ export const convDateTime = (dt: Date) => {
 
   return formatter.format(dt);
 };
+
+export const formatPhone = (input: string) => {
+  const formatted = input.replace(/\D/g, "");
+
+  if (formatted.length <= 3) {
+    return formatted;
+  }
+
+  if (formatted.length <= 7) {
+    return `${formatted.slice(0, 3)}-${formatted.slice(3)}`;
+  }
+
+  return `${formatted.slice(0, 3)}-${formatted.slice(3, 7)}-${formatted.slice(7)}`;
+};

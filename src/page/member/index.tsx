@@ -1,5 +1,10 @@
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState,
+  type ChangeEvent,
+} from "react";
 import styled from "styled-components";
+import { useShallow } from "zustand/shallow";
 //
 import {
   Container,
@@ -12,28 +17,36 @@ import {
   Top,
 } from "../../common/common.style";
 import {
-  MEMBER_STATE,
-  TICKET_TYPE,
-} from "../../common/constant";
-import {
   COLOR,
   DEVICE,
   FONTSIZE,
   RADIUS,
   SPACING,
 } from "../../common/theme";
-import type {
-  MemberGenderType,
-  MemberStateType,
-  OrderByType,
-  SortType,
-  TicketType,
-} from "../../common/type";
 import CButton from "../../component/CButton";
 import CEmpty from "../../component/CEmpty";
 import CSearch from "../../component/CSearch";
 import CTooltip from "../../component/CTooltip";
+import {
+  MEMBER_STATE_LIST,
+  MEMBER_STATE_TEXT,
+} from "../../constant/member";
+import {
+  TICKET_TYPE_LIST,
+  TICKET_TYPE_TEXT,
+} from "../../constant/ticket";
 import { useLoadingStore } from "../../store/loading";
+import { useManagerStore } from "../../store/manager";
+import { useMemberStore } from "../../store/member";
+import type {
+  SearchOrderbyType,
+  SearchSortType,
+} from "../../type/common";
+import type { MemberStateType } from "../../type/member";
+import type {
+  TicketFormatType,
+  TicketLessonType,
+} from "../../type/ticket";
 import AddModal from "./component/AddModal";
 import Card from "./component/Card";
 import TableHeader from "./component/TableHeader";
@@ -100,111 +113,31 @@ const TableHeaderBar = styled(Grid)`
 `;
 
 function MemberIndex() {
-  const tmpList: {
-    id: string;
-    name: string;
-    phone: string;
-    gender: MemberGenderType;
-    state: MemberStateType;
-    manager: string;
-    ticket: string;
-    targetDate: string;
-    startDt: string;
-    endDt: string;
-    remainDay: number;
-    remainCount: number;
-  }[] = [
-    {
-      id: "user id",
-      name: "홍길동",
-      phone: "010-1234-1234",
-      gender: "MALE",
-      state: "WAIT",
-      manager: "이윤형",
-      ticket: "🟧 [정규/개인] 주 1 회 | 총 4 회",
-      targetDate: "화, 목",
-      startDt: "2026-12-31",
-      endDt: "2026-12-31",
-      remainDay: 30,
-      remainCount: 4,
-    },
-    {
-      id: "user id",
-      name: "홍길동",
-      phone: "010-1234-1234",
-      gender: "MALE",
-      state: "EXIT",
-      manager: "이윤형",
-      ticket: "⬛ [쿠폰/그룹] 주 1 회 | 총 4 회",
-      targetDate: "화, 목",
-      startDt: "2026-12-31",
-      endDt: "2026-12-31",
-      remainDay: 30,
-      remainCount: 4,
-    },
-    {
-      id: "user id",
-      name: "홍길동",
-      phone: "010-1234-1234",
-      gender: "FEMALE",
-      state: "PEND",
-      manager: "이윤형",
-      ticket: "🟧 [정규/그룹] 주 1 회 | 총 4 회",
-      targetDate: "화, 목",
-      startDt: "2026-12-31",
-      endDt: "2026-12-31",
-      remainDay: 30,
-      remainCount: 4,
-    },
-  ];
-
   const { testLoading } = useLoadingStore();
-
-  const MEMBER_STATE_LIST: MemberStateType[] = [
-    "ALL",
-    "PEND",
-    "NEW",
-    "RENEW",
-    "WAIT",
-    "EXIT",
-  ];
-
-  const MANAGER_LIST: { id: string; name: string }[] = [
-    {
-      id: "manager id1",
-      name: "이윤형",
-    },
-    {
-      id: "manager id2",
-      name: "유진욱",
-    },
-    {
-      id: "manager id3",
-      name: "니지카",
-    },
-  ];
-
-  const TICKET_TYPE_LIST: TicketType[] = [
-    "REGULAR_PRIVATE",
-    "REGULAR_GROUP",
-    "COUPON_PRIVATE",
-    "COUPON_GROUP",
-  ];
+  const {
+    count,
+    searchCount,
+    memberList,
+    setSearchCondition,
+    searchMemberList,
+  } = useMemberStore(
+    useShallow((state) => ({
+      count: state.count,
+      searchCount: state.searchCount,
+      memberList: state.memberList,
+      setSearchCondition: state.setSearchCondition,
+      searchMemberList: state.searchMemberList,
+    })),
+  );
+  const { managerList, getManagerList } = useManagerStore(
+    useShallow((state) => ({
+      managerList: state.managerList,
+      getManagerList: state.getManagerList,
+    })),
+  );
 
   const [isShowAddModal, setisShowAddModal] =
     useState(false);
-  const [orderBy, setOrderBy] =
-    useState<OrderByType>("NAME");
-  const [sortType, setSortType] = useState<SortType>(null);
-  const [filterState, setFilterState] =
-    useState<MemberStateType>("ALL");
-  const [filterManager, setFilterManager] = useState<{
-    id: string;
-    name: string;
-  } | null>(null);
-  const [filterTicket, setFilterTicket] =
-    useState<TicketType | null>(null);
-  const [page, setPage] = useState(1);
   const [isShowStateTip, setIsShowStateTip] =
     useState(false);
   const [isShowManagerTip, setIsShowManagerTip] =
@@ -212,17 +145,70 @@ function MemberIndex() {
   const [isShowTicketTip, setIsShowTicketTip] =
     useState(false);
 
+  const [searchName, setSearchName] = useState("");
+  const [orderBy, setOrderBy] =
+    useState<SearchOrderbyType>("NAME");
+  const [sortType, setSortType] =
+    useState<SearchSortType>(null);
+  const [filterState, setFilterState] =
+    useState<MemberStateType>("ALL");
+  const [filterManager, setFilterManager] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+  const [filterTicket, setFilterTicket] = useState<
+    string | null
+  >(null);
+  const [pageDirection, setPageDirection] =
+    useState("NEXT");
+  const [page, setPage] = useState(1);
+
+  function changeInput(e: ChangeEvent<HTMLInputElement>) {
+    const newInput = e.target.value;
+    setSearchName(newInput);
+  }
+
+  function clickSearch() {
+    const name = searchName === "" ? null : searchName;
+    const mid = filterManager?.id ?? "ALL";
+    const lastId =
+      memberList?.length && memberList.length === 20
+        ? (memberList[memberList.length - 1].id ?? null)
+        : null;
+    const format =
+      filterTicket === null
+        ? "ALL"
+        : (filterTicket.split("_")[0] as TicketFormatType);
+    const lesson =
+      filterTicket === null
+        ? "ALL"
+        : (filterTicket.split("_")[1] as TicketLessonType);
+
+    setSearchCondition(
+      name,
+      filterState,
+      mid,
+      lastId,
+      pageDirection,
+      format,
+      lesson,
+    );
+
+    searchMemberList();
+  }
+
   function clickAdd() {
     setisShowAddModal(true);
   }
 
   function clickNext() {
-    if (page === 100) {
+    if (memberList && memberList.length < 20) {
       return;
     }
 
-    testLoading();
+    setPageDirection("NEXT");
     setPage((prev) => (prev += 1));
+    clickSearch();
   }
 
   function clickPrev() {
@@ -230,8 +216,9 @@ function MemberIndex() {
       return;
     }
 
-    testLoading();
+    setPageDirection("PREV");
     setPage((prev) => (prev -= 1));
+    clickSearch();
   }
 
   function clickOpenTip(filter: string) {
@@ -283,7 +270,7 @@ function MemberIndex() {
     clickCloseTip();
   }
 
-  function clickFilterTicket(ticket: TicketType | null) {
+  function clickFilterTicket(ticket: string | null) {
     setFilterTicket(ticket);
     clickCloseTip();
   }
@@ -296,7 +283,7 @@ function MemberIndex() {
     clickClose();
   }
 
-  function handleSort(key: OrderByType) {
+  function handleSort(key: SearchOrderbyType) {
     testLoading();
 
     if (orderBy === key) {
@@ -314,8 +301,14 @@ function MemberIndex() {
   }
 
   useEffect(() => {
-    testLoading();
+    searchMemberList();
   }, []);
+
+  useEffect(() => {
+    if (!managerList) {
+      getManagerList();
+    }
+  }, [managerList]);
 
   return (
     <Container>
@@ -324,7 +317,7 @@ function MemberIndex() {
           <Text $align="left">
             총 회원
             <InnerText $color={COLOR.PRIMARY}>
-              500
+              {count}
             </InnerText>
             명
           </Text>
@@ -343,6 +336,9 @@ function MemberIndex() {
             color={COLOR.GREY}
             $bgColor={COLOR.WHITE}
             placeholder="회원 검색"
+            onClick={clickSearch}
+            value={searchName}
+            onChange={changeInput}
           />
 
           <CTooltip.Position>
@@ -350,7 +346,7 @@ function MemberIndex() {
               <CButton.Border
                 onClick={() => clickOpenTip("STATE")}
               >
-                상태▸ {MEMBER_STATE[filterState]}
+                상태▸ {MEMBER_STATE_TEXT[filterState]}
               </CButton.Border>
               {isShowStateTip && (
                 <CTooltip.Content>
@@ -368,7 +364,7 @@ function MemberIndex() {
                               clickFilterState(state)
                             }
                           >
-                            {MEMBER_STATE[state]}
+                            {MEMBER_STATE_TEXT[state]}
                           </CButton.Toggle>
                         ),
                       )}
@@ -390,7 +386,7 @@ function MemberIndex() {
                 담당자▸{" "}
                 {filterManager === null
                   ? "전체"
-                  : MANAGER_LIST.find(
+                  : managerList?.find(
                       (manager) =>
                         manager.id === filterManager.id,
                     )?.name}
@@ -408,7 +404,7 @@ function MemberIndex() {
                       >
                         전체
                       </CButton.Toggle>
-                      {MANAGER_LIST.map(
+                      {managerList?.map(
                         (manager, index) => (
                           <CButton.Toggle
                             key={index}
@@ -417,7 +413,10 @@ function MemberIndex() {
                               manager.id
                             }
                             onClick={() =>
-                              clickFilterManager(manager)
+                              clickFilterManager({
+                                id: manager.id ?? "",
+                                name: manager.name ?? "",
+                              })
                             }
                           >
                             {manager.name}
@@ -443,7 +442,7 @@ function MemberIndex() {
                 회원권▸{" "}
                 {filterTicket === null
                   ? "전체"
-                  : TICKET_TYPE[filterTicket]}
+                  : TICKET_TYPE_TEXT[filterTicket]}
               </CButton.Border>
               {isShowTicketTip && (
                 <CTooltip.Content>
@@ -469,7 +468,7 @@ function MemberIndex() {
                               clickFilterTicket(ticket)
                             }
                           >
-                            {TICKET_TYPE[ticket]}
+                            dev
                           </CButton.Toggle>
                         ),
                       )}
@@ -490,7 +489,7 @@ function MemberIndex() {
 
         <ToolBar>
           <Text $align="left" $size={FONTSIZE.S}>
-            검색 결과 300 명
+            검색 결과 {searchCount} 명
           </Text>
           <PageBar>
             <CButton.Normal
@@ -501,9 +500,16 @@ function MemberIndex() {
             </CButton.Normal>
             <Text $size={FONTSIZE.S}>
               <InnerText>{page}</InnerText>/
-              <InnerText>100</InnerText>
+              <InnerText>
+                {Math.ceil(searchCount / 20)}
+              </InnerText>
             </Text>
-            <CButton.Normal onClick={clickNext}>
+            <CButton.Normal
+              onClick={clickNext}
+              disabled={
+                Math.ceil(searchCount / 20) === page
+              }
+            >
               다음▶️
             </CButton.Normal>
           </PageBar>
@@ -550,9 +556,9 @@ function MemberIndex() {
             <TableHeader label="담당자" disabled={true} />
           </TableHeaderBar>
 
-          {tmpList.length > 0 ? (
-            tmpList.map((data, index) => (
-              <Card data={data} key={index}></Card>
+          {memberList?.length ? (
+            memberList.map((data, index) => (
+              <Card data={data} key={index} />
             ))
           ) : (
             <CEmpty>⚠️ 등록된 회원이 없습니다.</CEmpty>

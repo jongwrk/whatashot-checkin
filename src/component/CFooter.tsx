@@ -81,7 +81,7 @@ function CFooter({
             (신사동 629-20) 지하 1층
           </Info>
           <Info>
-            대표: 이윤형 | 사업자등록번호: [000-00-00000]
+            대표: 이윤형 | 사업자등록번호: [877-04-03569]
           </Info>
           <Info>문의: fanlisa0719@gmail.com</Info>
           <Info>

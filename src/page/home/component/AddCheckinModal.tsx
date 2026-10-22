@@ -6,16 +6,16 @@ import {
   RightPanel,
   Text,
 } from "../../../common/common.style";
-import { GENDER_TEXT } from "../../../common/constant";
 import { COLOR, WIDTH } from "../../../common/theme";
-import type { MemberGenderType } from "../../../common/type";
 import CBadge from "../../../component/CBadge";
 import CButton from "../../../component/CButton";
 import CCard from "../../../component/CCard";
 import CEmpty from "../../../component/CEmpty";
 import CModal from "../../../component/CModal";
 import CSearch from "../../../component/CSearch";
+import { GENDER_TEXT } from "../../../constant/common";
 import { useLoadingStore } from "../../../store/loading";
+import type { GenderType } from "../../../type/common";
 
 function AddCheckinModal({
   onCancel,
@@ -124,7 +124,7 @@ function AddCheckinModal({
                 phone,
               }: {
                 id: string;
-                gender: MemberGenderType;
+                gender: GenderType;
                 name: string;
                 phone: string;
               },

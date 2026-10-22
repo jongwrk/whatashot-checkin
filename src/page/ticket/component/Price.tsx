@@ -9,6 +9,7 @@ import {
 import { COLOR } from "../../../common/theme";
 import CButton from "../../../component/CButton";
 import { CInput } from "../../../component/CInput";
+import type { IPrice } from "../../../model/ticket";
 
 const Delete = styled(CButton.Normal)`
   min-width: 0;
@@ -20,11 +21,7 @@ function Price({
   onChange,
   onClick,
 }: {
-  data: {
-    id: string;
-    name: string;
-    price: number;
-  };
+  data: IPrice;
   onChange: (price: string) => void;
   onClick: () => void;
 }) {
@@ -39,7 +36,7 @@ function Price({
       <Grid $column="3fr 1fr">
         <CInput
           name="price"
-          value={data.price.toLocaleString()}
+          value={data.price?.toLocaleString() ?? 0}
           $borderColor={COLOR.LIGHT}
           $textAlign="center"
           required

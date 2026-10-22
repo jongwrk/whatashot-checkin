@@ -61,10 +61,12 @@ const HTitle = styled(Title)`
 
 function CHeader({
   isAuth = true,
+  clickProfile,
   clickNotice,
   onSearch,
 }: {
   isAuth?: boolean;
+  clickProfile: () => void;
   clickNotice: () => void;
   onSearch: (keyword: string) => void;
 }) {
@@ -134,7 +136,12 @@ function CHeader({
           />
         )}
       </TitleBar>
-      {isAuth && <CGNB clickNotice={clickNotice} />}
+      {isAuth && (
+        <CGNB
+          clickNotice={clickNotice}
+          clickProfile={clickProfile}
+        />
+      )}
     </Container>
   );
 }

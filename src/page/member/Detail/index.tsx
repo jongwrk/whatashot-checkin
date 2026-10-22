@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import styled, { css } from "styled-components";
+import { useShallow } from "zustand/shallow";
 //
 import {
   Container,
@@ -15,18 +16,17 @@ import {
   RADIUS,
   SPACING,
 } from "../../../common/theme";
-import type {
-  CheckinActionType,
-  MemberGenderType,
-  TicketStateType,
-} from "../../../common/type";
 import CButton from "../../../component/CButton";
 import CDropdown, {
   type CDropdownOption,
 } from "../../../component/CDropdown";
 import CEmpty from "../../../component/CEmpty";
 import DeleteConfirmModal from "../../../component/DeleteConfirmModal";
-import { useLoadingStore } from "../../../store/loading";
+import ResultAlert from "../../../component/ResultAlert";
+import { useMemberStore } from "../../../store/member";
+import type { CheckinActionType } from "../../../type/checkin";
+import type { GenderType } from "../../../type/common";
+import type { TicketStateType } from "../../../type/ticket";
 import Info from "../component/Info";
 import TableHeader from "../component/TableHeader";
 import HistoryCard from "./component/HistoryCard";
@@ -42,7 +42,7 @@ const Accordion = styled.div`
   padding: ${SPACING.L};
 `;
 
-const Title = styled(Text)`
+const Title = styled(Text)<{ $isFixed?: boolean }>`
   font-size: ${FONTSIZE.M};
 
   span {
@@ -51,11 +51,12 @@ const Title = styled(Text)`
     opacity: 0.8;
   }
 
-  cursor: pointer;
+  cursor: ${({ $isFixed }) =>
+    $isFixed ? "auto" : "pointer"};
 
   ${Hover(css`
     span {
-      opacity: 0.7;
+      opacity: 0.5;
     }
   `)}
 `;
@@ -74,9 +75,10 @@ const Top = styled(Grid)`
   justify-content: end;
 `;
 
-const Inner = styled.div`
+const Inner = styled.div<{ $isOpen?: boolean }>`
   display: flex;
-  overflow: hidden;
+  overflow: ${({ $isOpen }) =>
+    $isOpen ? "visible" : "hidden"};
   flex-direction: column;
   gap: ${SPACING.L};
 `;
@@ -92,10 +94,38 @@ const TableHeaderBar = styled.div<{ $column?: string }>`
 `;
 
 function MemberDetail() {
+  const nav = useNavigate();
+  const { id } = useParams();
+
+  const {
+    memberInfo,
+    memberTicketList,
+    memberHistoryList,
+    getMemberInfo,
+    getMemberTicketList,
+    getMemberHistoryList,
+    setMemberInfo,
+    clearMemberInfo,
+  } = useMemberStore(
+    useShallow((state) => ({
+      memberInfo: state.memberInfo,
+      memberTicketList: state.memberTicketList,
+      memberHistoryList: state.memberHistoryList,
+      getMemberInfo: state.getMemberInfo,
+      getMemberTicketList: state.getMemberTicketList,
+      getMemberHistoryList: state.getMemberHistoryList,
+      setMemberInfo: state.setMemberInfo,
+      clearMemberInfo: state.clearMemberInfo,
+    })),
+  );
+
+  const [memberInfoData, setMemberInfoData] =
+    useState(memberInfo);
+
   const tmp: {
     id: string;
     name: string;
-    gender: MemberGenderType;
+    gender: GenderType;
     phone: string;
     memo: string;
     manager: string;
@@ -265,26 +295,13 @@ function MemberDetail() {
     },
   ];
 
-  const nav = useNavigate();
-  // const { id } = useParams();
-  const { testLoading } = useLoadingStore();
-
   function clickBack() {
-    if (window.history.length > 1) {
-      nav(-1);
-    } else {
-      nav("/member", { replace: true });
-    }
+    nav("/member", { replace: true });
   }
 
   /// accordion
-  const [isOpenInfo, setIsOpenInfo] = useState(true);
   const [isOpenTicket, setIsOpenTicket] = useState(false);
   const [isOpenHistory, setIsOpenHistory] = useState(false);
-
-  function clickOpenInfo() {
-    setIsOpenInfo((prev) => !prev);
-  }
 
   function clickOpenTicket() {
     setIsOpenTicket((prev) => !prev);
@@ -307,14 +324,74 @@ function MemberDetail() {
     isShowEditHistoryModal,
     setIsShowEditHistoryModal,
   ] = useState(false);
+  const [isShowAlert, setIsShowAlert] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
 
   const [ticketIndex, setTicketIndex] =
     useState<number>(-1);
   const [historyIndex, setHistoryIndex] =
     useState<number>(-1);
 
+  function validMemberInfo() {
+    if (
+      !memberInfoData?.name ||
+      memberInfoData.name.includes(" ")
+    ) {
+      setAlertMessage(
+        "이름은 공백을 포함하거나 입력할 수 없습니다.",
+      );
+      return false;
+    }
+
+    if (
+      !memberInfoData.phone ||
+      memberInfoData.phone.includes(" ")
+    ) {
+      setAlertMessage(
+        "연락처는 공백을 포함하거나 입력할 수 없습니다.",
+      );
+      return false;
+    }
+
+    if (memberInfoData.phone.length < 13) {
+      setAlertMessage("연락처 형식이 옳바르지 않습니다.");
+      return false;
+    }
+
+    if (!memberInfo?.gender) {
+      setAlertMessage("성별을 지정하세요.");
+      return false;
+    }
+
+    if (!memberInfo.mid) {
+      setAlertMessage("담당자를 지정하세요.");
+      return false;
+    }
+
+    return true;
+  }
+
   function clickSave() {
-    testLoading();
+    const isValid = validMemberInfo();
+    if (!isValid) {
+      setIsShowAlert(true);
+      return;
+    }
+
+    setMemberInfo(
+      memberInfoData?.id!,
+      memberInfoData?.name!,
+      memberInfoData?.phone!,
+      memberInfoData?.mid!,
+      memberInfoData?.gender!,
+      memberInfoData?.memo!,
+      memberInfoData?.targetDayList!,
+    );
+  }
+
+  function clickCloseAlert() {
+    setIsShowAlert(false);
+    setAlertMessage("");
   }
 
   function clickDelete() {
@@ -325,8 +402,12 @@ function MemberDetail() {
     setIsShowDeleteConfirm(false);
   }
 
-  function clickDeleteConfirm() {
-    testLoading();
+  async function clickDeleteConfirm() {
+    if (!memberInfo) {
+      return;
+    }
+
+    // await setMemberInfo();
     closeDeleteConfirm();
   }
 
@@ -366,13 +447,6 @@ function MemberDetail() {
     setHistoryIndex(-1);
   }
 
-  // const [ticketList, setTicketList] = useState(
-  //   tmp.ticketList,
-  // );
-  // const [checkinHistory, setCheckinHistory] = useState(
-  //   tmp.checkinHistory,
-  // );
-
   const [historyFilter, setHistoryFilter] = useState(
     HISTORY_FILTER[1],
   );
@@ -384,9 +458,15 @@ function MemberDetail() {
   }
 
   useEffect(() => {
-    testLoading();
-    // id값으로 member detail 조회해야함
-  }, []);
+    if (!id) {
+      nav(-1);
+      return;
+    }
+
+    if (!memberInfo) {
+      getMemberInfo(id);
+    }
+  }, [id]);
 
   return (
     <Container>
@@ -396,12 +476,11 @@ function MemberDetail() {
         </CButton.Normal>
 
         <Accordion>
-          <Title $align="left" onClick={clickOpenInfo}>
-            기본정보
-            <span>{isOpenInfo ? "닫기🔼" : "보기🔽"}</span>
+          <Title $align="left" $isFixed>
+            📌 기본정보
           </Title>
-          <Content $isOpen={isOpenInfo}>
-            <Inner>
+          <Content $isOpen>
+            <Inner $isOpen>
               <Top>
                 <CButton.Border
                   $align="right"
@@ -422,14 +501,8 @@ function MemberDetail() {
               </Top>
 
               <Info
-                data={{
-                  name: tmp.name,
-                  gender: tmp.gender,
-                  phone: tmp.phone,
-                  memo: tmp.memo,
-                  manager: tmp.manager,
-                  targetDayList: tmp.targetDayList,
-                }}
+                data={memberInfoData}
+                setData={setMemberInfoData}
               />
             </Inner>
           </Content>
@@ -437,7 +510,7 @@ function MemberDetail() {
 
         <Accordion>
           <Title $align="left" onClick={clickOpenTicket}>
-            회원권 ({tmp.ticketList.length} 개)
+            🪪 회원권 ({memberTicketList?.length ?? "0"} 개)
             <span>
               {isOpenTicket ? "닫기🔼" : "보기🔽"}
             </span>
@@ -453,7 +526,7 @@ function MemberDetail() {
                 </CButton.Normal>
               </Top>
 
-              {tmp.ticketList.length ? (
+              {memberTicketList?.length ? (
                 <Grid>
                   <TableHeaderBar $column="2fr 2fr 1fr 1fr">
                     <TableHeader
@@ -480,7 +553,7 @@ function MemberDetail() {
                     />
                   </TableHeaderBar>
 
-                  {tmp.ticketList.map((data, index) => (
+                  {memberTicketList?.map((data, index) => (
                     <TicketCard
                       key={index}
                       data={data}
@@ -499,7 +572,7 @@ function MemberDetail() {
 
         <Accordion>
           <Title $align="left" onClick={clickOpenHistory}>
-            출석 ({tmp.checkinHistory.length} 개)
+            📅 출석 ({tmp.checkinHistory.length} 개)
             <span>
               {isOpenHistory ? "닫기🔼" : "보기🔽"}
             </span>
@@ -613,6 +686,18 @@ function MemberDetail() {
           mode="EDIT"
           data={tmp.checkinHistory[historyIndex]}
           onClose={closeEditHistory}
+        />
+      )}
+
+      {isShowAlert && (
+        <ResultAlert
+          title="회원 정보 수정"
+          onClick={clickCloseAlert}
+          children={
+            <Grid>
+              <Text>{alertMessage}</Text>
+            </Grid>
+          }
         />
       )}
     </Container>

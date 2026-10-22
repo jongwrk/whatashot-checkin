@@ -14,14 +14,13 @@ import MemberIndex from "../page/member";
 import MemberDetail from "../page/member/Detail";
 import SalesIndex from "../page/sales";
 import TicketIndex from "../page/ticket";
+import { useAuthStore } from "../store/auth";
 
 const checkAuth = async () => {
   // check authentication logic
-  // const isAuth = await checkAuth();
-  const isAuth = true;
+  const isAuth = useAuthStore.getState().user;
 
   if (!isAuth) {
-    // if (isAuth) {
     return redirect("/signin");
   }
 

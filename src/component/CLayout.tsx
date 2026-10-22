@@ -7,9 +7,8 @@ import {
   Panel,
   Text,
 } from "../common/common.style";
-import { GENDER_TEXT } from "../common/constant";
 import { COLOR, WIDTH } from "../common/theme";
-import type { MemberGenderType } from "../common/type";
+import type { GenderType } from "../type/common";
 import CBadge from "./CBadge";
 import CButton from "./CButton";
 import CCard from "./CCard";
@@ -17,6 +16,7 @@ import CFooter from "./CFooter";
 import CHeader from "./CHeader";
 import CModal from "./CModal";
 import NoticeAlert from "./NoticeAlert";
+import ProfileModal from "./ProfileModal";
 
 const Conatiner = styled.div`
   display: grid;
@@ -29,7 +29,7 @@ function CLayout({ isAuth = true }: { isAuth?: boolean }) {
   const tmpResultList: {
     id: string;
     name: string;
-    gender: MemberGenderType;
+    gender: GenderType;
     phone: string;
     targetDate: string;
   }[] = [
@@ -52,6 +52,7 @@ function CLayout({ isAuth = true }: { isAuth?: boolean }) {
   const nav = useNavigate();
 
   const [isShowSearch, setIsShowSearch] = useState(false);
+  const [isShowProfile, setIsShowProfile] = useState(false);
   const [isShowNotice, setIsShowNotice] = useState(
     isAuth && true,
   );
@@ -59,7 +60,7 @@ function CLayout({ isAuth = true }: { isAuth?: boolean }) {
     {
       id: string;
       name: string;
-      gender: MemberGenderType;
+      gender: GenderType;
       phone: string;
       targetDate: string;
     }[]
@@ -88,6 +89,10 @@ function CLayout({ isAuth = true }: { isAuth?: boolean }) {
     nav(`/member/detail/${id}`, { replace: true });
   }
 
+  function handleProfile() {
+    setIsShowProfile(true);
+  }
+
   function handleNotice() {
     setIsShowNotice(true);
   }
@@ -101,10 +106,15 @@ function CLayout({ isAuth = true }: { isAuth?: boolean }) {
     setIsShowNotice(false);
   }
 
+  function clickCloseProfile() {
+    setIsShowProfile(false);
+  }
+
   return (
     <Conatiner>
       <CHeader
         isAuth={isAuth}
+        clickProfile={handleProfile}
         clickNotice={handleNotice}
         onSearch={handleSeacrh}
       />
@@ -150,6 +160,11 @@ function CLayout({ isAuth = true }: { isAuth?: boolean }) {
       )}
       {isShowNotice && (
         <NoticeAlert onClick={clickCloseNotice} />
+      )}
+      {isShowProfile && (
+        <ProfileModal
+          onClick={clickCloseProfile}
+        ></ProfileModal>
       )}
       <CFooter />
     </Conatiner>

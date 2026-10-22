@@ -1,11 +1,12 @@
 import styled from "styled-components";
+//
 import { Panel, Text } from "../../../common/common.style";
-import { GENDER_TEXT } from "../../../common/constant";
 import { COLOR, DEVICE } from "../../../common/theme";
-import type { MemberGenderType } from "../../../common/type";
 import CBadge from "../../../component/CBadge";
 import CButton from "../../../component/CButton";
 import CCard from "../../../component/CCard";
+import { GENDER_TEXT } from "../../../constant/common";
+import type { ITodayCheckin } from "../../../model/home";
 import { useLoadingStore } from "../../../store/loading";
 
 const CardPanel = styled(Panel)`
@@ -14,20 +15,7 @@ const CardPanel = styled(Panel)`
   }
 `;
 
-function CheckinCard({
-  data,
-}: {
-  data: {
-    gender: MemberGenderType;
-    name: string;
-    phone: string;
-    ticket: string;
-    remainCount: number;
-    startDt: string;
-    endDt: string;
-    isCheckined: boolean;
-  };
-}) {
+function CheckinCard({ data }: { data: ITodayCheckin }) {
   const { testLoading } = useLoadingStore();
 
   function clickRevert() {
@@ -47,18 +35,18 @@ function CheckinCard({
       <CardPanel>
         <Text $align="left" $isMobile>
           {data.name}
-          <CBadge>{GENDER_TEXT[data.gender]}</CBadge>
+          <CBadge>{GENDER_TEXT[data.gender ?? ""]}</CBadge>
         </Text>
         <Text $align="left">{data.phone}</Text>
       </CardPanel>
-      <Text>{data.ticket}</Text>
-      <CardPanel>
+      {/* <Text>{data.ticket}</Text> */}
+      {/* <CardPanel>
         <Text>{data.startDt}</Text>
         <Text>~{data.endDt}</Text>
-      </CardPanel>
-      <Text>잔여 {data.remainCount}회</Text>
+      </CardPanel> */}
+      {/* <Text>잔여 {data.remainCount}회</Text> */}
 
-      {data.isCheckined ? (
+      {data.state === "CHECKIN" ? (
         <CButton.Border
           $borderColor={COLOR.GREY}
           $color={COLOR.DANGER}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 //
+import { useShallow } from "zustand/shallow";
 import {
   Container,
   Content,
@@ -8,45 +9,33 @@ import {
   Text,
   Top,
 } from "../../common/common.style";
-import { COLOR } from "../../common/theme";
-import type { MemberGenderType } from "../../common/type";
+import { COLOR, FONTSIZE } from "../../common/theme";
 import CButton from "../../component/CButton";
 import CEmpty from "../../component/CEmpty";
-import { useLoadingStore } from "../../store/loading";
+import ResultAlert from "../../component/ResultAlert";
+import type { IManager } from "../../model/manager";
+import { useManagerStore } from "../../store/manager";
+import type { GenderType } from "../../type/common";
 import ActiveConfirmModal from "./component/ActiveConfirmModal";
 import AddModal from "./component/AddModal";
 import Card from "./component/Card";
-import ResetAlert from "./component/ResetAlert";
-import ResultAlert from "./component/ResultAlert";
 
 function ManagerIndex() {
-  const tmpList: {
-    id: string;
-    gender: MemberGenderType;
-    name: string;
-    phone: string;
-    email: string;
-    isAccountBlock: boolean;
-  }[] = [
-    {
-      id: "manager id",
-      name: "홍길동",
-      gender: "MALE",
-      phone: "010-1234-1234",
-      email: "user@mail.com",
-      isAccountBlock: true,
-    },
-    {
-      id: "manager id",
-      name: "홍길동",
-      gender: "FEMALE",
-      phone: "010-1234-1234",
-      email: "user@mail.com",
-      isAccountBlock: false,
-    },
-  ];
-
-  const { testLoading } = useLoadingStore();
+  const {
+    managerList,
+    getManagerList,
+    setManager,
+    addManager,
+    resetManager,
+  } = useManagerStore(
+    useShallow((state) => ({
+      managerList: state.managerList,
+      getManagerList: state.getManagerList,
+      setManager: state.setManager,
+      addManager: state.addManager,
+      resetManager: state.resetManager,
+    })),
+  );
 
   const [isShowAddModal, setIsShowAddModal] =
     useState(false);
@@ -56,14 +45,10 @@ function ManagerIndex() {
     useState(false);
   const [isShowActiveConfirm, setIsShowActiveConfirm] =
     useState(false);
-  const [selectManager, setSelectManager] = useState<{
-    id: string;
-    gender: MemberGenderType;
-    name: string;
-    phone: string;
-    email: string;
-    isAccountBlock: boolean;
-  } | null>(null);
+  const [selectManager, setSelectManager] =
+    useState<IManager | null>(null);
+  const [newManagerId, setNewManagerId] = useState("");
+  const [newManagerPw, setNewManagerPw] = useState("");
 
   function clickAdd() {
     setIsShowAddModal(true);
@@ -72,6 +57,9 @@ function ManagerIndex() {
   function clickClose() {
     if (isShowAddModal) {
       setIsShowAddModal(false);
+
+      setNewManagerId("");
+      setNewManagerPw("");
       return;
     }
 
@@ -91,53 +79,84 @@ function ManagerIndex() {
     }
   }
 
-  function clickReset(id: string) {
-    setIsShowResetAlert(true);
+  async function clickReset(manager: IManager) {
+    if (!manager?.email) {
+      return;
+    }
 
-    console.log(id);
-    /// call api
+    await resetManager(manager.email!);
+    setIsShowResetAlert(true);
   }
 
-  function clickActive(manager: {
-    id: string;
-    gender: MemberGenderType;
-    name: string;
-    phone: string;
-    email: string;
-    isAccountBlock: boolean;
-  }) {
+  function clickActive(manager: IManager) {
     setSelectManager(manager);
     setIsShowActiveConfirm(true);
   }
 
   function clickConfirm() {
-    testLoading();
     clickClose();
+
+    if (!selectManager?.id) {
+      /// 선택된 매니저가 없는 경우 return
+      return;
+    }
+
+    setManager(selectManager.id!, !selectManager.isActive);
   }
 
-  async function clickSubmit() {
+  async function clickSubmit(
+    name: string,
+    phone: string,
+    gender: GenderType,
+    email: string,
+  ) {
+    if (
+      !name ||
+      !phone ||
+      phone.length < 13 ||
+      !gender ||
+      !email
+    ) {
+      return;
+    }
+
+    console.log(name, phone, gender, email);
     clickClose();
 
-    testLoading();
+    const tempPassword = await addManager(
+      name,
+      phone,
+      email,
+      gender,
+    );
+
+    setNewManagerId(email);
+    setNewManagerPw(tempPassword);
 
     setisShowResultModal(true);
   }
 
   useEffect(() => {
-    testLoading();
-  }, []);
+    if (!managerList) {
+      getManagerList();
+    }
+  }, [managerList]);
 
   return (
     <Container>
       <Content>
         <Top $column="1fr 1fr">
-          <Text $align="left">
-            총 직원{" "}
-            <InnerText $color={COLOR.PRIMARY}>
-              {tmpList.length}
-            </InnerText>
-            명{" "}
-          </Text>
+          {managerList?.length ? (
+            <Text $align="left">
+              총 직원{" "}
+              <InnerText $color={COLOR.PRIMARY}>
+                {managerList?.length}
+              </InnerText>
+              명{" "}
+            </Text>
+          ) : (
+            <div></div>
+          )}
 
           <CButton.Normal
             $align="right"
@@ -149,13 +168,13 @@ function ManagerIndex() {
           </CButton.Normal>
         </Top>
 
-        {tmpList.length > 0 ? (
+        {managerList?.length ? (
           <Grid>
-            {tmpList.map((data, index) => (
+            {managerList.map((data, index) => (
               <Card
                 data={data}
                 key={index}
-                clickReset={() => clickReset(data.id)}
+                clickReset={() => clickReset(data)}
                 clickActive={() => clickActive(data)}
               />
             ))}
@@ -165,7 +184,31 @@ function ManagerIndex() {
         )}
       </Content>
       {isShowResetAlert && (
-        <ResetAlert onClose={clickClose} />
+        <ResultAlert
+          title="비밀번호 초기화"
+          children={
+            <>
+              <Grid>
+                <Text>
+                  비밀번호 초기화 링크를 발송했습니다.
+                </Text>
+                <Text>
+                  <InnerText $color={COLOR.PRIMARY}>
+                    메일함을 확인
+                  </InnerText>
+                  하세요.
+                </Text>
+                <br />
+                <Text $size={FONTSIZE.S}>
+                  💡 비밀번호를 변경하기 전까지
+                  <br />
+                  해당 계정은 사용할 수 없습니다.
+                </Text>
+              </Grid>
+            </>
+          }
+          onClick={clickClose}
+        />
       )}
 
       {isShowActiveConfirm && (
@@ -184,7 +227,29 @@ function ManagerIndex() {
       )}
 
       {isShowResultModal && (
-        <ResultAlert onClick={clickClose} />
+        <ResultAlert
+          title="신규 직원 등록"
+          children={
+            <>
+              <Grid $column="1fr 1fr">
+                <Text>아이디 </Text>
+                <Text $align="left">{newManagerId}</Text>
+                <Text>비밀번호</Text>
+                <Text $align="left">{newManagerPw}</Text>
+              </Grid>
+
+              <Text $size={FONTSIZE.S}>
+                💡 임시 비밀번호로 생성한 계정이므로
+                <br />
+                <InnerText $color={COLOR.PRIMARY}>
+                  "초기화"
+                </InnerText>
+                버튼을 눌러 링크를 전달하세요.
+              </Text>
+            </>
+          }
+          onClick={clickClose}
+        />
       )}
     </Container>
   );

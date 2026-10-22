@@ -7,13 +7,13 @@ import {
   Text,
 } from "../../../../common/common.style";
 import { COLOR, WIDTH } from "../../../../common/theme";
-import type { CheckinActionType } from "../../../../common/type";
 import CButton from "../../../../component/CButton";
 import CCalendar from "../../../../component/CCalendar";
 import CDropdown from "../../../../component/CDropdown";
 import CModal from "../../../../component/CModal";
 import CTooltip from "../../../../component/CTooltip";
 import { useLoadingStore } from "../../../../store/loading";
+import type { CheckinActionType } from "../../../../type/checkin";
 
 function HistoryModal({
   mode,

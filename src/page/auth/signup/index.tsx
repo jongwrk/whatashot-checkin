@@ -1,19 +1,22 @@
 import { useState, type ChangeEvent } from "react";
 import styled from "styled-components";
 //
+import { useNavigate } from "react-router-dom";
 import {
   Grid,
   HiddenRadio,
   Text,
 } from "../../../common/common.style";
-import { GENDER_LIST } from "../../../common/constant";
 import { COLOR } from "../../../common/theme";
+import { formatPhone } from "../../../common/util";
 import CButton from "../../../component/CButton";
 import { CInput } from "../../../component/CInput";
 import CRadio from "../../../component/CRadio";
 import PrivacyModal from "../../../component/PrivacyModal";
 import TermsModal from "../../../component/TermsModal";
-import { useLoadingStore } from "../../../store/loading";
+import { GENDER_LIST } from "../../../constant/common";
+import { useAuthStore } from "../../../store/auth";
+import type { GenderType } from "../../../type/common";
 import { Container } from "../auth.style";
 
 const AgreeCheck = styled.label<{ $isAgree: boolean }>`
@@ -30,9 +33,12 @@ const AgreeCheck = styled.label<{ $isAgree: boolean }>`
 `;
 
 function AuthSignup() {
-  const { testLoading } = useLoadingStore();
+  const signup = useAuthStore((state) => state.signup);
+  const nav = useNavigate();
 
-  const [gender, setGender] = useState("MALE");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [gender, setGender] = useState<GenderType>("MALE");
   const [isShowPrivacy, setIsShowPrivacy] = useState(false);
   const [isShowTerms, setIsShowTerms] = useState(false);
   const [isAgreePrivacy, setIsAgreePrivacy] =
@@ -40,16 +46,29 @@ function AuthSignup() {
   const [isAgreeTerms, setIsAgreeTerms] = useState(false);
 
   function changeGender(e: ChangeEvent<HTMLInputElement>) {
-    const newValue = e.target.value;
+    const newValue = e.target.value as GenderType;
     setGender(newValue);
   }
 
-  function clickSubmit() {
-    console.log("click button ", gender);
-    console.log("privacy ", isAgreePrivacy);
-    console.log("terms ", isAgreeTerms);
+  async function clickSubmit() {
+    if (!name) {
+      return;
+    }
 
-    testLoading();
+    if (!phone || phone.length < 13) {
+      return;
+    }
+
+    if (!isAgreePrivacy) {
+      return;
+    }
+
+    if (!isAgreeTerms) {
+      return;
+    }
+
+    await signup(name, phone, gender);
+    nav("/signup", { replace: true });
   }
 
   function clickPrivacy() {
@@ -68,9 +87,21 @@ function AuthSignup() {
       setIsAgreeTerms(true);
       setIsShowTerms(false);
     }
+  }
 
-    console.log(isAgreePrivacy);
-    console.log(isAgreeTerms);
+  function changeInputName(
+    e: ChangeEvent<HTMLInputElement>,
+  ) {
+    const newValue = e.target.value;
+    setName(newValue);
+  }
+
+  function changeInputPhone(
+    e: ChangeEvent<HTMLInputElement>,
+  ) {
+    const newValue = e.target.value;
+    const formatted = formatPhone(newValue);
+    setPhone(formatted);
   }
 
   return (
@@ -85,16 +116,21 @@ function AuthSignup() {
       </Text>
       <Grid>
         <CInput
-          name="username"
-          autoComplete="name"
+          name="name"
           placeholder="이름을 입력하세요."
           required
+          value={name}
+          onChange={changeInputName}
+          maxLength={50}
         />
         <CInput
           name="phone"
           autoComplete="phone"
           placeholder="핸드폰 번호를 입력하세요."
           required
+          value={phone}
+          onChange={changeInputPhone}
+          maxLength={13}
         />
         <CRadio
           name="gender"

@@ -1,9 +1,10 @@
 import { transparentize } from "polished";
+//
 import { Text } from "../../../../common/common.style";
-import { CHECKIN_ACTION } from "../../../../common/constant";
 import { COLOR } from "../../../../common/theme";
-import type { CheckinActionType } from "../../../../common/type";
 import CCard from "../../../../component/CCard";
+import { CHECKIN_ACTION_TEXT } from "../../../../constant/checkin";
+import type { CheckinActionType } from "../../../../type/checkin";
 
 function HistoryCard({
   data,
@@ -30,7 +31,7 @@ function HistoryCard({
       <Text $align="left">{data.cdt}</Text>
       <Text $align="left">{data.time}</Text>
       <Text>{data.manager}</Text>
-      <Text>{CHECKIN_ACTION[data.action]}</Text>
+      <Text>{CHECKIN_ACTION_TEXT[data.action]}</Text>
     </CCard.Click>
   );
 }

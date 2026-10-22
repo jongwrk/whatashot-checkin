@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import styled, { css } from "styled-components";
+//
 import { Grid, Hover, Text } from "../common/common.style";
 import {
   COLOR,
@@ -8,6 +9,10 @@ import {
   HEIGHT,
   SPACING,
 } from "../common/theme";
+import { GENDER_TEXT } from "../constant/common";
+import { MANAGER_ROLE_TEXT } from "../constant/manager";
+import { useAuthStore } from "../store/auth";
+import { useHomeStore } from "../store/home";
 import CButton from "./CButton";
 
 export const MenuBar = styled.div`
@@ -59,17 +64,27 @@ const Menu = styled.div<{
   }
 `;
 
+const Profile = styled.div`
+  cursor: pointer;
+`;
+
 function CGNB({
+  clickProfile,
   clickNotice,
 }: {
+  clickProfile: () => void;
   clickNotice: () => void;
 }) {
   const nav = useNavigate();
   const location = useLocation();
   const currentPath = location.pathname;
+  const info = useAuthStore((state) => state.info);
+  const homeData = useHomeStore((state) => state.homeData);
 
   // userRole이 CEO | ENGINNER 인지 연산
-  const [isAdmin, _] = useState(true);
+  const [isAdmin, _] = useState(
+    info?.permission === "ADMIN",
+  );
 
   function clickMenu(path: string) {
     nav(path, { replace: true });
@@ -77,7 +92,13 @@ function CGNB({
 
   return (
     <MenuBar>
-      <Text $align="left">👤이윤형 대표</Text>
+      <Profile onClick={clickProfile}>
+        <Text $align="left">
+          {GENDER_TEXT[info?.gender ?? ""]}
+          {info?.name ?? "UNKNOWN"} (
+          {MANAGER_ROLE_TEXT[info?.role ?? ""]})
+        </Text>
+      </Profile>
 
       <Grid
         $column={isAdmin ? "repeat(5, 1fr)" : "1fr 1fr"}
@@ -121,7 +142,10 @@ function CGNB({
       </Grid>
 
       <CButton.Normal $align="right" onClick={clickNotice}>
-        알림🔔🔕
+        알림{" "}
+        {homeData?.todayLastMemberList?.length
+          ? "🔔"
+          : "🔕"}
       </CButton.Normal>
     </MenuBar>
   );

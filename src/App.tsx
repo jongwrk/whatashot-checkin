@@ -9,7 +9,11 @@ import { useEffect } from "react";
 import { COLOR, DEVICE, FONTSIZE } from "./common/theme";
 import CLoading from "./component/CLoading";
 import router from "./router";
+import { useAuthStore } from "./store/auth";
+import { useHomeStore } from "./store/home";
 import { useLoadingStore } from "./store/loading";
+import { useManagerStore } from "./store/manager";
+import { useTicketStore } from "./store/ticket";
 
 const GlobalStyle = createGlobalStyle`
   ${reset}
@@ -64,10 +68,28 @@ const Content = styled.main`
 `;
 
 function App() {
-  const { isLoading, testLoading } = useLoadingStore();
+  const { isLoading } = useLoadingStore();
+  const initAuth = useAuthStore((state) => state.initAuth);
+  const initHome = useHomeStore((state) => state.initHome);
+  const initManger = useManagerStore(
+    (state) => state.initManager,
+  );
+  const initTicket = useTicketStore(
+    (state) => state.initTicket,
+  );
 
   useEffect(() => {
-    testLoading();
+    // 앱이 처음 마운트될 때 리스너 실행
+    const unsubscribe = initAuth();
+
+    // 언마운트 시 리스너 해제 (메모리 누수 방지)
+    return () => unsubscribe();
+  }, [initAuth]);
+
+  useEffect(() => {
+    initHome();
+    initManger();
+    initTicket();
   }, []);
 
   return (

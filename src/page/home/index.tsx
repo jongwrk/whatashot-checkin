@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 //
+import { useShallow } from "zustand/shallow";
 import {
   Container,
   Content,
@@ -9,55 +10,21 @@ import {
   Top,
 } from "../../common/common.style";
 import { COLOR } from "../../common/theme";
+import { convDateTime } from "../../common/util";
 import CButton from "../../component/CButton";
 import CEmpty from "../../component/CEmpty";
+import { useHomeStore } from "../../store/home";
 import { useLoadingStore } from "../../store/loading";
 import AddCheckinModal from "./component/AddCheckinModal";
 import CheckinCard from "./component/CheckinCard";
 
 function HomeIndex() {
-  const tmpList: any[] = [
-    {
-      gender: "FEMALE",
-      name: "김김김",
-      phone: "010-1234-1234",
-      ticket: "🟧[정규/개인] 주 2회 | 총 8회",
-      remainCount: 8,
-      startDt: "2026-01-01",
-      endDt: "2026-12-31",
-      isCheckined: true,
-    },
-    {
-      gender: "MALE",
-      name: "김김김",
-      phone: "010-1234-1234",
-      ticket: "⬛[쿠폰/개인] 주 2회 | 총 8회",
-      remainCount: 8,
-      startDt: "2026-01-01",
-      endDt: "2026-12-31",
-      isCheckined: false,
-    },
-    {
-      gender: "FEMALE",
-      name: "김김김",
-      phone: "010-1234-1234",
-      ticket: "🟧[정규/그룹] 주 2회 | 총 8회",
-      remainCount: 8,
-      startDt: "2026-01-01",
-      endDt: "2026-12-31",
-      isCheckined: true,
-    },
-    {
-      gender: "MALE",
-      name: "김김김",
-      phone: "010-1234-1234",
-      ticket: "⬛[쿠폰/개인] 주 2회 | 총 8회",
-      remainCount: 8,
-      startDt: "2026-01-01",
-      endDt: "2026-12-31",
-      isCheckined: false,
-    },
-  ];
+  const { homeData, getHomeData } = useHomeStore(
+    useShallow((state) => ({
+      homeData: state.homeData,
+      getHomeData: state.getHomeData,
+    })),
+  );
 
   const { testLoading } = useLoadingStore();
 
@@ -81,23 +48,31 @@ function HomeIndex() {
   }
 
   useEffect(() => {
-    testLoading();
-  }, []);
-
-  useEffect(() => {
-    testLoading();
-  }, []);
+    if (!homeData) {
+      getHomeData();
+    }
+  }, [homeData]);
 
   return (
     <Container>
       <Content>
         <Top $column="repeat(3, 1fr)">
           <Text $align="left">
-            출석{" "}
-            <InnerText $color={COLOR.PRIMARY}>8</InnerText>{" "}
-            / 10 명{" "}
+            {homeData?.todayCheckinList?.length ? (
+              <InnerText>
+                출석{" "}
+                {
+                  homeData?.todayCheckinList?.filter(
+                    (e) => e.state === "CHECKIN",
+                  ).length
+                }{" "}
+                / {homeData?.todayCheckinList?.length}
+              </InnerText>
+            ) : (
+              ""
+            )}
           </Text>
-          <Text>오늘 | 2026-01-01</Text>
+          <Text>오늘 | {convDateTime(new Date())}</Text>
           <CButton.Normal
             $align="right"
             $color={COLOR.WHITE}
@@ -108,10 +83,10 @@ function HomeIndex() {
           </CButton.Normal>
         </Top>
 
-        {tmpList.length > 0 ? (
+        {homeData?.todayCheckinList?.length ? (
           <Grid>
-            {tmpList.map((data, index) => (
-              <CheckinCard key={index} data={data} />
+            {homeData.todayCheckinList.map((data) => (
+              <CheckinCard key={data.id} data={data} />
             ))}
           </Grid>
         ) : (

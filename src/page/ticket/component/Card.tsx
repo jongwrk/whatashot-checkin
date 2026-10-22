@@ -1,5 +1,5 @@
 import styled, { css } from "styled-components";
-import type { ITicketInfo } from "..";
+//
 import {
   Grid,
   Hover,
@@ -11,6 +11,11 @@ import {
   RADIUS,
   SPACING,
 } from "../../../common/theme";
+import {
+  TICKET_FORMAT_TEXT,
+  TICKET_LESSON_TEXT,
+} from "../../../constant/ticket";
+import type { ITicket } from "../../../model/ticket";
 
 const Container = styled.div`
   overflow: hidden;
@@ -37,34 +42,39 @@ function Card({
   data,
   onClick,
 }: {
-  data: ITicketInfo;
+  data: ITicket;
   onClick: () => void;
 }) {
   return (
     <Container onClick={onClick}>
       <Label
         $bgColor={
-          data.isRegular ? COLOR.PRIMARY : COLOR.GREY
+          data.format === "REGULAR"
+            ? COLOR.PRIMARY
+            : COLOR.GREY
         }
       />
       <Content>
         <Grid>
           <Text $align="center">
-            {`[${data.isRegular ? "정규" : "쿠폰"}/${data.isGroup ? "그룹" : "개인"}]`}
+            {TICKET_FORMAT_TEXT[data.format ?? ""]}/
+            {TICKET_LESSON_TEXT[data.lesson ?? ""]}
           </Text>
           <Text $align="center">
             {data.price?.toLocaleString()} 원
           </Text>
           <br />
           <Text>
-            주 {data.weeklyCount} 회 | 총 {data.totalCount}{" "}
-            회
+            {data.format === "REGULAR"
+              ? `주 ${data.weeklyCount}`
+              : `월 ${data.monthlyCount}`}{" "}
+            회 | 총 {data.totalCount} 회
           </Text>
-          <Text>유효기간 {data.expire} 일</Text>
+          <Text>유효기간 {data.duration} 일</Text>
           <br />
-          {data.managerList?.length ? (
+          {data.priceList?.length ? (
             <Text>
-              가격 설정 {data.managerList.length} 건
+              가격 설정 {data.priceList.length} 건
             </Text>
           ) : (
             <Text>기본가 적용</Text>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 //
+import { useShallow } from "zustand/shallow";
 import {
   Container,
   Content,
@@ -11,246 +12,38 @@ import {
 import { COLOR } from "../../common/theme";
 import CButton from "../../component/CButton";
 import CEmpty from "../../component/CEmpty";
-import { useLoadingStore } from "../../store/loading";
+import ResultAlert from "../../component/ResultAlert";
+import { RESPONSE_MESSAGE } from "../../constant/response";
+import type { ITicket } from "../../model/ticket";
+import { useTicketStore } from "../../store/ticket";
 import Card from "./component/Card";
 import EditModal from "./component/EditModal";
 
-export interface ITicketInfo {
-  id?: string;
-  isRegular?: boolean;
-  isGroup?: boolean;
-  weeklyCount?: number;
-  monthlyCount?: number;
-  totalCount?: number;
-  expire?: number;
-  price?: number;
-  managerList?: IManagerPrice[];
-}
-
-export interface IManagerPrice {
-  id: string;
-  name: string;
-  price: number;
-}
-
 function TicketIndex() {
-  const tmpList: ITicketInfo[] = [
-    {
-      id: "ticket id1",
-      isRegular: true,
-      isGroup: true,
-      price: 300000,
-      weeklyCount: 1,
-      monthlyCount: 4,
-      totalCount: 4,
-      expire: 30,
-      managerList: [
-        {
-          id: "manager id1",
-          name: "이윤형",
-          price: 310000,
-        },
-        {
-          id: "manager id2",
-          name: "유진욱",
-          price: 320000,
-        },
-        {
-          id: "manager id3",
-          name: "니지카",
-          price: 330000,
-        },
-      ],
-    },
-    {
-      id: "ticket id2",
-      isRegular: false,
-      isGroup: false,
-      price: 350000,
-      weeklyCount: 0,
-      monthlyCount: 10,
-      totalCount: 10,
-      expire: 90,
-      managerList: [
-        {
-          id: "manager id1",
-          name: "이윤형",
-          price: 400000,
-        },
-      ],
-    },
-    {
-      id: "ticket id3",
-      isRegular: true,
-      isGroup: true,
-      price: 300000,
-      weeklyCount: 1,
-      monthlyCount: 0,
-      totalCount: 4,
-      expire: 30,
-      managerList: [
-        {
-          id: "manager id1",
-          name: "이윤형",
-          price: 310000,
-        },
-        {
-          id: "manager id2",
-          name: "유진욱",
-          price: 320000,
-        },
-        {
-          id: "manager id3",
-          name: "니지카",
-          price: 330000,
-        },
-      ],
-    },
-    {
-      id: "ticket id4",
-      isRegular: false,
-      isGroup: true,
-      price: 350000,
-      weeklyCount: 3,
-      totalCount: 12,
-      expire: 90,
-      managerList: [
-        {
-          id: "manager id1",
-          name: "이윤형",
-          price: 400000,
-        },
-      ],
-    },
-    {
-      id: "ticket id5",
-      isRegular: true,
-      isGroup: false,
-      price: 300000,
-      weeklyCount: 1,
-      monthlyCount: 4,
-      totalCount: 4,
-      expire: 30,
-      managerList: [
-        {
-          id: "manager id1",
-          name: "이윤형",
-          price: 310000,
-        },
-        {
-          id: "manager id2",
-          name: "유진욱",
-          price: 320000,
-        },
-        {
-          id: "manager id3",
-          name: "니지카",
-          price: 330000,
-        },
-      ],
-    },
-    {
-      id: "ticket id6",
-      isRegular: false,
-      isGroup: false,
-      price: 350000,
-      weeklyCount: 3,
-      monthlyCount: 4,
-      totalCount: 12,
-      expire: 90,
-      managerList: [],
-    },
-    {
-      id: "ticket id7",
-      isRegular: true,
-      price: 300000,
-      weeklyCount: 1,
-      monthlyCount: 4,
-      totalCount: 4,
-      expire: 30,
-      managerList: [
-        {
-          id: "manager id1",
-          name: "이윤형",
-          price: 310000,
-        },
-        {
-          id: "manager id2",
-          name: "유진욱",
-          price: 320000,
-        },
-        {
-          id: "manager id3",
-          name: "니지카",
-          price: 330000,
-        },
-      ],
-    },
-    {
-      id: "ticket id8",
-      isRegular: false,
-      price: 350000,
-      weeklyCount: 3,
-      totalCount: 12,
-      expire: 90,
-      managerList: [
-        {
-          id: "manager id1",
-          name: "이윤형",
-          price: 400000,
-        },
-      ],
-    },
-    {
-      id: "ticket id9",
-      isRegular: true,
-      price: 300000,
-      weeklyCount: 1,
-      monthlyCount: 4,
-      totalCount: 4,
-      expire: 30,
-      managerList: [
-        {
-          id: "manager id1",
-          name: "이윤형",
-          price: 310000,
-        },
-        {
-          id: "manager id2",
-          name: "유진욱",
-          price: 320000,
-        },
-        {
-          id: "manager id3",
-          name: "니지카",
-          price: 330000,
-        },
-      ],
-    },
-    {
-      id: "ticket id10",
-      isRegular: false,
-      price: 350000,
-      weeklyCount: 3,
-      totalCount: 12,
-      expire: 90,
-      managerList: [
-        {
-          id: "manager id1",
-          name: "이윤형",
-          price: 400000,
-        },
-      ],
-    },
-  ];
-
-  const { testLoading } = useLoadingStore();
+  const {
+    ticketList,
+    getTicketList,
+    addTicket,
+    setTicket,
+    delTicket,
+  } = useTicketStore(
+    useShallow((state) => ({
+      ticketList: state.ticketList,
+      getTicketList: state.getTicketList,
+      addTicket: state.addTicket,
+      setTicket: state.setTicket,
+      delTicket: state.delTicket,
+    })),
+  );
 
   const [isShowAddModal, setIsShowAddModal] =
     useState(false);
   const [isShowDetailModal, setIsShowDetailModal] =
     useState(false);
+  const [isShowResultAlert, setIsShowResultAlert] =
+    useState(false);
   const [selected, setSelected] = useState(0);
+  const [resMessage, setResMessage] = useState("");
 
   function clickAdd() {
     setIsShowAddModal(true);
@@ -262,29 +55,169 @@ function TicketIndex() {
   }
 
   function clickClose() {
+    if (isShowResultAlert) {
+      setIsShowResultAlert(false);
+      setResMessage("");
+      return;
+    }
+
     if (isShowAddModal) {
       setIsShowAddModal(false);
+      return;
     }
 
     if (isShowDetailModal) {
       setIsShowDetailModal(false);
+      return;
     }
   }
 
+  function validTicket(ticketInfo: ITicket) {
+    if (ticketInfo.format === "") {
+      setResMessage("회원권 종류(정규/쿠폰)를 선택하세요.");
+      setIsShowResultAlert(true);
+      return false;
+    }
+
+    if (ticketInfo.lesson === "") {
+      setResMessage("회원권 유형(개인/그룹)을 선택하세요.");
+      setIsShowResultAlert(true);
+      return false;
+    }
+
+    if (!ticketInfo.price || ticketInfo.price! <= 0) {
+      setResMessage("회원권 가격을 입력하세요.");
+      setIsShowResultAlert(true);
+      return false;
+    }
+
+    if (
+      ticketInfo.format === "REGULAR" &&
+      ticketInfo.weeklyCount! <= 0
+    ) {
+      setResMessage("회원권 주간 횟수를 선택하세요.");
+      setIsShowResultAlert(true);
+      return false;
+    }
+
+    if (
+      ticketInfo.format === "COUPON" &&
+      ticketInfo.monthlyCount! <= 0
+    ) {
+      setResMessage("회원권 주간 횟수를 선택하세요.");
+      setIsShowResultAlert(true);
+      return false;
+    }
+
+    if (
+      !ticketInfo.totalCount ||
+      ticketInfo.totalCount <= 0
+    ) {
+      setResMessage(
+        "회원권 총 횟수는 자동 계산 됩니다.\n주/월간 횟수와 유효기간을 설정하세요.",
+      );
+      setIsShowResultAlert(true);
+      return false;
+    }
+
+    return true;
+  }
+
+  async function handleAddTicket(ticketInfo: ITicket) {
+    const isValid = validTicket(ticketInfo);
+    if (!isValid) {
+      return;
+    }
+
+    const code = await addTicket(
+      ticketInfo.format,
+      ticketInfo.lesson,
+      ticketInfo.price,
+      ticketInfo.weeklyCount,
+      ticketInfo.monthlyCount,
+      ticketInfo.totalCount,
+      ticketInfo.duration,
+      ticketInfo.priceList,
+    );
+
+    if (code === 200) {
+      clickClose();
+      return;
+    }
+
+    setResMessage(RESPONSE_MESSAGE[code!]);
+    setIsShowResultAlert(true);
+  }
+
+  async function handleSetTicket(ticketInfo: ITicket) {
+    const isValid = validTicket(ticketInfo);
+    if (!isValid) {
+      return;
+    }
+
+    const code = await setTicket(
+      ticketInfo.id,
+      ticketInfo.format,
+      ticketInfo.lesson,
+      ticketInfo.price,
+      ticketInfo.weeklyCount,
+      ticketInfo.monthlyCount,
+      ticketInfo.totalCount,
+      ticketInfo.duration,
+      ticketInfo.priceList,
+    );
+
+    if (code === 200) {
+      clickClose();
+      return;
+    }
+
+    setResMessage(RESPONSE_MESSAGE[code ?? 500]);
+    setIsShowResultAlert(true);
+  }
+
+  async function handleDelTicket(tid?: string) {
+    if (!tid) {
+      setResMessage(
+        "회원권 ID 오류, 관리자에게 문의하세요.",
+      );
+      setIsShowResultAlert(true);
+      return;
+    }
+
+    const code = await delTicket(tid);
+
+    if (code === 200) {
+      clickClose();
+      return;
+    }
+
+    setResMessage(RESPONSE_MESSAGE[code ?? 500]);
+    setIsShowResultAlert(true);
+  }
+
   useEffect(() => {
-    testLoading();
-  }, []);
+    if (!ticketList) {
+      getTicketList();
+    }
+  }, [ticketList]);
 
   return (
     <Container>
       <Content>
         <Top>
           <Text $align="left">
-            총 회원권{" "}
-            <InnerText $color={COLOR.PRIMARY}>
-              {tmpList.length}
-            </InnerText>
-            개
+            {ticketList?.length ? (
+              <>
+                총 회원권{" "}
+                <InnerText $color={COLOR.PRIMARY}>
+                  {ticketList?.length}
+                </InnerText>
+                개
+              </>
+            ) : (
+              ""
+            )}
           </Text>
           <CButton.Normal
             $align="right"
@@ -296,9 +229,9 @@ function TicketIndex() {
           </CButton.Normal>
         </Top>
 
-        {tmpList.length > 0 ? (
+        {ticketList?.length ? (
           <Grid $column="repeat(4, 1fr)" $mobile="1fr 1fr">
-            {tmpList.map((data, index) => (
+            {ticketList.map((data, index) => (
               <Card
                 key={index}
                 data={data}
@@ -314,13 +247,31 @@ function TicketIndex() {
       {isShowDetailModal && (
         <EditModal
           mode="EDIT"
+          onSave={handleSetTicket}
+          onDelete={handleDelTicket}
           onClose={clickClose}
-          data={tmpList[selected]}
+          data={ticketList![selected] ?? undefined}
         />
       )}
 
       {isShowAddModal && (
-        <EditModal mode="ADD" onClose={clickClose} />
+        <EditModal
+          mode="ADD"
+          onAdd={handleAddTicket}
+          onClose={clickClose}
+        />
+      )}
+
+      {isShowResultAlert && (
+        <ResultAlert
+          title="회원권 등록"
+          children={
+            <Grid>
+              <Text>{resMessage}</Text>
+            </Grid>
+          }
+          onClick={clickClose}
+        />
       )}
     </Container>
   );

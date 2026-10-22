@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export interface ILoadingStore {
+interface ILoadingStore {
   isLoading: boolean;
   showLoading: () => void;
   hideLoading: () => void;

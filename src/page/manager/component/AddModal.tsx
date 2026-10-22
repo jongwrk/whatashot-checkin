@@ -7,25 +7,65 @@ import {
   RightPanel,
   Row,
 } from "../../../common/common.style";
-import { GENDER_LIST } from "../../../common/constant";
 import { COLOR, WIDTH } from "../../../common/theme";
+import { formatPhone } from "../../../common/util";
 import CButton from "../../../component/CButton";
 import { CInput } from "../../../component/CInput";
 import CModal from "../../../component/CModal";
 import CRadio from "../../../component/CRadio";
+import { GENDER_LIST } from "../../../constant/common";
+import type { GenderType } from "../../../type/common";
 
 function AddModal({
   onCancel,
   onSubmit,
 }: {
   onCancel: () => void;
-  onSubmit: () => void;
+  onSubmit: (
+    name: string,
+    phone: string,
+    gender: GenderType,
+    email: string,
+  ) => Promise<void>;
 }) {
-  const [gender, setGender] = useState("MALE");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [gender, setGender] = useState<GenderType>("MALE");
+  const [email, setEmail] = useState("");
+
+  function changeInputName(
+    e: ChangeEvent<HTMLInputElement>,
+  ) {
+    const newValue = e.target.value;
+    setName(newValue);
+  }
+
+  function changeInputPhone(
+    e: ChangeEvent<HTMLInputElement>,
+  ) {
+    const newValue = e.target.value;
+    const formatted = formatPhone(newValue);
+    setPhone(formatted);
+  }
 
   function changeGender(e: ChangeEvent<HTMLInputElement>) {
+    const newValue = e.target.value as GenderType;
+    setGender(newValue ?? "MALE");
+  }
+
+  function changeInputEmail(
+    e: ChangeEvent<HTMLInputElement>,
+  ) {
     const newValue = e.target.value;
-    setGender(newValue);
+    setEmail(newValue);
+  }
+
+  function keydownEnter(
+    e: React.KeyboardEvent<HTMLInputElement>,
+  ) {
+    if (e.key === "Enter") {
+      onSubmit(name, phone, gender, email);
+    }
   }
 
   return (
@@ -39,6 +79,9 @@ function AddModal({
               placeholder="이름을 입력하세요."
               $borderColor={COLOR.LIGHT}
               required
+              maxLength={50}
+              value={name}
+              onChange={changeInputName}
             />
           </Row>
           <Row>
@@ -47,6 +90,9 @@ function AddModal({
               placeholder="연락처를 입력하세요."
               $borderColor={COLOR.LIGHT}
               required
+              maxLength={13}
+              value={phone}
+              onChange={changeInputPhone}
             />
           </Row>
           <Row>
@@ -61,10 +107,14 @@ function AddModal({
           <Row>
             <InputLabel>아이디</InputLabel>
             <CInput
+              maxLength={50}
               type="email"
-              placeholder="아이디를 입력하세요."
+              placeholder="아이디(이메일 주소)를 입력하세요."
               required
               $borderColor={COLOR.LIGHT}
+              value={email}
+              onChange={changeInputEmail}
+              onKeyDown={keydownEnter}
             />
           </Row>
         </Grid>
@@ -80,7 +130,9 @@ function AddModal({
         <CButton.Normal
           $bgColor={COLOR.PRIMARY}
           $color={COLOR.WHITE}
-          onClick={onSubmit}
+          onClick={() =>
+            onSubmit(name, phone, gender, email)
+          }
         >
           등록
         </CButton.Normal>

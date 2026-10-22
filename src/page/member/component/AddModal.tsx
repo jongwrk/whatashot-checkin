@@ -16,8 +16,8 @@ function AddModal({
 }) {
   return (
     <CModal title="신규 회원 등록">
-      <Content>
-        <Info />
+      <Content $overflow="visible">
+        <Info data={null} />
       </Content>
 
       <RightPanel>

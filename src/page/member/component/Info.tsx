@@ -1,5 +1,7 @@
-import { useState, type ChangeEvent } from "react";
+import { useEffect, type ChangeEvent } from "react";
 import styled from "styled-components";
+//
+import { useShallow } from "zustand/shallow";
 import {
   Grid,
   InputLabel,
@@ -7,21 +9,26 @@ import {
   StackPanel,
 } from "../../../common/common.style";
 import {
-  DAY_TEXT,
-  GENDER_LIST,
-} from "../../../common/constant";
-import {
   DEVICE,
   RADIUS,
   SPACING,
 } from "../../../common/theme";
-import type { DayType } from "../../../common/type";
-import CDropdown, {
-  type CDropdownOption,
-} from "../../../component/CDropdown";
+import { formatPhone } from "../../../common/util";
+import CDropdown from "../../../component/CDropdown";
 import { CInput } from "../../../component/CInput";
 import CRadio from "../../../component/CRadio";
 import CToggle from "../../../component/CToggle";
+import {
+  DAY_LIST,
+  DAY_TEXT,
+  GENDER_LIST,
+} from "../../../constant/common";
+import type { IMember } from "../../../model/member";
+import { useManagerStore } from "../../../store/manager";
+import type {
+  DayType,
+  GenderType,
+} from "../../../type/common";
 
 const HalfGrid = styled.div`
   display: grid;
@@ -59,68 +66,70 @@ const Memo = styled.textarea`
 
 function Info({
   data,
+  setData,
 }: {
-  data?: {
-    name: string;
-    gender: string;
-    phone: string;
-    memo: string;
-    manager: string;
-    targetDayList: string[];
-  };
+  data: IMember | null;
+  setData: (data: IMember | null) => void;
 }) {
-  const DAY_LIST: DayType[] = [
-    "MON",
-    "TUE",
-    "WED",
-    "THU",
-    "FRI",
-    "SAT",
-    "SUN",
-  ];
+  const { managerList, getManagerList } = useManagerStore(
+    useShallow((state) => ({
+      managerList: state.managerList,
+      getManagerList: state.getManagerList,
+    })),
+  );
 
-  const [name, setName] = useState(data?.name ?? "");
-  const [gender, setGender] = useState(
-    data?.gender ?? "MALE",
-  );
-  const [phone, setPhone] = useState(data?.phone ?? "");
-  const [memo, setMemo] = useState(data?.memo ?? "");
-  const [manager, setManager] =
-    useState<CDropdownOption | null>({
-      id: "manager id",
-      label: data?.manager ?? "",
-    });
-  const [targetDayList, setTargetDayList] = useState(
-    data?.targetDayList ?? [],
-  );
+  const name = data?.name;
+  const gender = data?.gender;
+  const phone = data?.phone ?? "-";
+  const memo = data?.memo ?? "";
+  const manager = {
+    id: data?.mid ?? "",
+    label:
+      managerList?.find(
+        (manager) => manager.id === data?.mid,
+      )?.name ?? "-",
+  };
+  const targetDayList = data?.targetDayList;
 
   function inputName(e: ChangeEvent<HTMLInputElement>) {
     const newValue = e.target.value;
-    setName(newValue);
+    setData({ ...data!, name: newValue });
   }
 
   function changeGender(e: ChangeEvent<HTMLInputElement>) {
-    const newValue = e.target.value;
-    setGender(newValue);
+    const newValue = e.target.value as GenderType;
+    setData({ ...data!, gender: newValue });
   }
 
   function inputMemo(e: ChangeEvent<HTMLTextAreaElement>) {
     const newValue = e.target.value;
-    setMemo(newValue);
+    setData({ ...data!, memo: newValue });
   }
 
   function inputPhone(e: ChangeEvent<HTMLInputElement>) {
     const newValue = e.target.value;
-    setPhone(newValue);
+    const formatted = formatPhone(newValue);
+    setData({ ...data!, phone: formatted });
   }
 
   function handleToggle(value: string) {
-    setTargetDayList((prev) =>
-      prev.includes(value)
-        ? prev.filter((e) => e !== value)
-        : [...prev, value],
-    );
+    let newList = [];
+    if (data?.targetDayList?.includes(value as DayType)) {
+      newList = data.targetDayList.filter(
+        (e) => e !== value,
+      );
+    } else {
+      newList = [...data?.targetDayList!, value as DayType];
+    }
+
+    setData({ ...data!, targetDayList: newList });
   }
+
+  useEffect(() => {
+    if (!managerList) {
+      getManagerList();
+    }
+  }, [managerList]);
 
   return (
     <HalfGrid>
@@ -162,16 +171,22 @@ function Info({
             value={phone}
             onChange={inputPhone}
             placeholder="연락처를 입력하세요."
+            maxLength={13}
           />
         </Row>
         <Row>
           <InputLabel>담당자</InputLabel>
           <CDropdown
             selectedValue={manager}
-            onSelect={() => {
-              setManager(null);
+            onSelect={({ id }) => {
+              setData({ ...data!, mid: id });
             }}
-            optionList={[]}
+            optionList={
+              managerList?.map((manager) => ({
+                id: manager?.id ?? "",
+                label: manager?.name ?? "",
+              })) ?? []
+            }
           />
         </Row>
         <Row>
@@ -182,7 +197,7 @@ function Info({
                 key={index}
                 label={DAY_TEXT[day]}
                 value={day}
-                selected={targetDayList.includes(day)}
+                selected={targetDayList!.includes(day)}
                 onClick={handleToggle}
               />
             ))}

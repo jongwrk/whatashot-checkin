@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { ITicketInfo } from "..";
 import {
   Grid,
   RightPanel,
@@ -7,56 +6,38 @@ import {
 import { COLOR } from "../../../common/theme";
 import CButton from "../../../component/CButton";
 import CModal from "../../../component/CModal";
-import { useLoadingStore } from "../../../store/loading";
+import type { ITicket } from "../../../model/ticket";
 import Info from "./Info";
 
 function EditModal({
   mode,
   data,
+  onAdd,
+  onSave,
+  onDelete,
   onClose,
 }: {
   mode: string;
-  data?: ITicketInfo;
+  data?: ITicket;
+  onAdd?: (ticketInfo: ITicket) => void;
+  onSave?: (ticketInfo: ITicket) => void;
+  onDelete?: (tid?: string) => void;
   onClose: () => void;
 }) {
-  const { testLoading } = useLoadingStore();
-
-  const [ticketInfo, setTicketInfo] = useState<ITicketInfo>(
-    data ?? {
-      isRegular: true,
-      isGroup: false,
-      price: 240000,
-      weeklyCount: 1,
-      totalCount: 4,
-      managerList: [],
-    },
+  const [ticketInfo, setTicketInfo] = useState<ITicket>(
+    mode === "ADD"
+      ? {
+          format: "REGULAR",
+          lesson: "PRIVATE",
+          price: 240000,
+          weeklyCount: 1,
+          monthlyCount: 0,
+          totalCount: 4,
+          duration: 30,
+          priceList: [],
+        }
+      : data!,
   );
-
-  function clickSave() {
-    testLoading();
-
-    /// call api
-    console.log(ticketInfo);
-
-    onClose();
-  }
-
-  function clickAdd() {
-    testLoading();
-
-    /// call api
-    console.log(ticketInfo);
-
-    onClose();
-  }
-
-  function clickDelete() {
-    testLoading();
-
-    /// call api
-
-    onClose();
-  }
 
   return (
     <CModal title="회원권 상세 정보">
@@ -72,7 +53,7 @@ function EditModal({
           <CButton.Normal
             $bgColor={COLOR.PRIMARY}
             $color={COLOR.WHITE}
-            onClick={clickAdd}
+            onClick={() => onAdd!(ticketInfo)}
           >
             등록
           </CButton.Normal>
@@ -83,7 +64,7 @@ function EditModal({
             $color={COLOR.DANGER}
             $borderColor={COLOR.GREY}
             $align="left"
-            onClick={clickDelete}
+            onClick={() => onDelete!(ticketInfo.id)}
           >
             삭제
           </CButton.Border>
@@ -98,7 +79,7 @@ function EditModal({
             <CButton.Normal
               $bgColor={COLOR.PRIMARY}
               $color={COLOR.WHITE}
-              onClick={clickSave}
+              onClick={() => onSave!(ticketInfo)}
             >
               저장
             </CButton.Normal>

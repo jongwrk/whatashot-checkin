@@ -5,23 +5,16 @@ import {
   Text,
 } from "../../../common/common.style";
 import { COLOR } from "../../../common/theme";
-import type { MemberGenderType } from "../../../common/type";
 import CButton from "../../../component/CButton";
 import CModal from "../../../component/CModal";
+import type { IManager } from "../../../model/manager";
 
 function ActiveConfirmModal({
   data,
   onCancel,
   onConfirm,
 }: {
-  data: {
-    id: string;
-    gender: MemberGenderType;
-    name: string;
-    phone: string;
-    email: string;
-    isAccountBlock: boolean;
-  };
+  data: IManager;
   onCancel: () => void;
   onConfirm: () => void;
 }) {
@@ -30,19 +23,16 @@ function ActiveConfirmModal({
       <Grid>
         <Text>
           현재 "{data.name}" 님의 계정은{" "}
-          {data.isAccountBlock ? "사용 중" : "정지 상태"}{" "}
-          입니다.
+          {data.isActive ? "사용 중" : "정지 상태"} 입니다.
         </Text>
         <Text>
           이 계정을
           <InnerText
             $color={
-              data.isAccountBlock
-                ? COLOR.DANGER
-                : COLOR.SAFE
+              data.isActive ? COLOR.DANGER : COLOR.SAFE
             }
           >
-            {data.isAccountBlock ? "정지" : "사용"}
+            {data.isActive ? "정지" : "사용"}
           </InnerText>
           하시겠습니까?
         </Text>

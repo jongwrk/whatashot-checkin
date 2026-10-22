@@ -1,36 +1,17 @@
 import { Text } from "../../../../common/common.style";
 import {
-  TICKET_STATE,
-  TICKET_STATE_COLOR,
-} from "../../../../common/constant";
-import {
   FONTSIZE,
   SPACING,
 } from "../../../../common/theme";
-import type { TicketStateType } from "../../../../common/type";
-import { convDateTime } from "../../../../common/util";
 import CBadge from "../../../../component/CBadge";
 import CCard from "../../../../component/CCard";
+import type { IMemberTicket } from "../../../../model/member";
 
 function TicketCard({
   data,
   onClick,
 }: {
-  data: {
-    ttid: string;
-    mid: string;
-    manager: string;
-    format: string;
-    lesson: string;
-    weeklyCount: number;
-    monthlyCount: number;
-    totalCount: number;
-    remainCount: number;
-    startDt: Date;
-    endDt: Date;
-    expire: number;
-    state: TicketStateType;
-  };
+  data: IMemberTicket;
   onClick: () => void;
 }) {
   return (
@@ -41,17 +22,18 @@ function TicketCard({
         {data.totalCount} 회
       </Text>
       <Text $align="left">
-        {convDateTime(data.startDt)}
-        <br />~{convDateTime(data.endDt)}
+        {/* {convDateTime(data.startDt)}
+        <br />~{convDateTime(data.endDt)} */}
       </Text>
       <Text>{data.remainCount} 회</Text>
       <Text>
         <CBadge
           $padding={SPACING.S}
           $size={FONTSIZE.M}
-          $color={TICKET_STATE_COLOR[data.state]}
+          // $color={TICKET_STATE_COLOR[data.state]}
         >
-          {TICKET_STATE[data.state]}
+          {/* {TICKET_STATE_TEXT[data.state]} */}
+          ""
         </CBadge>
       </Text>
     </CCard.Click>
