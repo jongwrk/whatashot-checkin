@@ -6,6 +6,7 @@ import styled, {
 import reset from "styled-reset";
 //
 import { useEffect } from "react";
+import { useShallow } from "zustand/shallow";
 import { COLOR, DEVICE, FONTSIZE } from "./common/theme";
 import CLoading from "./component/CLoading";
 import router from "./router";
@@ -69,7 +70,13 @@ const Content = styled.main`
 
 function App() {
   const { isLoading } = useLoadingStore();
-  const initAuth = useAuthStore((state) => state.initAuth);
+
+  const { user, initAuth } = useAuthStore(
+    useShallow((state) => ({
+      user: state.user,
+      initAuth: state.initAuth,
+    })),
+  );
   const initHome = useHomeStore((state) => state.initHome);
   const initManger = useManagerStore(
     (state) => state.initManager,
@@ -87,10 +94,12 @@ function App() {
   }, [initAuth]);
 
   useEffect(() => {
-    initHome();
-    initManger();
-    initTicket();
-  }, []);
+    if (user) {
+      initHome();
+      initManger();
+      initTicket();
+    }
+  }, [user, initHome, initManger, initTicket]);
 
   return (
     <>

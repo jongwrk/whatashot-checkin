@@ -63,7 +63,8 @@ const OptionList = styled.ul`
 `;
 
 const OptionItem = styled.li<{ $isSelected?: boolean }>`
-  padding: ${SPACING.S};
+  padding-inline: ${SPACING.S};
+  padding-block: ${SPACING.XS};
   color: ${COLOR.GREY};
 
   cursor: pointer;

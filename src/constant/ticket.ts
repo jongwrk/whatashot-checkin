@@ -30,6 +30,7 @@ export const TICKET_STATE_TEXT: Record<
   USE: "사용",
   EXPIRE: "만료",
   CLOSE: "소진",
+  "": "",
 };
 
 export const TICKET_STATE_COLOR: Record<
@@ -39,6 +40,7 @@ export const TICKET_STATE_COLOR: Record<
   USE: `${COLOR.SAFE}`,
   EXPIRE: `${COLOR.DANGER}`,
   CLOSE: `${COLOR.GREY}`,
+  "": "",
 };
 
 export const TICKET_TYPE_LIST: string[] = [

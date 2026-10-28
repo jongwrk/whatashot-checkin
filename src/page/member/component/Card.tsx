@@ -1,11 +1,10 @@
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useShallow } from "zustand/shallow";
 //
 import { Panel, Text } from "../../../common/common.style";
-
 import { FONTSIZE, SPACING } from "../../../common/theme";
-
-import { useEffect } from "react";
-import { useShallow } from "zustand/shallow";
+import { convDateTime } from "../../../common/util";
 import CBadge from "../../../component/CBadge";
 import CCard from "../../../component/CCard";
 import {
@@ -86,7 +85,7 @@ function Card({ data }: { data: IMemberSearch }) {
 
       <Text $align="left">
         {data.ticket
-          ? `[${data.ticket?.format}/${data.ticket?.lesson}]`
+          ? `[${data.ticket.format === "REGULAR" ? "🟧 정규" : "⬛ 쿠폰"}/${data.ticket.lesson === "PRIVATE" ? "개인" : "그룹"}] ${data.ticket.format === "REGULAR" ? "주" : "월"} ${data.ticket.format === "REGULAR" ? data.ticket.weeklyCount : data.ticket.monthlyCount}회 | 총 ${data.ticket.totalCount}회`
           : "-"}
         <br />
         {data.targetDayList
@@ -96,9 +95,15 @@ function Card({ data }: { data: IMemberSearch }) {
 
       <Panel>
         <Text $align="left" $isDesktop>
-          {data.ticket ? "" : "-"}
+          {data.ticket && data.ticket.startDt
+            ? `${convDateTime(data.ticket.startDt.toDate())}`
+            : "-"}
         </Text>
-        <Text $align="left" $isDesktop></Text>
+        <Text $align="left" $isDesktop>
+          {data.ticket && data.ticket.endDt
+            ? `~${convDateTime(data.ticket.endDt.toDate())}`
+            : ""}
+        </Text>
       </Panel>
       <Text $isDesktop>
         {data.ticket

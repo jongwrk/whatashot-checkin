@@ -23,10 +23,9 @@ import CDropdown, {
 import CEmpty from "../../../component/CEmpty";
 import DeleteConfirmModal from "../../../component/DeleteConfirmModal";
 import ResultAlert from "../../../component/ResultAlert";
+import { RESPONSE_MESSAGE } from "../../../constant/response";
+import type { IMemberTicket } from "../../../model/member";
 import { useMemberStore } from "../../../store/member";
-import type { CheckinActionType } from "../../../type/checkin";
-import type { GenderType } from "../../../type/common";
-import type { TicketStateType } from "../../../type/ticket";
 import Info from "../component/Info";
 import TableHeader from "../component/TableHeader";
 import HistoryCard from "./component/HistoryCard";
@@ -102,179 +101,29 @@ function MemberDetail() {
     memberTicketList,
     memberHistoryList,
     getMemberInfo,
-    getMemberTicketList,
     getMemberHistoryList,
     setMemberInfo,
-    clearMemberInfo,
+    delMemberInfo,
+    addMemberTicket,
+    setMemberTicket,
+    delMemberTicket,
   } = useMemberStore(
     useShallow((state) => ({
       memberInfo: state.memberInfo,
       memberTicketList: state.memberTicketList,
       memberHistoryList: state.memberHistoryList,
       getMemberInfo: state.getMemberInfo,
-      getMemberTicketList: state.getMemberTicketList,
       getMemberHistoryList: state.getMemberHistoryList,
       setMemberInfo: state.setMemberInfo,
-      clearMemberInfo: state.clearMemberInfo,
+      delMemberInfo: state.delMemberInfo,
+      addMemberTicket: state.addMemberTicket,
+      setMemberTicket: state.setMemberTicket,
+      delMemberTicket: state.delMemberTicket,
     })),
   );
 
   const [memberInfoData, setMemberInfoData] =
     useState(memberInfo);
-
-  const tmp: {
-    id: string;
-    name: string;
-    gender: GenderType;
-    phone: string;
-    memo: string;
-    manager: string;
-    targetDayList: string[];
-    ticketList: {
-      ttid: string;
-      mid: string;
-      manager: string;
-      format: string;
-      lesson: string;
-      weeklyCount: number;
-      monthlyCount: number;
-      totalCount: number;
-      remainCount: number;
-      startDt: Date;
-      endDt: Date;
-      expire: number;
-      state: TicketStateType;
-    }[];
-    checkinHistory: {
-      cdt: string;
-      time: string;
-      action: CheckinActionType;
-      manager: string;
-    }[];
-  } = {
-    id: "user id",
-    name: "홍길동",
-    gender: "MALE",
-    phone: "010-1234-1234",
-    memo: "회원입니다.",
-    manager: "이윤형",
-    targetDayList: ["TUE", "THU"],
-    ticketList: [
-      {
-        ttid: "reg_week1_month4_total8_60day",
-        mid: "manager id1",
-        manager: "이윤형",
-        format: "REGULAR",
-        lesson: "PRIVATE",
-        weeklyCount: 1,
-        monthlyCount: 4,
-        totalCount: 8,
-        remainCount: 8,
-        startDt: new Date(2026, 7, 28),
-        endDt: new Date(
-          new Date(2026, 7, 28).setDate(
-            new Date(2026, 7, 28).getDate() + 60,
-          ),
-        ),
-        expire: 60,
-        state: "USE",
-      },
-      {
-        ttid: "reg_week1_month4_total8_60day",
-        mid: "manager id1",
-        manager: "이윤형",
-        format: "REGULAR",
-        lesson: "PRIVATE",
-        weeklyCount: 1,
-        monthlyCount: 4,
-        totalCount: 8,
-        remainCount: 0,
-        startDt: new Date(2026, 7, 28),
-        endDt: new Date(
-          new Date(2026, 7, 28).setDate(
-            new Date(2026, 7, 28).getDate() + 60,
-          ),
-        ),
-        expire: 60,
-        state: "CLOSE",
-      },
-      {
-        ttid: "reg_week1_month4_total8_60day",
-        mid: "manager id1",
-        manager: "이윤형",
-        format: "REGULAR",
-        lesson: "PRIVATE",
-        weeklyCount: 1,
-        monthlyCount: 4,
-        totalCount: 8,
-        remainCount: 8,
-        startDt: new Date(2026, 7, 28),
-        endDt: new Date(
-          new Date(2026, 7, 28).setDate(
-            new Date(2026, 7, 28).getDate() + 14,
-          ),
-        ),
-        expire: 60,
-        state: "EXPIRE",
-      },
-    ],
-    checkinHistory: [
-      {
-        cdt: "2026-01-01",
-        time: "13:30:51",
-        action: "CHECKIN",
-        manager: "이윤형",
-      },
-      {
-        cdt: "2026-01-01",
-        time: "13:30:51",
-        action: "CHECKIN",
-        manager: "이윤형",
-      },
-      {
-        cdt: "2026-01-01",
-        time: "13:30:51",
-        action: "CANCEL",
-        manager: "이윤형",
-      },
-      {
-        cdt: "2026-01-01",
-        time: "13:30:51",
-        action: "CHECKIN",
-        manager: "이윤형",
-      },
-      {
-        cdt: "2026-01-01",
-        time: "13:30:51",
-        action: "CHECKIN",
-        manager: "이윤형",
-      },
-      {
-        cdt: "2026-01-01",
-        time: "13:30:51",
-        action: "CHECKIN",
-        manager: "이윤형",
-      },
-      {
-        cdt: "2026-01-01",
-        time: "13:30:51",
-        action: "CHECKIN",
-        manager: "이윤형",
-      },
-      {
-        cdt: "2026-01-01",
-        time: "13:30:51",
-        action: "CHECKIN",
-        manager: "이윤형",
-      },
-      {
-        cdt: "2026-01-01",
-        time: "13:30:51",
-        action: "CANCEL",
-        manager: "이윤형",
-      },
-    ],
-  };
 
   const HISTORY_FILTER: CDropdownOption[] = [
     {
@@ -358,12 +207,12 @@ function MemberDetail() {
       return false;
     }
 
-    if (!memberInfo?.gender) {
+    if (!memberInfoData?.gender) {
       setAlertMessage("성별을 지정하세요.");
       return false;
     }
 
-    if (!memberInfo.mid) {
+    if (!memberInfoData.mid) {
       setAlertMessage("담당자를 지정하세요.");
       return false;
     }
@@ -403,12 +252,14 @@ function MemberDetail() {
   }
 
   async function clickDeleteConfirm() {
-    if (!memberInfo) {
+    if (!memberInfoData || !memberInfoData.id) {
       return;
     }
 
-    // await setMemberInfo();
+    await delMemberInfo(memberInfoData.id!);
     closeDeleteConfirm();
+
+    clickBack();
   }
 
   function clickAddTicket() {
@@ -455,6 +306,134 @@ function MemberDetail() {
     filter: CDropdownOption,
   ) {
     setHistoryFilter(filter);
+  }
+
+  function validMemberTicket(data: IMemberTicket) {
+    ///u t m star tend
+    if (!data.uid) {
+      setAlertMessage(
+        "회원 정보가 올바르지 않습니다.\n오류가 반복될 경우 관리자에게 문의하세요.",
+      );
+      return false;
+    }
+
+    if (!data.tid) {
+      setAlertMessage(
+        "회원권-레슨 정보가 올바르지 않습니다.",
+      );
+      return false;
+    }
+
+    if (!data.mid) {
+      setAlertMessage("담당자 정보가 올바르지 않습니다.");
+      return false;
+    }
+
+    if (!data.startDt) {
+      setAlertMessage(
+        "유효기간 - 시작일 설정이 올바르지 않습니다.",
+      );
+      return false;
+    }
+
+    if (!data.endDt) {
+      setAlertMessage(
+        "유효기간 - 시작일 설정이 올바르지 않습니다.",
+      );
+      return false;
+    }
+
+    return true;
+  }
+
+  async function hadleSubmit(
+    mode: string,
+    data: IMemberTicket,
+  ) {
+    const isValid = validMemberTicket(data);
+    if (!isValid) {
+      setIsShowAlert(true);
+      return;
+    }
+
+    const paramStart = data.startDt!.toDate().toISOString();
+    const paramEnd = data.endDt!.toDate().toISOString();
+
+    let code;
+
+    if (mode === "ADD") {
+      code = await addMemberTicket(
+        data.uid!,
+        data.tid!,
+        data.mid!,
+        data.manager!,
+        paramStart,
+        paramEnd,
+      );
+    } else {
+      if (!data.id) {
+        setAlertMessage(
+          "회원권 정보가 올바르지 않습니다.\n오류가 반복될 경우 관리자에게 문의하세요.",
+        );
+        setIsShowAlert(true);
+        return;
+      }
+
+      code = await setMemberTicket(
+        data.uid!,
+        data.id,
+        data.tid!,
+        data.mid!,
+        data.manager!,
+        paramStart,
+        paramEnd,
+      );
+    }
+
+    if (code === 200) {
+      if (mode === "ADD") {
+        setIsShowAddTicketModal(false);
+      } else {
+        setIsShowEditTicketModal(false);
+        setTicketIndex(-1);
+      }
+
+      return;
+    }
+
+    setAlertMessage(RESPONSE_MESSAGE[code!]);
+    setIsShowAlert(true);
+  }
+
+  async function handleDelete(utid?: string) {
+    if (!memberInfoData || !memberInfoData.id) {
+      setAlertMessage(
+        "회원 정보가 올바르지 않습니다.\n오류가 반복될 경우 관리자에게 문의하세요.",
+      );
+      setIsShowAlert(true);
+      return;
+    }
+
+    if (!utid) {
+      setAlertMessage(
+        "회원 정보가 올바르지 않습니다.\n오류가 반복될 경우 관리자에게 문의하세요.",
+      );
+      setIsShowAlert(true);
+      return;
+    }
+
+    const code = await delMemberTicket(
+      memberInfoData.id,
+      utid,
+    );
+
+    if (code === 200) {
+      setIsShowEditTicketModal(false);
+      return;
+    }
+
+    setAlertMessage(RESPONSE_MESSAGE[code!]);
+    setIsShowAlert(true);
   }
 
   useEffect(() => {
@@ -572,7 +551,7 @@ function MemberDetail() {
 
         <Accordion>
           <Title $align="left" onClick={clickOpenHistory}>
-            📅 출석 ({tmp.checkinHistory.length} 개)
+            📅 출석 ({memberHistoryList?.length ?? 0} 개)
             <span>
               {isOpenHistory ? "닫기🔼" : "보기🔽"}
             </span>
@@ -621,8 +600,8 @@ function MemberDetail() {
                   />
                 </TableHeaderBar>
 
-                {tmp.checkinHistory.length > 0 ? (
-                  tmp.checkinHistory.map((data, index) => (
+                {memberHistoryList?.length ? (
+                  memberHistoryList.map((data, index) => (
                     <HistoryCard
                       key={index}
                       data={data}
@@ -663,13 +642,25 @@ function MemberDetail() {
       )}
 
       {isShowAddTicketModal && (
-        <TicketModal mode="ADD" onClose={closeAddTicket} />
+        <TicketModal
+          mode="ADD"
+          data={null}
+          uid={id}
+          onSubmit={hadleSubmit}
+          onClose={closeAddTicket}
+        />
       )}
 
       {isShowEditTicketModal && (
         <TicketModal
           mode="EDIT"
-          data={tmp.ticketList[ticketIndex!]}
+          data={
+            memberTicketList === null
+              ? null
+              : memberTicketList![ticketIndex]
+          }
+          onSubmit={hadleSubmit}
+          onDelete={handleDelete}
           onClose={closeEditTicket}
         />
       )}
@@ -684,7 +675,7 @@ function MemberDetail() {
       {isShowEditHistoryModal && (
         <HistoryModal
           mode="EDIT"
-          data={tmp.checkinHistory[historyIndex]}
+          data={memberHistoryList![historyIndex]}
           onClose={closeEditHistory}
         />
       )}

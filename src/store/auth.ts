@@ -1,5 +1,7 @@
 import {
+  browserSessionPersistence,
   onAuthStateChanged,
+  setPersistence,
   signInWithEmailAndPassword,
   signOut,
   type Unsubscribe,
@@ -75,6 +77,8 @@ export const useAuthStore = create<IAuthStore>()((set) => ({
     useLoadingStore.getState().showLoading();
 
     try {
+      await setPersistence(AUTH, browserSessionPersistence);
+
       await signInWithEmailAndPassword(
         AUTH,
         email,

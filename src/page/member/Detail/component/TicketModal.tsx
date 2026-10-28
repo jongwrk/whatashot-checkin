@@ -1,5 +1,6 @@
 import { useState } from "react";
 //
+import { Timestamp } from "firebase/firestore";
 import {
   Grid,
   RightPanel,
@@ -7,111 +8,57 @@ import {
 import { COLOR } from "../../../../common/theme";
 import CButton from "../../../../component/CButton";
 import CModal from "../../../../component/CModal";
-import { useLoadingStore } from "../../../../store/loading";
+import type { IMemberTicket } from "../../../../model/member";
 import TicketInfo from "./TicketInfo";
 
 function TicketModal({
   mode,
   data,
+  uid,
+  onSubmit,
+  onDelete,
   onClose,
 }: {
   mode: string;
-  data?: {
-    ttid: string;
-    mid: string;
-    manager: string;
-    format: string;
-    lesson: string;
-    weeklyCount: number;
-    monthlyCount: number;
-    totalCount: number;
-    remainCount: number;
-    startDt: Date;
-    endDt: Date;
-    expire: number;
-    state: string;
-  };
+  data: IMemberTicket | null;
+  uid?: string;
+  onSubmit: (mode: string, data: IMemberTicket) => void;
+  onDelete?: (utid?: string) => void;
   onClose: () => void;
 }) {
-  const { testLoading } = useLoadingStore();
-
-  const [memberTicketInfo, setMemberTicketInfo] = useState(
-    data ?? {
-      ttid: "",
-      mid: "",
-      manager: "",
-      format: "REGULAR",
-      lesson: "PRIVATE",
-      weeklyCount: 0,
-      monthlyCount: 0,
-      totalCount: 0,
-      remainCount: 0,
-      startDt: new Date(),
-      endDt: new Date(
-        new Date().setDate(new Date().getDate() + 30),
-      ),
-      expire: 0,
-      state: "",
-    },
-  );
+  const [memberTicketInfo, setMemberTicketInfo] =
+    useState<IMemberTicket>(
+      data ?? {
+        uid: uid,
+        format: "REGULAR",
+        weeklyCount: 0,
+        monthlyCount: 0,
+        totalCount: 0,
+        remainCount: 0,
+        startDt: Timestamp.now(),
+        endDt: Timestamp.now(),
+      },
+    );
 
   function clickDelete() {
-    testLoading();
-
-    /// api call
-
-    onClose();
+    if (mode === "EDIT" && onDelete) {
+      onDelete(data?.id);
+    }
   }
 
   function clickSave() {
-    testLoading();
-
-    /// api call
-    console.log(memberTicketInfo);
-
-    onClose();
+    onSubmit("EDIT", memberTicketInfo);
   }
 
   function clickAdd() {
-    testLoading();
+    onSubmit("ADD", memberTicketInfo);
 
-    /// api call
-
-    // function handleSave() {
-    //   if (!ticket || !manager) {
-    //     return;
-    //   }
-
-    //   // 두 날짜 간의 차이(밀리초)를 일(Day) 단위로 변환
-    //   const diffTime =
-    //     endDate.getTime() - startDate.getTime();
-    //   const diffDate =
-    //     Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
-
-    //   const data: {
-    //     tid: string;
-    //     mid: string;
-    //     weeklyCount: number;
-    //     monthlyCount: number;
-    //     totalCount: number;
-    //     startDate: Date;
-    //     endDate: Date;
-    //     expire: number;
-    //   } = {
-    //     tid: ticket.id,
-    //     mid: manager.id,
-    //     weeklyCount: ticket.weeklyCount,
-    //     monthlyCount: ticket.monthlyCount,
-    //     totalCount: ticket.totalCount,
-    //     startDate,
-    //     endDate,
-    //     expire: diffDate,
-    //   };
-
-    //   onSave(data);
-    // }
-
-    onClose();
+    const paramStart = memberTicketInfo
+      .startDt!.toDate()
+      .toISOString();
+    const paramEnd = memberTicketInfo
+      .endDt!.toDate()
+      .toISOString();
   }
 
   return (

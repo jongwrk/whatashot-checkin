@@ -78,9 +78,9 @@ function Info({
     })),
   );
 
-  const name = data?.name;
-  const gender = data?.gender;
-  const phone = data?.phone ?? "-";
+  const name = data?.name ?? "";
+  const gender = data?.gender ?? "";
+  const phone = data?.phone ?? "";
   const memo = data?.memo ?? "";
   const manager = {
     id: data?.mid ?? "",
@@ -89,7 +89,7 @@ function Info({
         (manager) => manager.id === data?.mid,
       )?.name ?? "-",
   };
-  const targetDayList = data?.targetDayList;
+  const targetDayList = data?.targetDayList ?? [];
 
   function inputName(e: ChangeEvent<HTMLInputElement>) {
     const newValue = e.target.value;
@@ -119,7 +119,10 @@ function Info({
         (e) => e !== value,
       );
     } else {
-      newList = [...data?.targetDayList!, value as DayType];
+      newList = [
+        ...(data?.targetDayList ?? []),
+        value as DayType,
+      ];
     }
 
     setData({ ...data!, targetDayList: newList });

@@ -28,8 +28,10 @@ export interface IMember {
 }
 
 export interface IMemberTicket {
+  id?: string;
   uid?: string;
   tid?: string;
+  mid?: string;
   manager?: string;
   format?: TicketFormatType;
   lesson?: TicketLessonType;

@@ -1,9 +1,23 @@
+import { Timestamp } from "firebase/firestore";
+
 export const convDateTime = (dt: Date) => {
   const formatter = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Asia/Seoul",
   });
 
   return formatter.format(dt);
+};
+
+export const convToTimestamp = (data: any) => {
+  if (!data) {
+    return data;
+  }
+
+  if (typeof data._seconds === "number") {
+    return new Timestamp(data._seconds, data._nanoseconds);
+  }
+
+  return data;
 };
 
 export const formatPhone = (input: string) => {

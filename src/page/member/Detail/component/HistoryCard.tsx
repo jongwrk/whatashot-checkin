@@ -2,20 +2,16 @@ import { transparentize } from "polished";
 //
 import { Text } from "../../../../common/common.style";
 import { COLOR } from "../../../../common/theme";
+import { convDateTime } from "../../../../common/util";
 import CCard from "../../../../component/CCard";
 import { CHECKIN_ACTION_TEXT } from "../../../../constant/checkin";
-import type { CheckinActionType } from "../../../../type/checkin";
+import type { IMemberCheckinHistory } from "../../../../model/member";
 
 function HistoryCard({
   data,
   onClick,
 }: {
-  data: {
-    cdt: string;
-    time: string;
-    action: CheckinActionType;
-    manager: string;
-  };
+  data: IMemberCheckinHistory;
   onClick: () => void;
 }) {
   return (
@@ -28,10 +24,14 @@ function HistoryCard({
           : COLOR.WHITE
       }
     >
-      <Text $align="left">{data.cdt}</Text>
-      <Text $align="left">{data.time}</Text>
+      <Text $align="left">
+        {convDateTime(data.checkinDt!.toDate())}
+      </Text>
+      <Text $align="left">
+        {data.checkinDt!.toDate().getTime()}
+      </Text>
       <Text>{data.manager}</Text>
-      <Text>{CHECKIN_ACTION_TEXT[data.action]}</Text>
+      <Text>{CHECKIN_ACTION_TEXT[data.action ?? ""]}</Text>
     </CCard.Click>
   );
 }

@@ -1,7 +1,7 @@
 import type React from "react";
 import styled from "styled-components";
 //
-import { HEIGHT } from "../common/theme";
+import { HEIGHT, SPACING } from "../common/theme";
 
 const Container = styled.div`
   align-items: center;
@@ -9,6 +9,7 @@ const Container = styled.div`
   justify-items: center;
   text-align: center;
   height: ${HEIGHT.M};
+  margin-block: ${SPACING.XL};
 `;
 
 function CEmpty({

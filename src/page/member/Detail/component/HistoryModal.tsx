@@ -12,8 +12,8 @@ import CCalendar from "../../../../component/CCalendar";
 import CDropdown from "../../../../component/CDropdown";
 import CModal from "../../../../component/CModal";
 import CTooltip from "../../../../component/CTooltip";
+import type { IMemberCheckinHistory } from "../../../../model/member";
 import { useLoadingStore } from "../../../../store/loading";
-import type { CheckinActionType } from "../../../../type/checkin";
 
 function HistoryModal({
   mode,
@@ -21,12 +21,7 @@ function HistoryModal({
   onClose,
 }: {
   mode: string;
-  data?: {
-    cdt: string;
-    time: string;
-    action: CheckinActionType;
-    manager: string;
-  };
+  data?: IMemberCheckinHistory;
   onClose: () => void;
 }) {
   const { testLoading } = useLoadingStore();

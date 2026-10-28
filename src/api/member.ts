@@ -90,7 +90,7 @@ async function memberDelInfo(uid: string) {
 }
 
 async function memberGetTicketList(uid: string) {
-  const result = (await callAPI("memberGetTicket", {
+  const result = (await callAPI("memberGetTicketList", {
     uid,
   })) as IMemberTicketList;
 
@@ -100,6 +100,7 @@ async function memberAddTicket(
   uid: string,
   tid: string,
   mid: string,
+  manager: string,
   startDt: string,
   endDt: string,
 ) {
@@ -107,6 +108,7 @@ async function memberAddTicket(
     uid,
     tid,
     mid,
+    manager,
     startDt,
     endDt,
   })) as IResponse;
@@ -117,6 +119,7 @@ async function memberSetTicket(
   utid: string,
   tid: string,
   mid: string,
+  manager: string,
   startDt: string,
   endDt: string,
 ) {
@@ -124,6 +127,7 @@ async function memberSetTicket(
     utid,
     tid,
     mid,
+    manager,
     startDt,
     endDt,
   })) as IResponse;

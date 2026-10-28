@@ -13,7 +13,10 @@ import {
   memberSetInfo,
   memberSetTicket,
 } from "../api/member";
-import { formatPhone } from "../common/util";
+import {
+  convToTimestamp,
+  formatPhone,
+} from "../common/util";
 import type {
   IMember,
   IMemberCheckinHistory,
@@ -79,6 +82,7 @@ interface IMemberStore {
     uid: string,
     tid: string,
     mid: string,
+    manager: string,
     startDt: string,
     endDt: string,
   ) => Promise<number | undefined>;
@@ -87,6 +91,7 @@ interface IMemberStore {
     utid: string,
     tid: string,
     mid: string,
+    manager: string,
     startDt: string,
     endDt: string,
   ) => Promise<number | undefined>;
@@ -185,7 +190,25 @@ export const useMemberStore = create<IMemberStore>()(
       set({
         count: result.count,
         searchCount: result.searchCount,
-        memberList: result.memberList,
+        memberList: result.memberList.map((member) => {
+          return {
+            ...member,
+            ticket: member.ticket
+              ? {
+                  ...member.ticket,
+                  startDt: convToTimestamp(
+                    member.ticket?.startDt,
+                  ),
+                  endDt: convToTimestamp(
+                    member.ticket?.endDt,
+                  ),
+                }
+              : member.ticket,
+            agreeDt: convToTimestamp(member.agreeDt),
+            exitDt: convToTimestamp(member.exitDt),
+            waitDt: convToTimestamp(member.waitDt),
+          };
+        }),
       });
 
       useLoadingStore.getState().hideLoading();
@@ -206,9 +229,33 @@ export const useMemberStore = create<IMemberStore>()(
           phone: formatPhone(
             result.member.info.phone ?? "",
           ),
+          agreeDt: convToTimestamp(
+            result.member.info.agreeDt,
+          ),
+          exitDt: convToTimestamp(
+            result.member.info.exitDt,
+          ),
+          waitDt: convToTimestamp(
+            result.member.info.waitDt,
+          ),
         },
-        memberTicketList: result.member.ticketList,
-        memberHistoryList: result.member.historyList,
+        memberTicketList: result.member.ticketList.map(
+          (ticket) => {
+            return {
+              ...ticket,
+              startDt: convToTimestamp(ticket.startDt),
+              endDt: convToTimestamp(ticket.endDt),
+            };
+          },
+        ),
+        memberHistoryList: result.member.historyList.map(
+          (history) => {
+            return {
+              ...history,
+              checkinDt: convToTimestamp(history.checkinDt),
+            };
+          },
+        ),
       });
 
       useLoadingStore.getState().hideLoading();
@@ -238,7 +285,8 @@ export const useMemberStore = create<IMemberStore>()(
         return result.code;
       }
 
-      /// uid(member/detail) 아니면 searchlist(redirect) 리턴?
+      await get().searchMemberList();
+
       useLoadingStore.getState().hideLoading();
       return result.code;
     },
@@ -312,7 +360,15 @@ export const useMemberStore = create<IMemberStore>()(
       }
 
       set({
-        memberTicketList: result.ticketList,
+        memberTicketList: result.ticketList.map(
+          (ticket) => {
+            return {
+              ...ticket,
+              startDt: convToTimestamp(ticket.startDt),
+              endDt: convToTimestamp(ticket.endDt),
+            };
+          },
+        ),
       });
 
       useLoadingStore.getState().hideLoading();
@@ -321,6 +377,7 @@ export const useMemberStore = create<IMemberStore>()(
       uid,
       tid,
       mid,
+      manager,
       startDt,
       endDt,
     ) => {
@@ -330,6 +387,7 @@ export const useMemberStore = create<IMemberStore>()(
         uid,
         tid,
         mid,
+        manager,
         startDt,
         endDt,
       );
@@ -350,6 +408,7 @@ export const useMemberStore = create<IMemberStore>()(
       utid,
       tid,
       mid,
+      manager,
       startDt,
       endDt,
     ) => {
@@ -359,6 +418,7 @@ export const useMemberStore = create<IMemberStore>()(
         utid,
         tid,
         mid,
+        manager,
         startDt,
         endDt,
       );
@@ -400,7 +460,14 @@ export const useMemberStore = create<IMemberStore>()(
       }
 
       set({
-        memberHistoryList: result.checkinHistoryList,
+        memberHistoryList: result.checkinHistoryList.map(
+          (history) => {
+            return {
+              ...history,
+              checkinDt: convToTimestamp(history.checkinDt),
+            };
+          },
+        ),
       });
 
       useLoadingStore.getState().hideLoading();

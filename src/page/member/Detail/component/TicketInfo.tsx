@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent } from "react";
 //
+import { Timestamp } from "firebase/firestore";
 import {
   Content,
   Direction,
@@ -18,104 +19,60 @@ import CDropdown, {
 import { CInput } from "../../../../component/CInput";
 import CRadio from "../../../../component/CRadio";
 import CTooltip from "../../../../component/CTooltip";
+import { TICKET_LESSON_TEXT } from "../../../../constant/ticket";
+import type { IMemberTicket } from "../../../../model/member";
+import { useManagerStore } from "../../../../store/manager";
+import { useTicketStore } from "../../../../store/ticket";
+import type { TicketFormatType } from "../../../../type/ticket";
 
 function TicketInfo({
   data,
   setData,
 }: {
-  data: {
-    ttid: string;
-    mid: string;
-    manager: string;
-    format: string;
-    lesson: string;
-    weeklyCount: number;
-    monthlyCount: number;
-    totalCount: number;
-    remainCount: number;
-    startDt: Date;
-    endDt: Date;
-    expire: number;
-    state: string;
-  };
-  setData: (data: {
-    ttid: string;
-    mid: string;
-    manager: string;
-    format: string;
-    lesson: string;
-    weeklyCount: number;
-    monthlyCount: number;
-    totalCount: number;
-    remainCount: number;
-    startDt: Date;
-    endDt: Date;
-    expire: number;
-    state: string;
-  }) => void;
+  data: IMemberTicket;
+  setData: (data: IMemberTicket) => void;
 }) {
+  const managerList = useManagerStore(
+    (state) => state.managerList,
+  );
+
+  const ticketList = useTicketStore(
+    (state) => state.ticketList,
+  );
+
   const TICKET_REGULAR_LIST: CDropdownOption<{
     weeklyCount: number;
     monthlyCount: number;
     totalCount: number;
-    expire: number;
-  }>[] = [
-    {
-      id: "reg_week1_month4_total8_60day",
-      label: "[개인] 주 1회 | 월 4회 - 2개월 (총 8회)",
-      weeklyCount: 1,
-      monthlyCount: 4,
-      totalCount: 8,
-      expire: 60,
-    },
-    {
-      id: "reg_week1_month8_total8_30day",
-      label: "[그룹] 주 2회 | 월 8회 - 1개월 (총 8회)",
-      weeklyCount: 2,
-      monthlyCount: 8,
-      totalCount: 8,
-      expire: 30,
-    },
-  ];
+    duration: number;
+  }>[] =
+    ticketList
+      ?.filter((ticket) => ticket.format === "REGULAR")
+      ?.map((ticket) => ({
+        id: ticket.id ?? "",
+        label: `[${TICKET_LESSON_TEXT[ticket.lesson ?? ""]}] 주 ${ticket.weeklyCount}회 - ${(ticket.duration ?? 30) / 30}개월 (총 ${ticket.totalCount ?? 0}회)`,
+        weeklyCount: ticket.weeklyCount ?? 0,
+        monthlyCount: 0,
+        totalCount: ticket.totalCount ?? 0,
+        duration: ticket.duration ?? 30,
+      })) ?? [];
 
   const TICKET_COUPON_LIST: CDropdownOption<{
     weeklyCount: number;
     monthlyCount: number;
     totalCount: number;
-    expire: number;
-  }>[] = [
-    {
-      id: "cpn_week0_momth5_total5_30day",
-      label: "[개인] 월 5회 - 1개월 (총 5회)",
-      weeklyCount: 0,
-      monthlyCount: 5,
-      totalCount: 5,
-      expire: 30,
-    },
-    {
-      id: "cpn_week0_momth5_total10_60day",
-      label: "[그룹] 월 5회 - 2개월 (총 10회)",
-      weeklyCount: 0,
-      monthlyCount: 5,
-      totalCount: 10,
-      expire: 60,
-    },
-  ];
-
-  const MANAGER_LIST: CDropdownOption[] = [
-    {
-      id: "manager id1",
-      label: "이윤형",
-    },
-    {
-      id: "manager id2",
-      label: "유진욱",
-    },
-    {
-      id: "manager id3",
-      label: "니지카",
-    },
-  ];
+    duration: number;
+  }>[] =
+    ticketList
+      ?.filter((ticket) => ticket.format === "COUPON")
+      ?.map((ticket) => ({
+        id: ticket.id ?? "",
+        label: `[${TICKET_LESSON_TEXT[ticket.lesson ?? ""]}] 월 ${ticket.monthlyCount}회 - ${(ticket.duration ?? 30) / 30}개월 (총 ${ticket.totalCount ?? 0}회)`,
+        weeklyCount: ticket.weeklyCount ?? 0,
+        monthlyCount: 0,
+        totalCount: ticket.totalCount ?? 0,
+        duration: ticket.duration ?? 30,
+      })) ?? [];
 
   const [isShowStartTip, setIsShowStartTip] =
     useState(false);
@@ -126,53 +83,55 @@ function TicketInfo({
   const monthlyCount = data.monthlyCount;
   const totalCount = data.totalCount;
   const remainCount = data.remainCount;
-  const startDt = data.startDt;
-  const endDt = data.endDt;
+  const startDt = data.startDt!;
+  const endDt = data.endDt!;
+  const mid = data.mid;
+  const manager = data.manager;
   const ticket =
-    format === "REGULAR"
-      ? TICKET_REGULAR_LIST.find((e) => e.id === data.ttid)
-      : TICKET_COUPON_LIST.find((e) => e.id === data.ttid);
+    ticketList?.find((ticket) => ticket.id === data.tid) ??
+    null;
   const state = data.state;
 
   function changeFormat(e: ChangeEvent<HTMLInputElement>) {
-    const newValue = e.target.value;
+    const newValue = e.target.value as TicketFormatType;
 
     setData({
       ...data,
       format: newValue,
+      tid: "",
       weeklyCount: 0,
       monthlyCount: 0,
       totalCount: 0,
     });
   }
 
-  const [manager, setManager] =
-    useState<CDropdownOption | null>(null);
-
   function handelTicketSelect(
     select: CDropdownOption<{
       weeklyCount: number;
       monthlyCount: number;
       totalCount: number;
-      expire: number;
+      duration: number;
     }>,
   ) {
     const newData = {
       ...data,
-      ttid: select.id,
+      tid: select.id,
       weeklyCount: select.weeklyCount,
       monthlyCount: select.monthlyCount,
       totalCount: select.totalCount,
-      expire: data.expire,
       startDt: data.startDt,
       endDt: data.endDt,
     };
 
     /// add
-    if (state === "") {
-      const newEndDt = new Date(startDt);
-      newEndDt.setDate(newEndDt.getDate() + select.expire);
-      newData.endDt = newEndDt;
+    if (!state) {
+      const newEndDt = startDt.toDate();
+      newEndDt.setDate(
+        newEndDt.getDate() + select.duration,
+      );
+
+      newData.startDt = startDt;
+      newData.endDt = Timestamp.fromDate(newEndDt);
     }
 
     setData(newData);
@@ -197,13 +156,13 @@ function TicketInfo({
   function handleStartDateSelect(date: Date) {
     const newEndDt = new Date(date);
     newEndDt.setDate(
-      date.getDate() + (ticket?.expire ?? 30),
+      date.getDate() + (ticket?.duration ?? 30),
     );
 
     setData({
       ...data,
-      startDt: date,
-      endDt: newEndDt,
+      startDt: Timestamp.fromDate(date),
+      endDt: Timestamp.fromDate(newEndDt),
     });
 
     closeStartCalendar();
@@ -212,14 +171,26 @@ function TicketInfo({
   function handleEndDateSelect(date: Date) {
     setData({
       ...data,
-      endDt: date,
+      endDt: Timestamp.fromDate(date),
     });
 
     closeEndCalendar();
   }
 
   function handleManagerSelect(select: CDropdownOption) {
-    setManager(select);
+    setData({
+      ...data,
+      mid: select.id,
+      manager: select.label,
+    });
+  }
+
+  function changeInput(e: ChangeEvent<HTMLInputElement>) {
+    const newInput = e.target.value;
+    setData({
+      ...data,
+      remainCount: Number(newInput),
+    });
   }
 
   return (
@@ -246,7 +217,16 @@ function TicketInfo({
         <Row>
           <InputLabel>레슨</InputLabel>
           <CDropdown
-            selectedValue={ticket ?? null}
+            selectedValue={{
+              id: ticket?.id ?? "",
+              label: ticket
+                ? `[${TICKET_LESSON_TEXT[ticket?.lesson ?? "GROUP"]}] ${ticket?.format === "REGULAR" ? "주" : "월"} ${ticket?.weeklyCount}회 - ${(ticket?.duration ?? 30) / 30}개월 (총 ${ticket?.totalCount ?? 0}회)`
+                : "",
+              weeklyCount: ticket?.weeklyCount ?? 0,
+              monthlyCount: ticket?.monthlyCount ?? 0,
+              totalCount: ticket?.totalCount ?? 0,
+              duration: ticket?.duration ?? 30,
+            }}
             placeholder="레슨을 선택하세요."
             optionList={
               format === "REGULAR"
@@ -256,7 +236,7 @@ function TicketInfo({
             onSelect={handelTicketSelect}
           />
         </Row>
-        {state === "" ? (
+        {!state ? (
           <Row>
             <InputLabel>횟수</InputLabel>
             <Grid $column="1fr auto 1fr">
@@ -310,6 +290,7 @@ function TicketInfo({
                   $borderColor={COLOR.LIGHT}
                   $textAlign="center"
                   maxLength={2}
+                  onChange={changeInput}
                   required
                 />
                 <Text>회</Text>
@@ -341,7 +322,9 @@ function TicketInfo({
                 $bgColor={COLOR.WHITE}
                 onClick={clickStartCalendar}
               >
-                <Text>{convDateTime(startDt)}</Text>
+                <Text>
+                  {convDateTime(startDt.toDate())}
+                </Text>
                 <Text>📅</Text>
               </CButton.Text>
 
@@ -349,7 +332,7 @@ function TicketInfo({
                 <CTooltip.Content>
                   <CCalendar
                     title="유효기간 | 시작일"
-                    current={startDt}
+                    current={startDt.toDate()}
                     onClose={closeStartCalendar}
                     onSelect={handleStartDateSelect}
                   />
@@ -362,7 +345,7 @@ function TicketInfo({
                 $bgColor={COLOR.WHITE}
                 onClick={clickEndCalendar}
               >
-                <Text>{convDateTime(endDt)}</Text>
+                <Text>{convDateTime(endDt?.toDate())}</Text>
                 <Text>📅</Text>
               </CButton.Text>
 
@@ -370,8 +353,8 @@ function TicketInfo({
                 <CTooltip.Content>
                   <CCalendar
                     title="유효기간 | 종료일"
-                    current={endDt}
-                    minDate={startDt}
+                    current={endDt.toDate()}
+                    minDate={startDt.toDate()}
                     onClose={closeEndCalendar}
                     onSelect={handleEndDateSelect}
                   />
@@ -387,8 +370,16 @@ function TicketInfo({
           <InputLabel>담당자</InputLabel>
           <CDropdown
             placeholder="담당자를 선택하세요."
-            selectedValue={manager}
-            optionList={MANAGER_LIST}
+            selectedValue={{
+              id: mid ?? "",
+              label: manager ?? "",
+            }}
+            optionList={
+              managerList?.map((manager) => ({
+                id: manager.id ?? "",
+                label: manager.name ?? "",
+              })) ?? []
+            }
             onSelect={handleManagerSelect}
           />
         </Row>

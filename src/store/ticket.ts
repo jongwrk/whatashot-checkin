@@ -5,7 +5,6 @@ import {
   ticketGetList,
   ticketSetInfo,
 } from "../api/ticket";
-
 import type { IPrice, ITicket } from "../model/ticket";
 import type {
   TicketFormatType,

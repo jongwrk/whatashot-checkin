@@ -12,7 +12,6 @@ export interface IPrice {
 
 export interface ITicket {
   id?: string;
-  name?: string;
   format?: TicketFormatType;
   lesson?: TicketLessonType;
   price?: number;

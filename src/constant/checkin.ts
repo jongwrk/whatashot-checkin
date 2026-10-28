@@ -6,4 +6,5 @@ export const CHECKIN_ACTION_TEXT: Record<
 > = {
   CHECKIN: "출석",
   CANCEL: "취소",
+  "": "",
 };

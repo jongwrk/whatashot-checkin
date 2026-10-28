@@ -1,11 +1,12 @@
-import { useNavigate } from "react-router-dom";
-//
 import {
   useEffect,
   useState,
   type ChangeEvent,
   type SubmitEvent,
 } from "react";
+import { useNavigate } from "react-router-dom";
+import { useShallow } from "zustand/shallow";
+//
 import { Grid, Text } from "../../../common/common.style";
 import { COLOR } from "../../../common/theme";
 import CButton from "../../../component/CButton";
@@ -16,8 +17,12 @@ import { Container } from "../auth.style";
 function AuthSignin() {
   const nav = useNavigate();
 
-  const user = useAuthStore((state) => state.user);
-  const signin = useAuthStore((state) => state.signin);
+  const { user, signin } = useAuthStore(
+    useShallow((state) => ({
+      user: state.user,
+      signin: state.signin,
+    })),
+  );
 
   const [id, setId] = useState<string>("");
   const [pw, setPw] = useState<string>("");

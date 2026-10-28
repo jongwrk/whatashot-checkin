@@ -27,14 +27,17 @@ import CButton from "../../component/CButton";
 import CEmpty from "../../component/CEmpty";
 import CSearch from "../../component/CSearch";
 import CTooltip from "../../component/CTooltip";
+import ResultAlert from "../../component/ResultAlert";
 import {
   MEMBER_STATE_LIST,
   MEMBER_STATE_TEXT,
 } from "../../constant/member";
+import { RESPONSE_MESSAGE } from "../../constant/response";
 import {
   TICKET_TYPE_LIST,
   TICKET_TYPE_TEXT,
 } from "../../constant/ticket";
+import type { IMember } from "../../model/member";
 import { useLoadingStore } from "../../store/loading";
 import { useManagerStore } from "../../store/manager";
 import { useMemberStore } from "../../store/member";
@@ -120,6 +123,7 @@ function MemberIndex() {
     memberList,
     setSearchCondition,
     searchMemberList,
+    addMember,
   } = useMemberStore(
     useShallow((state) => ({
       count: state.count,
@@ -127,6 +131,7 @@ function MemberIndex() {
       memberList: state.memberList,
       setSearchCondition: state.setSearchCondition,
       searchMemberList: state.searchMemberList,
+      addMember: state.addMember,
     })),
   );
   const { managerList, getManagerList } = useManagerStore(
@@ -144,6 +149,8 @@ function MemberIndex() {
     useState(false);
   const [isShowTicketTip, setIsShowTicketTip] =
     useState(false);
+  const [isShowAlert, setIsShowAlert] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
 
   const [searchName, setSearchName] = useState("");
   const [orderBy, setOrderBy] =
@@ -279,8 +286,75 @@ function MemberIndex() {
     setisShowAddModal(false);
   }
 
-  function clickSubmit() {
-    clickClose();
+  function validMemberInfo(memberInfo: IMember | null) {
+    if (!memberInfo) {
+      setAlertMessage(
+        "정보를 찾을 수 없습니다.\n다시 입력해주세요.",
+      );
+      return false;
+    }
+
+    if (
+      !memberInfo?.name ||
+      memberInfo.name.includes(" ")
+    ) {
+      setAlertMessage(
+        "이름은 공백을 포함하거나 입력할 수 없습니다.",
+      );
+      return false;
+    }
+
+    if (
+      !memberInfo.phone ||
+      memberInfo.phone.includes(" ")
+    ) {
+      setAlertMessage(
+        "연락처는 공백을 포함하거나 입력할 수 없습니다.",
+      );
+      return false;
+    }
+
+    if (memberInfo.phone.length < 13) {
+      setAlertMessage("연락처 형식이 옳바르지 않습니다.");
+      return false;
+    }
+
+    if (!memberInfo?.gender) {
+      setAlertMessage("성별을 지정하세요.");
+      return false;
+    }
+
+    if (!memberInfo.mid) {
+      setAlertMessage("담당자를 지정하세요.");
+      return false;
+    }
+
+    return true;
+  }
+
+  async function onSubmit(memberInfo: IMember | null) {
+    const isValid = validMemberInfo(memberInfo);
+    if (!isValid) {
+      setIsShowAlert(true);
+      return;
+    }
+
+    const code = await addMember(
+      memberInfo?.name!,
+      memberInfo?.phone!,
+      memberInfo?.mid!,
+      memberInfo?.gender!,
+      memberInfo?.memo ?? "",
+      memberInfo?.targetDayList ?? [],
+    );
+
+    if (code === 200) {
+      clickClose();
+      return;
+    }
+
+    setAlertMessage(RESPONSE_MESSAGE[code!]);
+    setIsShowAlert(true);
   }
 
   function handleSort(key: SearchOrderbyType) {
@@ -569,7 +643,22 @@ function MemberIndex() {
       {isShowAddModal && (
         <AddModal
           onCancel={clickClose}
-          onSubmit={clickSubmit}
+          onSubmit={onSubmit}
+        />
+      )}
+
+      {isShowAlert && (
+        <ResultAlert
+          title="신규 회원 등록"
+          onClick={() => {
+            setIsShowAlert(false);
+            setAlertMessage("");
+          }}
+          children={
+            <Grid>
+              <Text>{alertMessage}</Text>
+            </Grid>
+          }
         />
       )}
     </Container>
