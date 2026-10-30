@@ -50,7 +50,7 @@ export interface IMemberTicketList extends IResponse {
 }
 
 export interface IMemberCheckinHistory {
-  cid?: string;
+  id?: string;
   uid?: string;
   utid?: string;
   mid?: string;
@@ -61,7 +61,7 @@ export interface IMemberCheckinHistory {
 }
 
 export interface IMemberCheckinHistoryList extends IResponse {
-  checkinHistoryList: IMemberCheckinHistory[];
+  historyList: IMemberCheckinHistory[];
 }
 
 export interface IMemberInfo {

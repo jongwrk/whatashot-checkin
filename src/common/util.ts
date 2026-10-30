@@ -8,6 +8,16 @@ export const convDateTime = (dt: Date) => {
   return formatter.format(dt);
 };
 
+export const convHourMin = (ts?: Timestamp) => {
+  if (!ts) {
+    return "-";
+  }
+
+  const dt = ts.toDate();
+
+  return `${dt.getHours().toString().padStart(2, "0")}시 ${dt.getMinutes().toString().padStart(2, "0")}분`;
+};
+
 export const convToTimestamp = (data: any) => {
   if (!data) {
     return data;

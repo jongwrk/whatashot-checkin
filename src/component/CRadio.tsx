@@ -9,6 +9,7 @@ type CRadioOption<T = unknown> = {
 } & T;
 
 interface ICRadioProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  disabled?: boolean;
   option?: {
     label: string;
     value: string;
@@ -24,6 +25,7 @@ const Container = styled.div`
 
 const Label = styled.label<{
   $selected: boolean;
+  $disabled?: boolean;
 }>`
   display: flex;
   height: 36px;
@@ -40,17 +42,24 @@ const Label = styled.label<{
 
   border-color: ${({ $selected }) =>
     $selected ? COLOR.LIGHT : "transparent"};
-  background: ${({ $selected }) =>
-    $selected ? COLOR.WHITE : "transparent"};
+  background: ${({ $disabled, $selected }) =>
+    $selected
+      ? $disabled
+        ? COLOR.DISABLED
+        : COLOR.WHITE
+      : "transparent"};
   box-shadow: ${({ $selected }) =>
     $selected ? "0 2px 8px rgba(0,0,0,0.08)" : "none"};
 
-  cursor: pointer;
+  cursor: ${({ $disabled }) =>
+    $disabled ? "default" : "pointer"};
 
-  ${Hover(css`
-    background-color: ${COLOR.WHITE};
-    opacity: 0.7;
-  `)}
+  ${({ $disabled }) =>
+    !$disabled &&
+    Hover(css`
+      background-color: ${COLOR.WHITE};
+      opacity: 0.7;
+    `)}
 `;
 
 function CRadio({
@@ -58,6 +67,7 @@ function CRadio({
   option,
   value,
   onChange,
+  disabled,
 }: ICRadioProps) {
   return (
     <Container>
@@ -65,6 +75,7 @@ function CRadio({
         <Label
           key={option.value}
           $selected={value === option.value}
+          $disabled={disabled}
         >
           <HiddenRadio
             type="radio"

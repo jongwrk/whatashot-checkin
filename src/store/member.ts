@@ -1,4 +1,5 @@
 import { create } from "zustand";
+//
 import {
   memberAddHistory,
   memberAddMember,
@@ -106,14 +107,16 @@ interface IMemberStore {
   addMemberHistory: (
     uid: string,
     utid: string,
+    mid: string,
     manager: string,
     checkinDate: string,
     range: number,
   ) => Promise<number | undefined>;
   setMemberHistory: (
     uid: string,
-    chid: string,
+    cid: string,
     utid: string,
+    mid: string,
     manager: string,
     range: number,
   ) => Promise<number | undefined>;
@@ -460,7 +463,7 @@ export const useMemberStore = create<IMemberStore>()(
       }
 
       set({
-        memberHistoryList: result.checkinHistoryList.map(
+        memberHistoryList: result.historyList.map(
           (history) => {
             return {
               ...history,
@@ -475,6 +478,7 @@ export const useMemberStore = create<IMemberStore>()(
     addMemberHistory: async (
       uid,
       utid,
+      mid,
       manager,
       checkinDate,
       range,
@@ -484,6 +488,7 @@ export const useMemberStore = create<IMemberStore>()(
       const result = await memberAddHistory(
         uid,
         utid,
+        mid,
         manager,
         checkinDate,
       );
@@ -495,22 +500,26 @@ export const useMemberStore = create<IMemberStore>()(
       }
 
       await get().getMemberHistoryList(uid, range);
+      await get().getMemberTicketList(uid);
+
       useLoadingStore.getState().hideLoading();
 
       return result.code;
     },
     setMemberHistory: async (
       uid,
-      chid,
+      cid,
       utid,
+      mid,
       manager,
       range,
     ) => {
       useLoadingStore.getState().showLoading();
 
       const result = await memberSetHistory(
-        chid,
+        cid,
         utid,
+        mid,
         manager,
       );
 

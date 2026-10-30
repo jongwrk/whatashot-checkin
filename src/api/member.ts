@@ -144,11 +144,11 @@ async function memberDelTicket(utid: string) {
 
 async function memberGetHistoryList(
   uid: string,
-  range: number,
+  day: number,
 ) {
-  const result = (await callAPI("memberGetHistory", {
+  const result = (await callAPI("memberGetHistoryList", {
     uid,
-    range,
+    day,
   })) as IMemberCheckinHistoryList;
 
   return result;
@@ -156,12 +156,14 @@ async function memberGetHistoryList(
 async function memberAddHistory(
   uid: string,
   utid: string,
+  mid: string,
   manager: string,
   checkinDate: string,
 ) {
   const result = (await callAPI("memberAddHistory", {
     uid,
     utid,
+    mid,
     manager,
     checkinDate,
   })) as IResponse;
@@ -171,11 +173,13 @@ async function memberAddHistory(
 async function memberSetHistory(
   chid: string,
   utid: string,
+  mid: string,
   manager: string,
 ) {
   const result = (await callAPI("memberSetHistory", {
     chid,
     utid,
+    mid,
     manager,
   })) as IResponse;
 

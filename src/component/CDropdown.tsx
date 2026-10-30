@@ -18,13 +18,14 @@ type CDropdownOption<T = unknown> = {
   label: string;
 } & T;
 
-const Container = styled.div`
+const Container = styled.div<{ $disabled?: boolean }>`
   position: relative;
-  background-color: ${COLOR.WHITE};
+  background-color: ${({ $disabled }) =>
+    $disabled ? COLOR.DISABLED : COLOR.WHITE};
   border-radius: ${RADIUS};
 `;
 
-const Open = styled.button`
+const Open = styled.button<{ $disabled?: boolean }>`
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -35,7 +36,8 @@ const Open = styled.button`
   height: ${HEIGHT.M};
   padding-inline: ${SPACING.S};
 
-  cursor: pointer;
+  cursor: ${({ $disabled }) =>
+    $disabled ? "default" : "pointer"};
 `;
 
 const Content = styled.div`
@@ -80,16 +82,22 @@ function CDropdown<T>({
   selectedValue,
   placeholder = "",
   onSelect,
+  disabled,
 }: {
   optionList: CDropdownOption<T>[];
   selectedValue: CDropdownOption<T> | null;
   placeholder?: string;
   onSelect: (value: CDropdownOption<T>) => void;
+  disabled?: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   function clickOpen() {
+    if (disabled) {
+      return;
+    }
+
     setIsOpen((prev) => !prev);
   }
 
@@ -125,8 +133,8 @@ function CDropdown<T>({
   }, [isOpen]);
 
   return (
-    <Container ref={dropdownRef}>
-      <Open onClick={clickOpen}>
+    <Container ref={dropdownRef} $disabled={disabled}>
+      <Open $disabled={disabled} onClick={clickOpen}>
         <Text>{selectedValue?.label ?? placeholder}</Text>
         🔽
       </Open>

@@ -33,10 +33,9 @@ const Normal = styled.button<{
     $bgColor ?? "transparent"};
   color: ${({ $color }) => $color ?? COLOR.GREY};
 
-  cursor: pointer;
-
   ${Hover(css`
     &:not(:disabled):hover {
+      cursor: pointer;
       filter: opacity(0.7);
     }
   `)}
@@ -65,7 +64,7 @@ const Toggle = styled(Border)<{ $selected: boolean }>`
     `}
 `;
 
-const Text = styled(Normal)`
+const Text = styled(Normal)<{ $disabled?: boolean }>`
   display: flex;
   justify-content: space-between;
   align-items: center;

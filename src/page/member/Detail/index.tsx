@@ -102,10 +102,12 @@ function MemberDetail() {
     memberHistoryList,
     getMemberInfo,
     getMemberHistoryList,
-    setMemberInfo,
-    delMemberInfo,
     addMemberTicket,
+    addMemberHistory,
+    setMemberInfo,
     setMemberTicket,
+    setMemberHistory,
+    delMemberInfo,
     delMemberTicket,
   } = useMemberStore(
     useShallow((state) => ({
@@ -114,10 +116,12 @@ function MemberDetail() {
       memberHistoryList: state.memberHistoryList,
       getMemberInfo: state.getMemberInfo,
       getMemberHistoryList: state.getMemberHistoryList,
-      setMemberInfo: state.setMemberInfo,
-      delMemberInfo: state.delMemberInfo,
       addMemberTicket: state.addMemberTicket,
+      addMemberHistory: state.addMemberHistory,
+      setMemberInfo: state.setMemberInfo,
       setMemberTicket: state.setMemberTicket,
+      setMemberHistory: state.setMemberHistory,
+      delMemberInfo: state.delMemberInfo,
       delMemberTicket: state.delMemberTicket,
     })),
   );
@@ -127,19 +131,19 @@ function MemberDetail() {
 
   const HISTORY_FILTER: CDropdownOption[] = [
     {
-      id: "7day",
+      id: "7",
       label: "일주일",
     },
     {
-      id: "30day",
+      id: "30",
       label: "30 일",
     },
     {
-      id: "90day",
+      id: "90",
       label: "3개월",
     },
     {
-      id: "180day",
+      id: "180",
       label: "6개월",
     },
   ];
@@ -436,6 +440,111 @@ function MemberDetail() {
     setIsShowAlert(true);
   }
 
+  function validHistoryData(
+    date: Date,
+    mid: string,
+    manager: string,
+  ) {
+    if (!date) {
+      setAlertMessage(
+        "출석을 기록할 날짜와 시간을 선택하세요.",
+      );
+      setIsShowAlert(true);
+      return false;
+    }
+
+    if (mid === "") {
+      setAlertMessage(
+        "출석 기록을 요청할 담당자를 선택하세요.",
+      );
+      setIsShowAlert(true);
+      return false;
+    }
+
+    const memberTicket = memberTicketList?.find(
+      (mt) => mt.state === "USE",
+    );
+
+    if (!memberTicket) {
+      setAlertMessage(
+        `${memberInfo?.name ?? ""} 회원은 유효한 회원권이 없어
+        출석 기록을 추가할 수 없습니다.`,
+      );
+      setIsShowAlert(true);
+      return false;
+    }
+
+    return { isValid: true, utid: memberTicket.id! };
+  }
+
+  async function handleAddHistory(
+    date: Date,
+    mid: string,
+    manager: string,
+  ) {
+    const validResult = validHistoryData(
+      date,
+      mid,
+      manager,
+    );
+
+    if (!validResult) {
+      return;
+    }
+
+    const code = await addMemberHistory(
+      id!,
+      validResult.utid,
+      mid,
+      manager,
+      date.toISOString(),
+      Number(historyFilter.id),
+    );
+
+    if (code === 200) {
+      setIsShowAddHistoryModal(false);
+      return;
+    }
+
+    setAlertMessage(RESPONSE_MESSAGE[code!]);
+    setIsShowAlert(true);
+  }
+
+  async function handleRevertHistory(
+    date: Date,
+    mid: string,
+    manager: string,
+    cid?: string,
+    utid?: string,
+  ) {
+    const validResult = validHistoryData(
+      date,
+      mid,
+      manager,
+    );
+
+    if (!validResult) {
+      return;
+    }
+
+    const code = await setMemberHistory(
+      id!,
+      cid!,
+      utid!,
+      mid,
+      manager,
+      Number(historyFilter.id),
+    );
+
+    if (code === 200) {
+      setIsShowEditHistoryModal(false);
+      return;
+    }
+
+    setAlertMessage(RESPONSE_MESSAGE[code!]);
+    setIsShowAlert(true);
+  }
+
   useEffect(() => {
     if (!id) {
       nav(-1);
@@ -668,6 +777,7 @@ function MemberDetail() {
       {isShowAddHistoryModal && (
         <HistoryModal
           mode="ADD"
+          onAdd={handleAddHistory}
           onClose={closeAddHistory}
         />
       )}
@@ -676,6 +786,7 @@ function MemberDetail() {
         <HistoryModal
           mode="EDIT"
           data={memberHistoryList![historyIndex]}
+          onRevert={handleRevertHistory}
           onClose={closeEditHistory}
         />
       )}

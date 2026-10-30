@@ -5,6 +5,8 @@ export const COLOR = {
   LIGHT: "#D9D9D9",
   /**#4D4D4D*/
   GREY: "#4D4D4D",
+  /**#939393*/
+  DISABLED: "#E0E0E0",
   /**#EF6F17*/
   PRIMARY: "#EF6F17",
   /**#017AFF*/

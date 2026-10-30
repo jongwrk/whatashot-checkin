@@ -40,10 +40,10 @@ function Card({
         </CButton.Border>
         <CButton.Border
           $borderColor={COLOR.GREY}
-          $color={data.isActive ? COLOR.SAFE : COLOR.DANGER}
+          $color={data.isActive ? COLOR.DANGER : COLOR.SAFE}
           onClick={clickActive}
         >
-          {data.isActive ? "사용" : "정지"}
+          {data.isActive ? "정지" : "사용"}
         </CButton.Border>
       </Grid>
     </CCard.Normal>

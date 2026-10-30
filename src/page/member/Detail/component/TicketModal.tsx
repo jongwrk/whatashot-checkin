@@ -26,6 +26,8 @@ function TicketModal({
   onDelete?: (utid?: string) => void;
   onClose: () => void;
 }) {
+  const today = new Date();
+
   const [memberTicketInfo, setMemberTicketInfo] =
     useState<IMemberTicket>(
       data ?? {
@@ -35,8 +37,14 @@ function TicketModal({
         monthlyCount: 0,
         totalCount: 0,
         remainCount: 0,
-        startDt: Timestamp.now(),
-        endDt: Timestamp.now(),
+        startDt: Timestamp.fromDate(today),
+        endDt: Timestamp.fromDate(
+          new Date(
+            today.getFullYear(),
+            today.getMonth(),
+            today.getDate() + 30,
+          ),
+        ),
       },
     );
 
@@ -52,13 +60,6 @@ function TicketModal({
 
   function clickAdd() {
     onSubmit("ADD", memberTicketInfo);
-
-    const paramStart = memberTicketInfo
-      .startDt!.toDate()
-      .toISOString();
-    const paramEnd = memberTicketInfo
-      .endDt!.toDate()
-      .toISOString();
   }
 
   return (
@@ -105,13 +106,16 @@ function TicketModal({
             >
               닫기
             </CButton.Normal>
-            <CButton.Normal
-              $bgColor={COLOR.PRIMARY}
-              $color={COLOR.WHITE}
-              onClick={clickSave}
-            >
-              저장
-            </CButton.Normal>
+            {(memberTicketInfo.state === "USE" ||
+              memberTicketInfo.state === "") && (
+              <CButton.Normal
+                $bgColor={COLOR.PRIMARY}
+                $color={COLOR.WHITE}
+                onClick={clickSave}
+              >
+                저장
+              </CButton.Normal>
+            )}
           </RightPanel>
         </Grid>
       )}

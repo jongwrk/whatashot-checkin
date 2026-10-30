@@ -83,8 +83,8 @@ function TicketInfo({
   const monthlyCount = data.monthlyCount;
   const totalCount = data.totalCount;
   const remainCount = data.remainCount;
-  const startDt = data.startDt!;
-  const endDt = data.endDt!;
+  const startDt = data.startDt!.toDate();
+  const endDt = data.endDt!.toDate();
   const mid = data.mid;
   const manager = data.manager;
   const ticket =
@@ -93,6 +93,10 @@ function TicketInfo({
   const state = data.state;
 
   function changeFormat(e: ChangeEvent<HTMLInputElement>) {
+    if (state === "CLOSE" || state === "EXPIRE") {
+      return;
+    }
+
     const newValue = e.target.value as TicketFormatType;
 
     setData({
@@ -125,12 +129,13 @@ function TicketInfo({
 
     /// add
     if (!state) {
-      const newEndDt = startDt.toDate();
-      newEndDt.setDate(
-        newEndDt.getDate() + select.duration,
+      const newEndDt = new Date(
+        startDt.getFullYear(),
+        startDt.getMonth(),
+        startDt.getDate() + select.duration,
       );
 
-      newData.startDt = startDt;
+      newData.startDt = Timestamp.fromDate(startDt);
       newData.endDt = Timestamp.fromDate(newEndDt);
     }
 
@@ -212,6 +217,9 @@ function TicketInfo({
                 value: "COUPON",
               },
             ]}
+            disabled={
+              state === "CLOSE" || state === "EXPIRE"
+            }
           />
         </Row>
         <Row>
@@ -234,6 +242,9 @@ function TicketInfo({
                 : TICKET_COUPON_LIST
             }
             onSelect={handelTicketSelect}
+            disabled={
+              state === "CLOSE" || state === "EXPIRE"
+            }
           />
         </Row>
         {!state ? (
@@ -292,6 +303,7 @@ function TicketInfo({
                   maxLength={2}
                   onChange={changeInput}
                   required
+                  disabled
                 />
                 <Text>회</Text>
               </Grid>
@@ -319,12 +331,17 @@ function TicketInfo({
           <Grid $column="1fr auto 1fr" $mobile="1fr">
             <CTooltip.Position>
               <CButton.Text
-                $bgColor={COLOR.WHITE}
+                $bgColor={
+                  state === "CLOSE" || state === "EXPIRE"
+                    ? COLOR.DISABLED
+                    : COLOR.WHITE
+                }
                 onClick={clickStartCalendar}
+                disabled={
+                  state === "CLOSE" || state === "EXPIRE"
+                }
               >
-                <Text>
-                  {convDateTime(startDt.toDate())}
-                </Text>
+                <Text>{convDateTime(startDt)}</Text>
                 <Text>📅</Text>
               </CButton.Text>
 
@@ -332,7 +349,7 @@ function TicketInfo({
                 <CTooltip.Content>
                   <CCalendar
                     title="유효기간 | 시작일"
-                    current={startDt.toDate()}
+                    current={startDt}
                     onClose={closeStartCalendar}
                     onSelect={handleStartDateSelect}
                   />
@@ -342,10 +359,17 @@ function TicketInfo({
             <Text>~</Text>
             <CTooltip.Position>
               <CButton.Text
-                $bgColor={COLOR.WHITE}
+                $bgColor={
+                  state === "CLOSE" || state === "EXPIRE"
+                    ? COLOR.DISABLED
+                    : COLOR.WHITE
+                }
                 onClick={clickEndCalendar}
+                disabled={
+                  state === "CLOSE" || state === "EXPIRE"
+                }
               >
-                <Text>{convDateTime(endDt?.toDate())}</Text>
+                <Text>{convDateTime(endDt)}</Text>
                 <Text>📅</Text>
               </CButton.Text>
 
@@ -353,8 +377,8 @@ function TicketInfo({
                 <CTooltip.Content>
                   <CCalendar
                     title="유효기간 | 종료일"
-                    current={endDt.toDate()}
-                    minDate={startDt.toDate()}
+                    current={endDt}
+                    minDate={startDt}
                     onClose={closeEndCalendar}
                     onSelect={handleEndDateSelect}
                   />
@@ -381,6 +405,9 @@ function TicketInfo({
               })) ?? []
             }
             onSelect={handleManagerSelect}
+            disabled={
+              state === "CLOSE" || state === "EXPIRE"
+            }
           />
         </Row>
       </Grid>
