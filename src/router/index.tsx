@@ -16,7 +16,7 @@ import SalesIndex from "../page/sales";
 import TicketIndex from "../page/ticket";
 import { useAuthStore } from "../store/auth";
 
-const checkAuth = async () => {
+const checkAuth = () => {
   // check authentication logic
   const isAuth = useAuthStore.getState().user;
 
@@ -27,8 +27,9 @@ const checkAuth = async () => {
   return null;
 };
 
-const checkRole = async () => {
-  const isAdmin = true;
+const checkRole = () => {
+  const isAdmin =
+    useAuthStore.getState().info?.permission === "ADMIN";
 
   if (!isAdmin) {
     return redirect("/");

@@ -134,6 +134,7 @@ function MemberIndex() {
       addMember: state.addMember,
     })),
   );
+
   const { managerList, getManagerList } = useManagerStore(
     useShallow((state) => ({
       managerList: state.managerList,
@@ -175,6 +176,36 @@ function MemberIndex() {
     setSearchName(newInput);
   }
 
+  const sortedMemberList = [...(memberList ?? [])].sort(
+    (a, b) => {
+      if (sortType === null) {
+        return 0;
+      }
+
+      let compA: any;
+      let compB: any;
+
+      if (orderBy === "NAME") {
+        compA = a.name ?? "";
+        compB = b.name ?? "";
+      } else if (orderBy === "EXPIRE") {
+        compA = a.ticket?.endDt?.toMillis() ?? -1;
+        compB = b.ticket?.endDt?.toMillis() ?? -1;
+      } else if (orderBy === "REMAIN_COUNT") {
+        compA = a.ticket?.remainCount ?? 0; // 잔여회차 필드명
+        compB = b.ticket?.remainCount ?? 0;
+      }
+
+      if (compA < compB) {
+        return sortType === "ASC" ? -1 : 1;
+      }
+      if (compA > compB) {
+        return sortType === "ASC" ? 1 : -1;
+      }
+      return 0;
+    },
+  );
+
   function clickSearch() {
     const name = searchName === "" ? null : searchName;
     const mid = filterManager?.id ?? "ALL";
@@ -202,6 +233,14 @@ function MemberIndex() {
     );
 
     searchMemberList();
+  }
+
+  function keydownEnter(
+    e: React.KeyboardEvent<HTMLInputElement>,
+  ) {
+    if (e.key === "Enter") {
+      clickSearch();
+    }
   }
 
   function clickAdd() {
@@ -411,6 +450,7 @@ function MemberIndex() {
             $bgColor={COLOR.WHITE}
             placeholder="회원 검색"
             onClick={clickSearch}
+            onKeyDown={keydownEnter}
             value={searchName}
             onChange={changeInput}
           />
@@ -630,8 +670,8 @@ function MemberIndex() {
             <TableHeader label="담당자" disabled={true} />
           </TableHeaderBar>
 
-          {memberList?.length ? (
-            memberList.map((data, index) => (
+          {sortedMemberList?.length ? (
+            sortedMemberList.map((data, index) => (
               <Card data={data} key={index} />
             ))
           ) : (

@@ -1,12 +1,12 @@
 import "pretendard/dist/web/static/pretendard.css";
+import { useEffect } from "react";
 import { RouterProvider } from "react-router-dom";
 import styled, {
   createGlobalStyle,
 } from "styled-components";
 import reset from "styled-reset";
-//
-import { useEffect } from "react";
 import { useShallow } from "zustand/shallow";
+//
 import { COLOR, DEVICE, FONTSIZE } from "./common/theme";
 import CLoading from "./component/CLoading";
 import router from "./router";

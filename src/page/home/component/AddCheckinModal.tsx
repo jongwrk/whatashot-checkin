@@ -6,67 +6,69 @@ import {
   RightPanel,
   Text,
 } from "../../../common/common.style";
-import { COLOR, WIDTH } from "../../../common/theme";
+import {
+  COLOR,
+  FONTSIZE,
+  SPACING,
+  WIDTH,
+} from "../../../common/theme";
+import { formatPhone } from "../../../common/util";
 import CBadge from "../../../component/CBadge";
 import CButton from "../../../component/CButton";
 import CCard from "../../../component/CCard";
 import CEmpty from "../../../component/CEmpty";
 import CModal from "../../../component/CModal";
 import CSearch from "../../../component/CSearch";
-import { GENDER_TEXT } from "../../../constant/common";
-import { useLoadingStore } from "../../../store/loading";
-import type { GenderType } from "../../../type/common";
+import {
+  DAY_TEXT,
+  GENDER_TEXT,
+} from "../../../constant/common";
+import {
+  MEMBER_STATE_COLOR,
+  MEMBER_STATE_TEXT,
+} from "../../../constant/member";
+import type { IMember } from "../../../model/member";
+import { useHomeStore } from "../../../store/home";
 
 function AddCheckinModal({
   onCancel,
   onSubmit,
 }: {
   onCancel: () => void;
-  onSubmit: (selectList: string[]) => void;
+  onSubmit: (selectList: IMember[]) => void;
 }) {
-  const tmpMemberList = [
-    {
-      id: "1",
-      gender: "MALE",
-      name: "홍길동",
-      phone: "010-1234-1234",
-    },
-    {
-      id: "2",
-      gender: "FEMALE",
-      name: "홍길순",
-      phone: "010-1234-1234",
-    },
-  ];
-  const { testLoading } = useLoadingStore();
+  const searchCheckinableList = useHomeStore(
+    (state) => state.searchCheckinableList,
+  );
 
   const refInput = useRef<HTMLInputElement>(null);
 
   const [input, setInput] = useState("");
-  const [searchList, setSearchList] = useState<any[]>([]);
-  const [selectList, setSelectList] = useState<any[]>([]);
+  const [searchList, setSearchList] = useState<IMember[]>(
+    [],
+  );
+  const [selectList, setSelectList] = useState<IMember[]>(
+    [],
+  );
 
   function changeInput(e: ChangeEvent<HTMLInputElement>) {
     const newInput = e.target.value;
     setInput(newInput);
   }
 
-  function tmpHandleSearch(keyword: string) {
+  async function handleSearch(keyword: string) {
     if (!keyword) {
       return;
     }
 
-    const result = tmpMemberList.filter((member) =>
-      member.name.includes(keyword),
-    );
+    const enableMemberList =
+      await searchCheckinableList(keyword);
 
-    setSearchList(result);
+    setSearchList(enableMemberList ?? []);
   }
 
-  function search() {
+  async function search() {
     if (input) {
-      testLoading();
-
       if (searchList) {
         setSearchList([]);
       }
@@ -75,18 +77,25 @@ function AddCheckinModal({
         setSelectList([]);
       }
 
-      tmpHandleSearch(input);
+      await handleSearch(input);
+
       setInput("");
       refInput.current?.blur();
     }
   }
 
-  function clickCard(current: string) {
-    setSelectList((prev) =>
-      prev.includes(current)
-        ? prev.filter((e) => e !== current)
-        : [...prev, current],
-    );
+  function clickCard(current: IMember) {
+    setSelectList((prev) => {
+      if (prev.includes(current)) {
+        return prev.filter((e) => e !== current);
+      }
+
+      if (prev.length >= 10) {
+        return prev;
+      }
+
+      return [...prev, current];
+    });
   }
 
   function keydownEnter(
@@ -115,41 +124,45 @@ function AddCheckinModal({
 
       <Content $width={WIDTH.MEDIUM}>
         {searchList.length > 0 ? (
-          searchList.map(
-            (
-              {
-                id,
-                gender,
-                name,
-                phone,
-              }: {
-                id: string;
-                gender: GenderType;
-                name: string;
-                phone: string;
-              },
-              index,
-            ) => (
-              <CCard.Select
-                column="1fr 1fr"
-                key={index}
-                isSelected={selectList.includes(id)}
-                onClick={() => clickCard(id)}
+          searchList.map((data, index) => (
+            <CCard.Select
+              column="repeat(3, 1fr)"
+              key={index}
+              isSelected={selectList.includes(data)}
+              onClick={() => clickCard(data)}
+            >
+              <Panel>
+                <Text $align="left">
+                  {data.name ?? ""}
+                  <CBadge>
+                    {GENDER_TEXT[data.gender ?? ""]}
+                  </CBadge>
+                </Text>
+                <Text $align="left">
+                  {formatPhone(data.phone ?? "-")}
+                </Text>
+              </Panel>
+              <CBadge
+                $color={
+                  MEMBER_STATE_COLOR[
+                    data.state ?? "UNKNOWN"
+                  ]
+                }
+                $size={FONTSIZE.S}
+                $padding={SPACING.S}
               >
-                <Panel>
-                  <Text $align="left">
-                    {name}
-                    <CBadge>{GENDER_TEXT[gender]}</CBadge>
-                  </Text>
-                  <Text $align="left">{phone}</Text>
-                </Panel>
-                <Panel>
-                  <Text $align="left">화, 목</Text>
-                  <Text $align="left">잔여 4회</Text>
-                </Panel>
-              </CCard.Select>
-            ),
-          )
+                {MEMBER_STATE_TEXT[data.state ?? "UNKNOWN"]}
+              </CBadge>
+              <Panel>
+                <Text $align="left">출석 요일</Text>
+                <Text $align="left">
+                  {data.targetDayList
+                    ?.map((day) => DAY_TEXT[day])
+                    .join(", ")}
+                </Text>
+              </Panel>
+            </CCard.Select>
+          ))
         ) : (
           <CEmpty>
             💡 출석을 추가할 회원을 검색하세요.

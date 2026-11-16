@@ -171,13 +171,13 @@ async function memberAddHistory(
   return result;
 }
 async function memberSetHistory(
-  chid: string,
+  cid: string,
   utid: string,
   mid: string,
   manager: string,
 ) {
   const result = (await callAPI("memberSetHistory", {
-    chid,
+    cid,
     utid,
     mid,
     manager,

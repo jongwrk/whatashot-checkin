@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-//
 import { useShallow } from "zustand/shallow";
+//
 import {
   Container,
   Content,
@@ -137,10 +137,8 @@ function ManagerIndex() {
   }
 
   useEffect(() => {
-    if (!managerList) {
-      getManagerList();
-    }
-  }, [managerList]);
+    getManagerList();
+  }, []);
 
   return (
     <Container>

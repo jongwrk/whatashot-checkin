@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-//
 import { useShallow } from "zustand/shallow";
+//
 import {
   Container,
   Content,
@@ -197,10 +197,8 @@ function TicketIndex() {
   }
 
   useEffect(() => {
-    if (!ticketList) {
-      getTicketList();
-    }
-  }, [ticketList]);
+    getTicketList();
+  }, []);
 
   return (
     <Container>

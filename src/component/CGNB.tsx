@@ -78,6 +78,7 @@ function CGNB({
   const nav = useNavigate();
   const location = useLocation();
   const currentPath = location.pathname;
+
   const info = useAuthStore((state) => state.info);
   const homeData = useHomeStore((state) => state.homeData);
 
@@ -115,14 +116,18 @@ function CGNB({
         >
           회원
         </Menu>
-        {isAdmin && (
-          <Menu
-            $isSelected={currentPath.startsWith("/sales")}
-            onClick={() => clickMenu("/sales")}
-          >
-            매출
-          </Menu>
-        )}
+
+        {
+          /// TODO
+          false && (
+            <Menu
+              $isSelected={currentPath.startsWith("/sales")}
+              onClick={() => clickMenu("/sales")}
+            >
+              매출
+            </Menu>
+          )
+        }
         {isAdmin && (
           <Menu
             $isSelected={currentPath.startsWith("/manager")}

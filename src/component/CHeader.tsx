@@ -1,11 +1,11 @@
-import styled from "styled-components";
-//
 import React, {
   useRef,
   useState,
   type ChangeEvent,
 } from "react";
 import { useNavigate } from "react-router-dom";
+import styled from "styled-components";
+//
 import {
   Logo,
   Panel,
@@ -18,7 +18,6 @@ import {
   FONTSIZE,
   SPACING,
 } from "../common/theme";
-import { useLoadingStore } from "../store/loading";
 import CGNB from "./CGNB";
 import CSearch from "./CSearch";
 
@@ -72,10 +71,7 @@ function CHeader({
 }) {
   const nav = useNavigate();
 
-  const { testLoading } = useLoadingStore();
-
   const [input, setInput] = useState("");
-
   const refInput = useRef<HTMLInputElement>(null);
 
   function clickLogo() {
@@ -89,7 +85,6 @@ function CHeader({
 
   function search() {
     if (input) {
-      testLoading();
       onSearch(input);
       setInput("");
       refInput.current?.blur();

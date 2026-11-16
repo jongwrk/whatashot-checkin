@@ -4,7 +4,10 @@ import { useShallow } from "zustand/shallow";
 //
 import { Panel, Text } from "../../../common/common.style";
 import { FONTSIZE, SPACING } from "../../../common/theme";
-import { convDateTime } from "../../../common/util";
+import {
+  convDateTime,
+  formatPhone,
+} from "../../../common/util";
 import CBadge from "../../../component/CBadge";
 import CCard from "../../../component/CCard";
 import {
@@ -71,7 +74,7 @@ function Card({ data }: { data: IMemberSearch }) {
           <CBadge>{GENDER_TEXT[data.gender ?? ""]}</CBadge>
         </Text>
         <Text $size={FONTSIZE.S} $align="left">
-          {data.phone}
+          {formatPhone(data.phone ?? "-")}
         </Text>
       </Panel>
 

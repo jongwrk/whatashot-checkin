@@ -4,6 +4,7 @@ import {
   Text,
 } from "../../../common/common.style";
 import { COLOR } from "../../../common/theme";
+import { formatPhone } from "../../../common/util";
 import CBadge from "../../../component/CBadge";
 import CButton from "../../../component/CButton";
 import CCard from "../../../component/CCard";
@@ -27,7 +28,7 @@ function Card({
           <CBadge>{GENDER_TEXT[data.gender ?? ""]}</CBadge>
         </Text>
         <Text $align="left">
-          {data.phone?.length ? data.phone : "-"}
+          {formatPhone(data.phone ?? "-")}
         </Text>
       </Panel>
       <Text $align="left">{data.email}</Text>

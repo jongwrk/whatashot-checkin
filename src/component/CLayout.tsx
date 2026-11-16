@@ -2,21 +2,27 @@ import { Outlet, useNavigate } from "react-router-dom";
 import styled from "styled-components";
 //
 import { useState } from "react";
+import { useShallow } from "zustand/shallow";
 import {
   Content,
   Panel,
   Text,
 } from "../common/common.style";
 import { COLOR, WIDTH } from "../common/theme";
-import type { GenderType } from "../type/common";
+import { formatPhone } from "../common/util";
+import { DAY_TEXT, GENDER_TEXT } from "../constant/common";
+import type { IMember } from "../model/member";
+import { useHomeStore } from "../store/home";
 import CBadge from "./CBadge";
 import CButton from "./CButton";
 import CCard from "./CCard";
+import CEmpty from "./CEmpty";
 import CFooter from "./CFooter";
 import CHeader from "./CHeader";
 import CModal from "./CModal";
 import NoticeAlert from "./NoticeAlert";
 import ProfileModal from "./ProfileModal";
+import ResultAlert from "./ResultAlert";
 
 const Conatiner = styled.div`
   display: grid;
@@ -26,64 +32,48 @@ const Conatiner = styled.div`
 `;
 
 function CLayout({ isAuth = true }: { isAuth?: boolean }) {
-  const tmpResultList: {
-    id: string;
-    name: string;
-    gender: GenderType;
-    phone: string;
-    targetDate: string;
-  }[] = [
-    {
-      id: "user1",
-      name: "홍길동",
-      gender: "MALE",
-      phone: "010-1234-1234",
-      targetDate: "화, 목, 토",
-    },
-    {
-      id: "user2",
-      name: "홍길순",
-      gender: "FEMALE",
-      phone: "010-1234-1234",
-      targetDate: "월, 수",
-    },
-  ];
+  const { todayLastMemberList, searchMemberList } =
+    useHomeStore(
+      useShallow((state) => ({
+        todayLastMemberList:
+          state.homeData?.todayLastMemberList,
+        searchMemberList: state.searchMemberList,
+      })),
+    );
 
   const nav = useNavigate();
 
   const [isShowSearch, setIsShowSearch] = useState(false);
   const [isShowProfile, setIsShowProfile] = useState(false);
   const [isShowNotice, setIsShowNotice] = useState(
-    isAuth && true,
+    isAuth && Boolean(todayLastMemberList?.length),
   );
-  const [searchList, setSearchList] = useState<
-    {
-      id: string;
-      name: string;
-      gender: GenderType;
-      phone: string;
-      targetDate: string;
-    }[]
-  >([]);
+  const [isShowResult, setIsShowResult] = useState(false);
+  const [searchList, setSearchList] = useState<IMember[]>(
+    [],
+  );
 
-  function handleSeacrh(keyword: string) {
+  async function handleSeacrh(keyword: string) {
     if (!keyword) {
       return;
     }
 
-    const resultList = tmpResultList.find(
-      (member) => member.name === keyword,
-    );
+    const resultList = await searchMemberList(keyword);
 
     if (!resultList) {
+      setIsShowResult(true);
       return;
     }
 
     setIsShowSearch(true);
-    setSearchList([resultList]);
+    setSearchList(resultList);
   }
 
-  function clickCard(id: string) {
+  function clickCard(id?: string) {
+    if (!id) {
+      return;
+    }
+
     clickCloseSearch();
 
     nav(`/member/detail/${id}`, { replace: true });
@@ -110,6 +100,10 @@ function CLayout({ isAuth = true }: { isAuth?: boolean }) {
     setIsShowProfile(false);
   }
 
+  function clickCloseResult() {
+    setIsShowResult(false);
+  }
+
   return (
     <Conatiner>
       <CHeader
@@ -122,30 +116,35 @@ function CLayout({ isAuth = true }: { isAuth?: boolean }) {
       {isShowSearch && (
         <CModal title="회원 검색 결과">
           <Content $width={WIDTH.MEDIUM}>
-            {searchList.map(
-              (
-                { id, gender, name, phone, targetDate },
-                index,
-              ) => (
+            {searchList.length ? (
+              searchList.map((data, index) => (
                 <CCard.Click
                   key={index}
                   column="1fr 1fr"
                   mobile="1fr"
-                  onClick={() => clickCard(id)}
+                  onClick={() => clickCard(data.id)}
                 >
                   <Panel>
                     <Text $align="left">
-                      {name}
-                      <CBadge>{GENDER_TEXT[gender]}</CBadge>
+                      {data.name ?? "-"}
+                      <CBadge>
+                        {GENDER_TEXT[data.gender ?? ""]}
+                      </CBadge>
                     </Text>
-                    <Text $align="left">{phone}</Text>
+                    <Text $align="left">
+                      {formatPhone(data.phone ?? "-")}
+                    </Text>
                   </Panel>
                   <Text $align="left">
                     <br />
-                    {targetDate}
+                    {data.targetDayList
+                      ?.map((day) => DAY_TEXT[day])
+                      .join(", ") ?? ""}
                   </Text>
                 </CCard.Click>
-              ),
+              ))
+            ) : (
+              <CEmpty>⚠️ 회원을 찾을 수 없습니다.</CEmpty>
             )}
           </Content>
 
@@ -162,9 +161,18 @@ function CLayout({ isAuth = true }: { isAuth?: boolean }) {
         <NoticeAlert onClick={clickCloseNotice} />
       )}
       {isShowProfile && (
-        <ProfileModal
-          onClick={clickCloseProfile}
-        ></ProfileModal>
+        <ProfileModal onClick={clickCloseProfile} />
+      )}
+      {isShowResult && (
+        <ResultAlert
+          title="회원 검색"
+          children={
+            <Text>
+              회원을 찾을 수 없습니다. 다시 검색하세요.
+            </Text>
+          }
+          onClick={clickCloseResult}
+        />
       )}
       <CFooter />
     </Conatiner>

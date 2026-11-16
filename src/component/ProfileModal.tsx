@@ -10,6 +10,7 @@ import {
   StackPanel,
 } from "../common/common.style";
 import { COLOR } from "../common/theme";
+import { formatPhone } from "../common/util";
 import { useAuthStore } from "../store/auth";
 import CButton from "./CButton";
 import { CInput } from "./CInput";
@@ -59,7 +60,10 @@ function ProfileModal({
             </Row>
             <Row>
               <InputLabel>연락처</InputLabel>
-              <CInput value={info?.phone ?? "-"} readOnly />
+              <CInput
+                value={formatPhone(info?.phone ?? "-")}
+                readOnly
+              />
             </Row>
           </StackPanel>
         </Grid>
