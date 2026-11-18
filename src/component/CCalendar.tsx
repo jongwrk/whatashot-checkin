@@ -69,14 +69,12 @@ function CCalendar({
   title,
   current,
   minDate,
-  disabled,
   onSelect,
   onClose,
 }: {
   title: string;
   current: Date;
   minDate?: Date;
-  disabled?: boolean;
   onSelect: (date: Date) => void;
   onClose: () => void;
 }) {

@@ -31,6 +31,10 @@ export const convToTimestamp = (data: any) => {
 };
 
 export const formatPhone = (input: string) => {
+  if (input === "-") {
+    return input;
+  }
+
   const formatted = input.replace(/\D/g, "");
 
   if (formatted.length <= 3) {

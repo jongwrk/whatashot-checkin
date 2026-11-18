@@ -210,7 +210,7 @@ function HomeIndex() {
               / {homeData?.todayCheckinList?.length}
             </Text>
           ) : (
-            ""
+            <div />
           )}
           <Text>
             오늘 ({DAY_TEXT[DAY_LIST[new Date().getDay()]]})

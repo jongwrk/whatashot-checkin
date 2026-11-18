@@ -1,15 +1,11 @@
 import { transparentize } from "polished";
 import styled from "styled-components";
 //
-import {
-  MEMBER_STATE_COLOR,
-  TICKET_STATE_COLOR,
-} from "../../common/constant";
 import { SPACING } from "../../common/theme";
-import type {
-  MemberStateType,
-  TicketStateType,
-} from "../../common/type";
+import { MEMBER_STATE_COLOR } from "../../constant/member";
+import { TICKET_STATE_COLOR } from "../../constant/ticket";
+import type { MemberStateType } from "../../type/member";
+import type { TicketStateType } from "../../type/ticket";
 
 const StateText = styled.p`
   align-self: center;

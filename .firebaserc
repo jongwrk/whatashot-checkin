@@ -1,5 +1,22 @@
 {
   "projects": {
-    "default": "whatashot-checkin"
+    "dev": "dev-whatashot-checkin",
+    "prd": "whatashot-checkin"
+  },
+  "targets": {
+    "dev-whatashot-checkin": {
+      "hosting": {
+        "dev": [
+          "dev-whatashot-checkin"
+        ]
+      }
+    },
+    "whatashot-checkin": {
+      "hosting": {
+        "prd": [
+          "whatashot-checkin"
+        ]
+      }
+    }
   }
 }

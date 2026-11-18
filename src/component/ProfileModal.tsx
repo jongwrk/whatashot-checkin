@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useShallow } from "zustand/shallow";
+//
 import {
   Content,
   Grid,
@@ -52,17 +53,23 @@ function ProfileModal({
               <CInput
                 value={info?.name ?? "ANONYMOUS"}
                 readOnly
+                disabled
               />
             </Row>
             <Row>
               <InputLabel>이메일</InputLabel>
-              <CInput value={info?.email ?? ""} readOnly />
+              <CInput
+                value={info?.email ?? "-"}
+                readOnly
+                disabled
+              />
             </Row>
             <Row>
               <InputLabel>연락처</InputLabel>
               <CInput
                 value={formatPhone(info?.phone ?? "-")}
                 readOnly
+                disabled
               />
             </Row>
           </StackPanel>

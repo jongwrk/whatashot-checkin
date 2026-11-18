@@ -85,7 +85,7 @@ export const useAuthStore = create<IAuthStore>()((set) => ({
         password,
       );
     } catch (e) {
-      console.error(e);
+      console.error("LOGIN FAILED: ", e);
       useLoadingStore.getState().hideLoading();
     }
   },

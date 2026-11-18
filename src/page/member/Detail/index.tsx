@@ -101,7 +101,6 @@ function MemberDetail() {
     memberTicketList,
     memberHistoryList,
     getMemberInfo,
-    getMemberHistoryList,
     addMemberTicket,
     addMemberHistory,
     setMemberInfo,
@@ -115,7 +114,6 @@ function MemberDetail() {
       memberTicketList: state.memberTicketList,
       memberHistoryList: state.memberHistoryList,
       getMemberInfo: state.getMemberInfo,
-      getMemberHistoryList: state.getMemberHistoryList,
       addMemberTicket: state.addMemberTicket,
       addMemberHistory: state.addMemberHistory,
       setMemberInfo: state.setMemberInfo,
@@ -440,11 +438,7 @@ function MemberDetail() {
     setIsShowAlert(true);
   }
 
-  function validHistoryData(
-    date: Date,
-    mid: string,
-    manager: string,
-  ) {
+  function validHistoryData(date: Date, mid: string) {
     if (!date) {
       setAlertMessage(
         "출석을 기록할 날짜와 시간을 선택하세요.",
@@ -482,11 +476,7 @@ function MemberDetail() {
     mid: string,
     manager: string,
   ) {
-    const validResult = validHistoryData(
-      date,
-      mid,
-      manager,
-    );
+    const validResult = validHistoryData(date, mid);
 
     if (!validResult) {
       return;
@@ -517,11 +507,7 @@ function MemberDetail() {
     cid?: string,
     utid?: string,
   ) {
-    const validResult = validHistoryData(
-      date,
-      mid,
-      manager,
-    );
+    const validResult = validHistoryData(date, mid);
 
     if (!validResult) {
       return;

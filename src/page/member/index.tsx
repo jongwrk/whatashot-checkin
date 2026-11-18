@@ -20,6 +20,7 @@ import {
   COLOR,
   DEVICE,
   FONTSIZE,
+  HEIGHT,
   RADIUS,
   SPACING,
 } from "../../common/theme";
@@ -97,6 +98,7 @@ const PageBar = styled.div`
   grid-template-columns: repeat(3, 1fr);
   margin-left: auto;
   gap: ${SPACING.XS};
+  min-height: ${HEIGHT.M};
 
   ${DEVICE.MOBILE} {
     margin-left: 0;
@@ -606,26 +608,31 @@ function MemberIndex() {
             검색 결과 {searchCount} 명
           </Text>
           <PageBar>
-            <CButton.Normal
-              onClick={clickPrev}
-              disabled={page === 1}
-            >
-              ◀️이전
-            </CButton.Normal>
-            <Text $size={FONTSIZE.S}>
-              <InnerText>{page}</InnerText>/
-              <InnerText>
-                {Math.ceil(searchCount / 20)}
-              </InnerText>
-            </Text>
-            <CButton.Normal
-              onClick={clickNext}
-              disabled={
-                Math.ceil(searchCount / 20) === page
-              }
-            >
-              다음▶️
-            </CButton.Normal>
+            {searchCount > 0 && (
+              <>
+                <CButton.Normal
+                  onClick={clickPrev}
+                  disabled={page === 1}
+                >
+                  ◀️이전
+                </CButton.Normal>
+                <Text $size={FONTSIZE.S}>
+                  <InnerText>{page}</InnerText>/
+                  <InnerText>
+                    {Math.ceil(searchCount / 20)}
+                  </InnerText>
+                </Text>
+                <CButton.Normal
+                  onClick={clickNext}
+                  disabled={
+                    Math.ceil(searchCount / 20) === page ||
+                    searchCount === 0
+                  }
+                >
+                  다음▶️
+                </CButton.Normal>
+              </>
+            )}
           </PageBar>
         </ToolBar>
 
